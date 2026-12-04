@@ -165,6 +165,21 @@ nav{align-items:center;justify-content:center}nav>div{flex:1;display:flex;justif
 #bbm{position:fixed;width:0;height:0;z-index:10050;pointer-events:none}#bbm.on{pointer-events:auto}#bbm::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,0);transition:.2s;z-index:-1;pointer-events:none}#bbm.on::before{background:rgba(0,0,0,.55);pointer-events:auto}
 #bbm div{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;background:#1c1c1f;border:1px solid #3a3a3e;box-shadow:0 6px 18px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;opacity:0;transition:transform .22s cubic-bezier(.2,1.3,.4,1),opacity .15s}#bbm:not(.on) div{visibility:hidden;pointer-events:none}#bbm.on div{opacity:1}#bbm div:active{background:#2c2c30}#bbm div.cur{background:linear-gradient(180deg,#eb4646,#c42a2a);border-color:#ff6b6b;box-shadow:0 8px 24px rgba(229,57,58,.6)}
 #bbm div.hv{background:linear-gradient(180deg,#eb4646,#c42a2a);border-color:#ff6b6b;scale:1.3;z-index:5;box-shadow:0 8px 24px rgba(229,57,58,.6)}#bbm div{transition:transform .22s cubic-bezier(.2,1.3,.4,1),opacity .15s,scale .12s}#bbm i{font-style:normal;font-size:21px;line-height:1.1}
+
+/* Sade ve şık tema */
+body{background:#09090b}
+.card{background:#111113;background-image:none;border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:16px;box-shadow:none}
+.card h2{font-size:16px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--tx);margin:0 0 12px}
+.card>h2.ch{margin-bottom:0}.card>.cb{margin-top:14px}
+.card h3{letter-spacing:0}
+.btn{background:var(--ac);background-image:none;box-shadow:none;border-radius:14px;letter-spacing:0;font-weight:600;padding:14px}
+.btn:active{opacity:.85}
+.chip{background:rgba(255,255,255,.04);border:0;color:#b5b5bb;padding:7px 14px;font-size:13px}
+.chip.on{background:var(--tx);color:#09090b;font-weight:600}
+.stat div{background:#111113;border:1px solid rgba(255,255,255,.06);border-radius:16px}
+.stat b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.row{border-color:rgba(255,255,255,.06)}
+.mu{color:#8e8e96}
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:11px"><div class="bbf"><span class="l1">BBF</span><span class="l2">💪</span></div><div style="overflow:hidden"><h1 class="slh">BigBos <b>Fitness</b></h1><div class="sub" id="date"></div></div></div><div style="display:flex;align-items:center;gap:10px"><div class="sub" id="prog"></div></div></header>
 <div id="app"></div>
@@ -196,7 +211,7 @@ return `<svg viewBox="0 0 64 40">${m[t]}</svg>`}
 const $=s=>document.querySelector(s),td=()=>new Date().toLocaleDateString('en-CA');
 let S={h:[],m:[],day:Math.min(Math.max(new Date().getDay()-1,0),4),tab:'a',rest:90,gx:'0-0',img:{},xs:{},notes:{},dur:{},ws:null,wsd:null,done:null,gm:'w',wr:[],wu:{},goals:{},hd:null,cr:[],cg:90,cc:{warm:5,work:30,rest:60,rounds:8,cool:5},kt:'Düz Yürüyüş',gen:{g:'ikisi',d:5,l:'o'},auto:false,pmonth:null,gs:0,parch:[],wd:{},bk2:0,bk3:0,bk4:0,bk5:0,bk6:0,bk7:0,bk8:0,bk9:0,bk10:0,bk11:0,bk12:0,bk13:0,bk14:0,tr:0,wt:{},dm:0,prog:null,pname:'Kasım programı',pd:0,ow:{},set:{coach:1,every:45,snd:1,vib:1,awake:1,setsay:1,photo:1,wsec:30,nm:'BigBos',mp:1,simple:1}};
 try{const r=JSON.parse(localStorage.getItem('kf2')||'null');if(r)S=Object.assign(S,r)}catch(e){}
-S.set=Object.assign({coach:1,every:45,snd:1,vib:1,awake:1,setsay:1,photo:1,wsec:30,nm:'BigBos',mp:1,simple:1},S.set||{});const VER='v139 · 5 Ara 2026';const NMs=t=>String(t).replace(/Kerem/g,S.set.nm||'BigBos');
+S.set=Object.assign({coach:1,every:45,snd:1,vib:1,awake:1,setsay:1,photo:1,wsec:30,nm:'BigBos',mp:1,simple:1},S.set||{});const VER='v140 · 5 Ara 2026';const NMs=t=>String(t).replace(/Kerem/g,S.set.nm||'BigBos');
 const save=()=>{if(window.BKX)return;try{localStorage.setItem('kf2',JSON.stringify({hmx:S.hmx,hmo:S.hmo,wg:S.wg,rpe:S.rpe,hml:S.hml,hm:S.hm,pk2:S.pk2,pok:S.pok,tu:S.tu,mh:S.mh,obv:S.obv,nu:S.nu,fl:S.fl,bg:S.bg,rmd:S.rmd,ob:S.ob,bo:S.bo,h:S.h,m:S.m,day:S.day,rest:S.rest,gx:S.gx,img:S.img,xs:S.xs,notes:S.notes,dur:S.dur,ws:S.ws,wsd:S.wsd,done:S.done,gm:S.gm,wr:S.wr,wu:S.wu,goals:S.goals,prog:S.prog,pname:S.pname,cr:S.cr,cg:S.cg,cc:S.cc,gen:S.gen,auto:S.auto,pmonth:S.pmonth,gs:S.gs,parch:S.parch,wd:S.wd,bk2:S.bk2,bk3:S.bk3,bk4:S.bk4,bk5:S.bk5,bk6:S.bk6,bk7:S.bk7,bk8:S.bk8,bk9:S.bk9,bk10:S.bk10,bk11:S.bk11,bk12:S.bk12,bk13:S.bk13,bk14:S.bk14,bk15:S.bk15,bk16:S.bk16,tr:S.tr,wt:S.wt,dm:S.dm,cdy:S.cdy,set:S.set,ow:S.ow}))}catch(e){}};
 const exName=id=>{const[a,b]=id.split('-');return P[a]&&P[a].ex[b]?P[a].ex[b][0]:'?'};
 if(!S.tr){S.tr=1;['h','prog','parch','notes','img','wr'].forEach(k=>{if(S[k])try{S[k]=JSON.parse(JSON.stringify(S[k]).replace(/Biceps/g,'Pazı').replace(/Triceps/g,'Arka Kol').replace(/Overhead Arka Kol/g,'Başüstü Arka Kol').replace(/Lying Arka Kol/g,'Yatarak Arka Kol'))}catch(e){}})}
@@ -277,7 +292,7 @@ function shareImg(kind){const cv=document.createElement('canvas');cv.width=1080;
  list.forEach((x,i)=>{const y=940+i*58;c.fillStyle='#ddd';c.font='500 30px '+F;c.fillText(x[0],80,y+28);c.fillStyle='#2c2c2e';c.beginPath();c.roundRect(320,y+6,680,26,13);c.fill();c.fillStyle='#ff3b30';c.beginPath();c.roundRect(320,y+6,Math.max(30,680*x[1]),26,13);c.fill()});
  c.fillStyle='#eb6464';c.font='500 32px '+F;c.textAlign='center';c.fillText('krmtvk.github.io/BigBosFitness',540,1300);
  cv.toBlob(async b=>{const f=new File([b],'bigbos-ozet.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BigBos Fitness'});return}}catch(e){if(e&&e.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bigbos-ozet.png';document.body.appendChild(a);a.click();a.remove();toast('Görsel kaydedildi')},'image/png')}
-function gv(){return gvOld().replace('<div class="sec">','<div class="sec">'+wgCard()+(SM()?'':recCard())+weekCard()+strCard()+(SM()?'':hmHistCard()))}
+function gv(){let o=gvOld();if(SM())o=o.replace(/<div class="stat"><div><b>[^<]*<\/b><span>Antrenman günü<\/span><\/div><div><b>[^<]*<\/b><span>Bu hafta hacim[\s\S]*?<\/span><\/div><\/div><\/div>/,'');return o.replace('<div class="sec">','<div class="sec">'+wgCard()+(SM()?'':recCard())+weekCard()+strCard()+(SM()?'':hmHistCard()))}
 function wk(d){const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toLocaleDateString('en-CA')}
 const CLO={};
 function colp(){document.querySelectorAll('#app .card').forEach(c=>{const h=c.firstElementChild;if(!h||h.tagName!='H2'||c.classList.contains('tc')||c.children.length<2)return;const k=S.tab+'|'+h.textContent.split(' · ')[0].trim();c.dataset.k=k;const b=document.createElement('div');b.className='cb';while(h.nextSibling)b.appendChild(h.nextSibling);c.appendChild(b);h.classList.add('ch');h.insertAdjacentHTML('beforeend','<span class="chv">⌄</span>');{const v=CLO[k];if(v===undefined?!c.dataset.open:v===0)c.classList.add('cc')}})}
