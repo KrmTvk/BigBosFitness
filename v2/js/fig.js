@@ -52,8 +52,8 @@ const norm=P=>({x:P.h[0],y:P.h[1],t:P.t,ua:P.ua??80,fa:P.fa??84,th:P.th,sh:P.sh,
 const dif=(a,b)=>((b-a+540)%360)-180;
 function mix(A,B,p){const o={bench:A.bench,nodb:A.nodb,noarm:A.noarm};LN.forEach(k=>o[k]=A[k]+(B[k]-A[k])*p);AN.forEach(k=>{const a=A[k]??B[k],b=B[k]??A[k];o[k]=a==null?undefined:a+dif(a,b)*p});return o}
 const f1=n=>(+n).toFixed(1),pt=p=>f1(p[0])+' '+f1(p[1]),lp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
-function seg(p,q,r0,r1,fill,op){const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
-  return `<path fill="${fill}"${op?` opacity="${op}"`:''} d="M${pt([p[0]+nx*r0,p[1]+ny*r0])}L${pt([q[0]+nx*r1,q[1]+ny*r1])}A${f1(r1)} ${f1(r1)} 0 0 0 ${pt([q[0]-nx*r1,q[1]-ny*r1])}L${pt([p[0]-nx*r0,p[1]-ny*r0])}A${f1(r0)} ${f1(r0)} 0 0 0 ${pt([p[0]+nx*r0,p[1]+ny*r0])}Z"/>`}
+export function seg(p,q,r0,r1,fill,op,g){const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  return `<path${g?` data-g="${g}"`:''} fill="${fill}"${op?` opacity="${op}"`:''} d="M${pt([p[0]+nx*r0,p[1]+ny*r0])}L${pt([q[0]+nx*r1,q[1]+ny*r1])}A${f1(r1)} ${f1(r1)} 0 0 0 ${pt([q[0]-nx*r1,q[1]-ny*r1])}L${pt([p[0]-nx*r0,p[1]-ny*r0])}A${f1(r0)} ${f1(r0)} 0 0 0 ${pt([p[0]+nx*r0,p[1]+ny*r0])}Z"/>`}
 const SK='#e9bd98',SKD='#b7835f',SHT='#3a3a44',SHD='#2a2a32',SHO='#2b2b33',LM='#c6ff3a',HAIR='#2a1f1a';
 const HLM={bic:['ua'],tri:['ua'],omz:['ua','sho'],önk:['fa'],goğ:['chest'],sır:['back'],krk:['back'],trp:['back','sho'],bel:['back'],kar:['abs'],yan:['abs'],bac:['th'],icb:['th'],kal:['hip'],kly:['hip'],bal:['sh'],kvl:['sh']};
 function draw(P,hl,yaw=0){

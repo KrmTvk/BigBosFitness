@@ -6,6 +6,7 @@ import {groupOf} from './gen.js';
 import {trained,weekDays,prs,maxStreak,heavyWeeks} from './stats.js';
 import {line,ring} from './ui.js';
 import {figure} from './fig.js';
+import {svg as a3,setYaw} from './anat3.js';
 
 /* ---------- Isınma / soğuma ---------- */
 export const WARM=[['Kol çevirme (öne ve arkaya)','30 sn'],['Omuz ve boyun çevirme','30 sn'],['Kalça çevirme','30 sn'],['Vücut ağırlığı squat','15 tekrar'],['Yerinde diz çekme','30 sn'],['İlk harekete hafif ağırlıkla 1 set','12 tekrar']];
@@ -55,12 +56,9 @@ const BODY='<circle cx="100" cy="34" r="18"/><path d="M100 54L74 58Q62 62 60 78L
 let amw='w';
 export function anatCard(){
   const s=S(),days=amw==='w'?weekDays():Array.from({length:30},(_,i)=>addD(td(),-i)),c={};
-  s.log.filter(x=>days.includes(x.d)).forEach(x=>{const g=groupOf(x.n);if(g)c[g]=(c[g]||0)+1});
-  const mx=Math.max(1,...Object.values(c)),col=g=>{const v=c[g]||0;if(!v)return 'var(--s3)';const f=v/mx;return `rgba(198,255,58,${(.3+.7*f).toFixed(2)})`};
-  const fig=(R,lbl)=>{const half=Object.entries(R).map(([g,p])=>`<g fill="${col(g)}" stroke="var(--bg)" stroke-width="1">${p}</g>`).join('');
-    return `<div style="flex:1;text-align:center"><svg viewBox="0 0 200 380" width="100%"><g fill="var(--s2)" stroke="var(--s3)" stroke-width="1"><g>${BODY}</g><g transform="translate(200 0) scale(-1 1)">${BODY}</g></g><g>${half}</g><g transform="translate(200 0) scale(-1 1)">${half}</g></svg><div class="xs mu">${lbl}</div></div>`};
+  s.log.filter(x=>days.includes(x.d)&&x.t!=='w').forEach(x=>{const g=groupOf(x.n);if(g)c[g]=(c[g]||0)+1});
   const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${amw==='w'?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button></div></div><div style="display:flex;gap:6px">${fig(FR,'Ön')}${fig(BK,'Arka')}</div>${ks.length?`<div class="xs mu" style="margin-top:8px">En çok: ${ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', ')}</div>`:'<div class="xs mu" style="margin-top:8px">Set kaydettikçe çalışan kaslar yeşile döner.</div>'}</div>`}
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${amw==='w'?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button></div></div>${a3(c,400)}<div class="pills" style="margin-top:10px;justify-content:center">${[[0,'Ön'],[90,'Sağ'],[180,'Arka'],[270,'Sol']].map(x=>`<button class="pill" data-a="x.av" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div id="a3i" class="xs mu" style="margin-top:10px;text-align:center">${ks.length?'En çok: '+ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', '):'Set kaydettikçe çalışan kaslar yeşile döner.'}<br>Sürükle: döndür · Kasa dokun: adı ve set sayısı</div></div>`}
 
 /* ---------- Hareket geçmişi ---------- */
 export function histOpen(n){
@@ -127,6 +125,7 @@ export const actions={
  cds(){const el=document.getElementById('cdkm'),km=el&&el.value?parseFloat(el.value.replace(',','.')):0;S().cardio.push({d:td(),t:cd.t,min:cd.min,km:km>0?km:0,kcal:kc(cd.t,cd.min)});S().cardio.sort((a,b)=>a.d<b.d?-1:1);save();ov(null);const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Kardio kaydedildi ✓');B.render()},
  cdel(d){S().cardio.splice(+d.i,1);save();B.render()},
  am(d){amw=d.v;B.render()},
+ av(d){setYaw(+d.v);B.render()},
  hx(d){histOpen(d.n)},
  mp(d){mp=d.k;const v=document.getElementById('mv').value;B.render();const el=document.getElementById('mv');if(el)el.value=v},
  ma(){const v=parseFloat(document.getElementById('mv').value.replace(',','.'));if(!(v>5&&v<300))return toast('Geçerli bir ölçü gir');const m=S().meas,t=td(),i=m.findIndex(x=>x.d===t&&x.k===mp);i>=0?m[i].v=v:m.push({d:t,k:mp,v});m.sort((a,b)=>a.d<b.d?-1:1);save();const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Kaydedildi ✓');B.render()},
