@@ -9,7 +9,7 @@ import * as me from './me.js';
 import * as more from './more.js';
 import * as coach from './coach.js';
 import * as report from './report.js';
-const TABS=[['today','Bugün',I.today,today],['prog','Program',I.prog,prog],['chart','Gelişim',I.chart,chart],['food','Beslenme',I.food,food],['me','Ben',I.me,me]];
+const TABS=[['today','Bugün',I.today,today],['fit','Fitness',I.dumb,{view:today.fitView}],['home','Ev',I.home,{view:prog.homeView}],['prog','Program',I.prog,prog],['chart','Gelişim',I.chart,chart],['me','Ben',I.me,me]];
 const ACT={today:today.actions,prog:prog.actions,home:prog.home,prog2:chart.actions,food:food.actions,me:me.actions,x:more.actions,c:coach.actions,r:report.actions,nav:{go(d){B.tab=d.t;if(d.home)window.scrollTo(0,0);B.render();window.scrollTo(0,0)}}};
 const INP={food:food.inputs,me:me.inputs,x:more.inputs};
 let lt=null;

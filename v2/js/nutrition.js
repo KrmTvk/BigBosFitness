@@ -10,9 +10,10 @@ const ALL=()=>FD.concat(S().cf.map(c=>[c.n,'ozel',c.k,c.p,c.c,c.f,c.g||100]));
 const recent=()=>{const F=S().food,seen=new Set(),out=[];Object.keys(F).sort().reverse().forEach(d=>F[d].slice().reverse().forEach(x=>{if(out.length<6&&!seen.has(x.n)){seen.add(x.n);out.push(x)}}));return out};
 const fx=(f,g)=>({k:Math.round(f[2]*g/100),p:Math.round(f[3]*g/100*10)/10,c:Math.round(f[4]*g/100*10)/10,f:Math.round(f[5]*g/100*10)/10});
 const day=()=>S().food[td()]||[];
-export function view(){
+export const view=()=>`<div class="top"><h1>Beslenme</h1></div>`+body();
+export function body(){
   const s=S(),t=td(),L=day(),T=L.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0}),w=s.water[t]||0,g=s.goals;
-  let h=`<div class="top"><h1>Beslenme</h1></div>`;
+  let h='';
   h+=`<div class="card"><div class="rings">${ring(Math.round(T.k),g.kcal,'var(--ac2)',Math.round(T.k),'/ '+g.kcal+' kcal',96)}${ring(Math.round(T.p),g.prot,'var(--ac)',Math.round(T.p),'/ '+g.prot+' g protein',96)}</div><div class="stats" style="margin:16px 0 0"><div><b>${Math.round(T.c)}</b><span>Karbonhidrat (g)</span></div><div><b>${Math.round(T.f)}</b><span>Yağ (g)</span></div></div></div>`;
   const lp=Math.max(0,Math.round(g.prot-T.p));h+=`<div class="tip" style="margin:-2px 0 12px">${lp?'Protein hedefine <b>'+lp+' g</b> kaldı.':'Protein hedefine ulaştın 💪'}</div>`;
   h+=`<div class="card"><h2>${ico(I.drop,18)} Su</h2><div class="pills">${Array.from({length:g.water},(_,i)=>`<button class="pill ${i<w?'on':''}" style="width:42px;height:42px;justify-content:center;padding:0" data-a="food.water" data-i="${i}">${ico(I.drop,16)}</button>`).join('')}</div><div class="xs mu" style="margin-top:8px">${w} / ${g.water} bardak (≈ ${(w*.25).toFixed(1)} litre)</div></div>`;

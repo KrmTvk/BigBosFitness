@@ -12,7 +12,8 @@ export const dlabel=s=>{const d=new Date(s+'T12:00');return d.getDate()+' '+MONT
 export const yt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' nasıl yapılır');
 export const ico=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 export const I={
- today:'<path d="M4 20V10l8-6 8 6v10h-5v-6H9v6z"/>',
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+ dumb:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
  prog:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
  chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  food:'<path d="M7 3v8a3 3 0 0 0 3 3v7M7 3v5M10 3v5M17 3c-2 2-2 6 0 8v10"/>',

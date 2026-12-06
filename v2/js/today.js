@@ -8,25 +8,37 @@ import {ring} from './ui.js';
 import {figure} from './fig.js';
 import {suggest,wellCard,blockCard} from './coach.js';
 import {reportBanner} from './report.js';
+import {body as foodBody} from './nutrition.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
 const dayPlan=()=>{const p=S().plan;return p?p[di()]:null};
 const doneToday=n=>S().log.filter(x=>x.d===td()&&x.n===n&&x.t!=='w');
+const dateTxt=()=>new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
 export function view(){
   const s=S(),p=s.plan,day=dayPlan(),now=new Date(),nm=s.prof.name,hr=now.getHours(),gr=hr<6?'İyi geceler':hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
   const t=td(),w=weekDays(),tr=trained();
-  let h=`<div class="top"><div><div class="d">${now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</div><h1>${gr}${nm?', '+esc(nm):''}</h1></div><div class="avatar">BBF</div></div>`;
+  let h=`<div class="top"><div><div class="d">${dateTxt()}</div><h1>${gr}${nm?', '+esc(nm):''}</h1></div><div class="avatar">BBF</div></div>`;
   h+=`<div class="strip">${w.map((d,i)=>`<div class="${d===t?'on':''} ${tr.has(d)?'dn':''}">${DS[i]}<b>${+d.slice(8)}</b></div>`).join('')}</div>`;
+  if(!p)h+=`<div class="hero"><div class="kick">Başlayalım</div><div class="t">Sana özel haftalık programını oluştur</div><div class="meta">Hedefini ve antrenman günlerini seç, gerisini biz kuralım.</div><button class="btn" data-a="nav.go" data-t="prog">Programımı oluştur</button></div>`;
+  else if(!day)h+=`<div class="card" data-a="nav.go" data-t="home" style="cursor:pointer"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="b" style="font-size:18px;margin:4px 0">Dinlenme günü 😴</div><div class="xs mu">Evde hızlı antrenman yapmak istersen dokun ›</div></div>`;
+  else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100));
+   h+=`<div class="card" data-a="nav.go" data-t="fit" style="cursor:pointer;border-color:rgba(198,255,58,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div class="kick">Bugünün antrenmanı</div><span class="mu">›</span></div><div class="b" style="font-size:18px;margin:4px 0 10px">${esc(day.t)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-top:6px">${dn?dn+' / '+sets+' set tamamlandı':day.ex.length+' hareket · '+sets+' set'}</div></div>`}
   h+=p?wellCard():'';
-  if(!p){h+=`<div class="hero"><div class="kick">Başlayalım</div><div class="t">Sana özel haftalık programını oluştur</div><div class="meta">Hedefini ve antrenman günlerini seç, gerisini biz kuralım.</div><button class="btn" data-a="nav.go" data-t="prog">Programımı oluştur</button></div>`}
-  else if(!day){h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">Dinlenme günü 😴</div><div class="meta">Kaslar bu günlerde onarılır. Hareket etmek istersen evde kısa bir antrenman yapabilirsin.</div><button class="btn g" data-a="nav.go" data-t="prog" data-home="1">Evde hızlı antrenman</button><button class="btn o" style="margin-top:10px" data-a="today.pd">Yine de bir antrenman seç</button></div>`}
-  else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100)),mn=Math.round(sets*2.6+4);
-   h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">${esc(day.t)}</div><div class="meta"><span><b>${day.ex.length}</b>hareket</span><span><b>${sets}</b>set</span><span><b>~${mn}</b>dk</span></div><div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-bottom:14px">${dn?dn+' / '+sets+' set tamamlandı':'Hazırsan başlayabilirsin'}</div><button class="btn" data-a="today.start">${ico(I.play,18)} ${dn&&dn<sets?'Devam et':dn>=sets?'Tekrar aç':'Antrenmanı başlat'}</button><button class="btn o" style="margin-top:10px;border:0;font-size:13px;padding:8px" data-a="today.pd">Başka antrenman seç</button></div>`;
-   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const sg=suggest(e),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r} · Hedef: ${sg.w?sg.w+' kg × ':''}${sg.r}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`}
   h+=(p?blockCard():'')+reportBanner()+backupBanner();
   h+=cardioCard();
   const ws=weekStats(),g=s.goals.wg,st=streak();
   h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(st,7,'var(--ac3)',st,'Gün serisi')}</div></div>`;
+  h+=`<div class="kick" style="margin:22px 0 10px;color:var(--mu)">🍽️ Beslenme</div>`+foodBody();
+  return h}
+export function fitView(){
+  const s=S(),p=s.plan,day=dayPlan(),t=td();
+  let h=`<div class="top"><div><div class="d">${dateTxt()}</div><h1>Fitness</h1></div></div>`;
+  if(!p)h+=`<div class="hero"><div class="kick">Başlayalım</div><div class="t">Önce haftalık programını oluştur</div><div class="meta">Hedefini ve antrenman günlerini seç, gerisini biz kuralım.</div><button class="btn" data-a="nav.go" data-t="prog">Programımı oluştur</button></div>`;
+  else if(!day)h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">Dinlenme günü 😴</div><div class="meta">Kaslar bu günlerde onarılır. İstersen yine de bir antrenman seçebilir ya da evde hızlı antrenman yapabilirsin.</div><button class="btn g" data-a="nav.go" data-t="home">Evde hızlı antrenman</button><button class="btn o" style="margin-top:10px" data-a="today.pd">Yine de bir antrenman seç</button></div>`;
+  else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100)),mn=Math.round(sets*2.6+4);
+   h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">${esc(day.t)}</div><div class="meta"><span><b>${day.ex.length}</b>hareket</span><span><b>${sets}</b>set</span><span><b>~${mn}</b>dk</span></div><div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-bottom:14px">${dn?dn+' / '+sets+' set tamamlandı':'Hazırsan başlayabilirsin'}</div><button class="btn" data-a="today.start">${ico(I.play,18)} ${dn&&dn<sets?'Devam et':dn>=sets?'Tekrar aç':'Antrenmanı başlat'}</button><button class="btn o" style="margin-top:10px;border:0;font-size:13px;padding:8px" data-a="today.pd">Başka antrenman seç</button></div>`;
+   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const sg=suggest(e),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r} · Hedef: ${sg.w?sg.w+' kg × ':''}${sg.r}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`;
+   if(p)h+=blockCard()}
   return h}
 let wo=null;
 export const actions={
