@@ -5,11 +5,14 @@ import {GG} from './data.js';
 import {groupOf} from './gen.js';
 import {trained,weekDays,weekStats,prs,homeSets,streak} from './stats.js';
 import {ring,bars,line} from './ui.js';
+import {reportCard,goalCard} from './report.js';
+import {wellChart} from './coach.js';
 import {historyCard,anatCard,badgeCard,measCard,photoCard,cardioMin,CT} from './more.js';
 export function view(){
   const s=S(),t=td(),tr=trained(),g=s.goals.wg,ws=weekStats();
   let h=`<div class="top"><h1>Gelişim</h1></div>`;
   h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman günü')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(Math.round(ws.vol/1000*10)/10,Math.max(1,g*3),'var(--ac3)',Math.round(ws.vol/100)/10,'Ton hacim')}</div></div>`;
+  h+=reportCard()+goalCard();
   // son 8 hafta hacim
   const wk=[];for(let i=7;i>=0;i--){const a=addD(wkStart(t),-7*i),days=Array.from({length:7},(_,k)=>addD(a,k));wk.push({a,v:s.log.filter(x=>days.includes(x.d)&&x.t!=='w').reduce((q,x)=>q+x.w*x.r,0)})}
   h+=`<div class="card"><h2>Haftalık hacim (kg)</h2>${bars(wk.map(x=>Math.round(x.v)),wk.map(x=>+x.a.slice(8)+' '+MONTHS[+x.a.slice(5,7)-1].slice(0,3)),7)}</div>`;
@@ -27,6 +30,6 @@ export function view(){
   // vücut ağırlığı
   const bd=s.body.slice(-12);
   h+=`<div class="card"><h2>⚖️ Vücut ağırlığı</h2>${line(bd.map(x=>[dlabel(x.d),x.kg]),' kg')}<div style="display:flex;gap:10px;margin-top:12px"><input class="in" id="bw" type="text" inputmode="decimal" placeholder="${s.body.length?s.body[s.body.length-1].kg:'Kilon (kg)'}"><button class="btn s" data-a="prog2.bw">Ekle</button></div></div>`;
-  h+=historyCard()+measCard()+photoCard()+badgeCard();
+  h+=wellChart()+historyCard()+measCard()+photoCard()+badgeCard();
   return h}
 export const actions={bw(){const v=parseFloat(document.getElementById('bw').value.replace(',','.'));if(!(v>20&&v<400))return toast('Geçerli bir kilo gir');const b=S().body,t=td(),i=b.findIndex(x=>x.d===t);i>=0?b[i].kg=v:b.push({d:t,kg:v});b.sort((a,c)=>a.d<c.d?-1:1);S().prof.wt=v;save();toast('Kaydedildi');B.render()}};

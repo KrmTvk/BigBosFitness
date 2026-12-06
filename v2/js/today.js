@@ -6,6 +6,8 @@ import {groupOf} from './gen.js';
 import {trained,weekDays,lastSets,best1rm,streak,weekStats} from './stats.js';
 import {ring} from './ui.js';
 import {figure} from './fig.js';
+import {suggest,wellCard,blockCard} from './coach.js';
+import {reportBanner} from './report.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
 const dayPlan=()=>{const p=S().plan;return p?p[di()]:null};
@@ -15,12 +17,13 @@ export function view(){
   const t=td(),w=weekDays(),tr=trained();
   let h=`<div class="top"><div><div class="d">${now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</div><h1>${gr}${nm?', '+esc(nm):''}</h1></div><div class="avatar">BBF</div></div>`;
   h+=`<div class="strip">${w.map((d,i)=>`<div class="${d===t?'on':''} ${tr.has(d)?'dn':''}">${DS[i]}<b>${+d.slice(8)}</b></div>`).join('')}</div>`;
-  h+=backupBanner()+deloadCard();
+  h+=p?wellCard():'';
   if(!p){h+=`<div class="hero"><div class="kick">Başlayalım</div><div class="t">Sana özel haftalık programını oluştur</div><div class="meta">Hedefini ve antrenman günlerini seç, gerisini biz kuralım.</div><button class="btn" data-a="nav.go" data-t="prog">Programımı oluştur</button></div>`}
   else if(!day){h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">Dinlenme günü 😴</div><div class="meta">Kaslar bu günlerde onarılır. Hareket etmek istersen evde kısa bir antrenman yapabilirsin.</div><button class="btn g" data-a="nav.go" data-t="prog" data-home="1">Evde hızlı antrenman</button><button class="btn o" style="margin-top:10px" data-a="today.pd">Yine de bir antrenman seç</button></div>`}
   else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100)),mn=Math.round(sets*2.6+4);
    h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">${esc(day.t)}</div><div class="meta"><span><b>${day.ex.length}</b>hareket</span><span><b>${sets}</b>set</span><span><b>~${mn}</b>dk</span></div><div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-bottom:14px">${dn?dn+' / '+sets+' set tamamlandı':'Hazırsan başlayabilirsin'}</div><button class="btn" data-a="today.start">${ico(I.play,18)} ${dn&&dn<sets?'Devam et':dn>=sets?'Tekrar aç':'Antrenmanı başlat'}</button><button class="btn o" style="margin-top:10px;border:0;font-size:13px;padding:8px" data-a="today.pd">Başka antrenman seç</button></div>`;
-   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const l=lastSets(e.n,t),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r}${l?` · Geçen: ${Math.max(...l.map(x=>x.w))} kg`:e.w?` · ${e.w} kg`:''}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`}
+   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const sg=suggest(e),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r} · Hedef: ${sg.w?sg.w+' kg × ':''}${sg.r}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`}
+  h+=(p?blockCard():'')+reportBanner()+backupBanner();
   h+=cardioCard();
   const ws=weekStats(),g=s.goals.wg,st=streak();
   h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(st,7,'var(--ac3)',st,'Gün serisi')}</div></div>`;
@@ -54,12 +57,8 @@ export const actions={
 const rel=()=>{try{wo&&wo.wl&&wo.wl.release()}catch(e){}};
 function rest(sec){wo.restEnd=Date.now()+sec*1000;wo.rest=sec;wo.restMax=sec;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest=Math.ceil((wo.restEnd-Date.now())/1000);if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}wo.rest=0;skip();return}draw()},500);draw()}
 function skip(){clearInterval(wo.iv);wo.rest=0;if(wo.next!=null)wo.ei=wo.next;wo.next=null;prime();draw()}
-function prime(){const day=dayPlan(),e=day.ex[wo.ei],l=lastSets(e.n,td()),dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null;
-  wo.w=prev?prev.w:l?Math.max(...l.map(x=>x.w)):e.w||0;
-  // ilerleme önerisi: geçen sefer tüm setlerde üst tekrara ulaşıldıysa
-  const top=parseInt(String(e.r).split('-').pop())||10;wo.hint=null;
-  if(!prev&&l&&l.length>=e.s&&l.every(x=>x.r>=top)&&wo.w>0){wo.w+=2.5;wo.hint='Geçen sefer tüm setleri tamamladın, bugün '+wo.w+' kg dene.'}else if(!prev&&l&&wo.w>0&&l.some(x=>x.r<(parseInt(String(e.r))||0)))wo.hint='Geçen sefer hedef tekrarın altında kaldın. Aynı ağırlıkta tekrarları artırmaya çalış.'
-  wo.r=prev?prev.r:l?l[0].r:parseInt(String(e.r))||10}
+function prime(){const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null,sg=suggest(e);
+  wo.w=prev?prev.w:sg.w;wo.r=prev?prev.r:sg.r;wo.hint=prev?null:sg.why}
 function finish(){rel();clearInterval(wo.iv);const t=td(),L=S().log.filter(x=>x.d===t&&x.t!=='w'),names=[...new Set(L.map(x=>x.n))],prs=names.filter(n=>{const b=best1rm(n,t),m=Math.max(...L.filter(x=>x.n===n&&x.w>0).map(x=>e1(x.w,x.r)),0);return m>0&&m>b&&b>0});
   const vol=L.reduce((a,x)=>a+x.w*x.r,0),mn=Math.max(1,Math.round((Date.now()-wo.t0)/60000));S().done[t]=true;S().dur[t]=Math.max(S().dur[t]||0,mn);save();const nb=newBadges();
   ov(`<div class="rest"><div style="font-size:64px">🎉</div><h1>Antrenman tamam!</h1><p class="mu">Harika iş çıkardın.</p><div class="stats" style="margin-top:24px"><div><b>${L.length}</b><span>Set</span></div><div><b>${fmt(vol)}</b><span>Hacim (kg)</span></div><div><b>${mn}</b><span>Dakika</span></div></div>${prs.length?`<div class="card" style="text-align:left"><h2>🏆 Yeni rekorlar</h2>${prs.map(n=>`<div class="row"><div class="g b">${esc(n)}</div></div>`).join('')}</div>`:''}${nb.length?`<div class="card" style="text-align:left"><h2>🎖️ Yeni rozetler</h2>${nb.map(b=>`<div class="row"><div style="font-size:24px">${b.ic}</div><div class="g"><div class="b">${b.n}</div><div class="xs mu">${b.d}</div></div></div>`).join('')}</div>`:''}<textarea class="in" data-i="x.note" rows="2" placeholder="Antrenman notu (isteğe bağlı)" style="margin-bottom:10px;resize:none">${esc(S().notes[t]||'')}</textarea><button class="btn g" data-a="today.cool" style="margin-bottom:10px">🧘 Soğuma esnemeleri</button><button class="btn" data-a="today.close">Kapat</button></div>`);wo=null}
@@ -81,4 +80,4 @@ function draw(){if(wo.phase==='warm'){ov(checkList('Isınma','Önce ısın',WARM
 const stepW=()=>`<div class="step"><button data-a="today.w" data-d="-2.5">${ico(I.minus)}</button><div class="v"><b>${wo.w}</b><span>kg</span></div><button data-a="today.w" data-d="2.5">${ico(I.plus)}</button></div>`;
 const stepR=()=>`<div class="step"><button data-a="today.r" data-d="-1">${ico(I.minus)}</button><div class="v"><b>${wo.r}</b><span>tekrar</span></div><button data-a="today.r" data-d="1">${ico(I.plus)}</button></div>`;
 
-function plateRow(){const P=plates(wo.w);return `<div style="margin-top:8px"><button class="pill" data-a="today.pl">🧮 Plakalar</button>${wo.pl?`<div class="xs mu" style="margin-top:8px">${P?`Bar ${P.bar} kg · Her yana: <b style="color:var(--tx)">${P.out.join(' + ')||'—'} kg</b>${P.left?' (kalan '+P.left+' kg)':''}`:'Bar ağırlığından az; dambıl veya makine ağırlığı.'}</div>`:''}</div>`}
+function plateRow(){const P=plates(wo.w);return `<div style="margin-top:8px"><button class="pill" data-a="today.pl">🧮 Plakalar</button> <label class="pill" style="cursor:pointer">🎥 Form çek<input type="file" accept="video/*" capture data-i="x.vid" data-n="${esc(dayPlan().ex[wo.ei].n)}" style="display:none"></label>${wo.pl?`<div class="xs mu" style="margin-top:8px">${P?`Bar ${P.bar} kg · Her yana: <b style="color:var(--tx)">${P.out.join(' + ')||'—'} kg</b>${P.left?' (kalan '+P.left+' kg)':''}`:'Bar ağırlığından az; dambıl veya makine ağırlığı.'}</div>`:''}</div>`}

@@ -1,4 +1,4 @@
-import {S,save,P,setPhotos} from './store.js';
+import {S,save,P,setPhotos,vidPut,vidGet,vidDel} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {td,addD,dlabel,esc,ico,I,fmt,e1,yt,wkStart,DS} from './util.js';
 import {GG} from './data.js';
@@ -85,6 +85,11 @@ if(typeof document!=='undefined'){
  const up=()=>{if(!dr)return;dr=null;if(!moved)return;const t=Math.round(rang/180)*180,a0=rang,t0=performance.now();const st=n=>{const p=Math.min(1,(n-t0)/260);rang=a0+(t-a0)*(1-Math.pow(1-p,3));apply();if(p<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 
+/* ---------- Form videoları ---------- */
+let urls=[];const clr=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+function vidList(n){const V=S().vids.filter(v=>v.n===n).slice().reverse();
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${V.length?4:0}px"><h2 style="margin:0">🎥 Form videoları</h2><label class="btn s g" style="margin:0;cursor:pointer">${ico(I.plus,16)} Çek<input type="file" accept="video/*" capture data-i="x.vid" data-n="${esc(n)}" style="display:none"></label></div>${V.map(v=>`<div class="row"><div class="g"><div class="b">${dlabel(v.d)}</div><div class="xs mu">${Math.round(v.sz/1e5)/10} MB</div></div><button class="x" data-a="x.vp" data-id="${v.id}" data-n="${esc(n)}">${ico(I.play,14)}</button><button class="x" data-a="x.vd" data-id="${v.id}" data-n="${esc(n)}">${ico(I.trash,15)}</button></div>`).join('')}${V.length>1?`<button class="btn g s" style="margin-top:10px" data-a="x.vc" data-n="${esc(n)}">Önce / sonra karşılaştır</button>`:''}${!V.length?'<div class="xs mu" style="margin-top:8px">Setini çek, formunu zamanla karşılaştır. Videolar sadece bu telefonda kalır ve yedeğe girmez.</div>':''}</div>`}
+const url=async id=>{const b=await vidGet(id);if(!b)return null;const u=URL.createObjectURL(b);urls.push(u);return u};
 /* ---------- Hareket geçmişi ---------- */
 export function histOpen(n){
   const L=S().log.filter(x=>x.n===n),by={};L.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x)});
@@ -94,6 +99,7 @@ export function histOpen(n){
   ${figure(n,groupOf(n),120)?`<div style="display:flex;justify-content:center;margin-bottom:12px">${figure(n,groupOf(n),120)}</div>`:''}
   <div class="card"><h2>Tahmini 1RM (kg)</h2>${line(rows.slice(-12).map(r=>[dlabel(r.d),r.best]),'')}</div>
   <div class="card"><h2>Geçmiş antrenmanlar</h2>${rows.slice().reverse().slice(0,15).map(r=>`<div class="row"><div class="g"><div class="b">${dlabel(r.d)}</div><div class="xs mu">${r.n} set · en iyi ${r.top.w} kg × ${r.top.r}</div></div><div class="xs mu">${fmt(r.vol)} kg</div></div>`).join('')}</div>
+  ${vidList(n)}
   <a class="btn g" href="${yt(n)}" target="_blank" rel="noopener" style="color:var(--tx)">▶ Videosunu izle</a>`)}
 
 /* ---------- Ölçüler ---------- */
@@ -142,7 +148,12 @@ export function deloadCard(){const n=heavyWeeks();if(n<5||S().dl===wkStart(td())
 export const actions={
  wk(d){wkOpen(d.d)},
  dl(){S().dl=wkStart(td());save();B.render()},
- close(){ov(null);B.render()},
+ close(){clr();ov(null);B.render()},
+ async vp(d){const u=await url(d.id);if(!u)return toast('Video bulunamadı');ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.vb" data-n="${esc(d.n)}">${ico(I.x,18)}</button><span class="b">${esc(d.n)}</span><span style="width:36px"></span></div><video src="${u}" controls playsinline autoplay style="width:100%;border-radius:16px;background:#000"></video>`)},
+ vb(d){clr();histOpen(d.n)},
+ vd(d){if(!confirm('Video silinsin mi?'))return;vidDel(d.id);S().vids=S().vids.filter(v=>v.id!==d.id);save();histOpen(d.n)},
+ async vc(d){const V=S().vids.filter(v=>v.n===d.n).slice(-2),us=await Promise.all(V.map(v=>url(v.id)));if(us.some(u=>!u))return toast('Video bulunamadı');ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.vb" data-n="${esc(d.n)}">${ico(I.x,18)}</button><span class="b">Önce / sonra</span><span style="width:36px"></span></div><div style="display:flex;gap:8px">${V.map((v,i)=>`<div style="flex:1"><video src="${us[i]}" controls playsinline muted style="width:100%;border-radius:14px;background:#000"></video><div class="xs mu" style="text-align:center;margin-top:6px">${dlabel(v.d)}</div></div>`).join('')}</div><button class="btn" style="margin-top:16px" data-a="x.vpa">▶ İkisini birlikte oynat</button>`)},
+ vpa(){document.querySelectorAll('#ov video').forEach(v=>{v.currentTime=0;v.play()})},
  cl(d){cl[+d.i]=!cl[+d.i];coolDraw()},
  cd(){cd={t:'yur',min:30};cdDraw()},
  cdt(d){cd.t=d.t;cdDraw()},
@@ -160,6 +171,8 @@ export const actions={
  pc(){const a=P();if(a.length<2)return;const f=a[0],l=a[a.length-1];ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.close">${ico(I.x,18)}</button><span class="b">Önce / Sonra</span><span style="width:36px"></span></div><div style="display:flex;gap:8px"><div style="flex:1"><img src="${f.data}" style="width:100%;border-radius:14px;display:block"><div class="xs mu" style="text-align:center;margin-top:6px">${dlabel(f.d)}</div></div><div style="flex:1"><img src="${l.data}" style="width:100%;border-radius:14px;display:block"><div class="xs mu" style="text-align:center;margin-top:6px">${dlabel(l.d)}</div></div></div>`)}
 };
 export const inputs={
+ async vid(el){const f=el.files&&el.files[0],n=el.dataset.n;if(!f)return;const id='v'+Date.now();try{await vidPut(id,f)}catch(e){toast('Video kaydedilemedi');el.value='';return}
+  const V=S().vids;V.push({id,n,d:td(),sz:f.size});const mine=V.filter(v=>v.n===n);while(mine.length>6){const o=mine.shift();vidDel(o.id);V.splice(V.indexOf(o),1)}save();toast('Form videosu kaydedildi ✓');el.value='';if(document.getElementById('ov').classList.contains('on')&&!document.querySelector('#ov .setp'))histOpen(n)},
  note(el){S().notes[td()]=el.value;save()},
  async photo(el){const f=el.files&&el.files[0];if(!f)return;try{const data=await rs(f);const a=P().slice();a.push({id:'p'+Date.now(),d:td(),data});setPhotos(a);const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Fotoğraf eklendi ✓')}catch(e){toast('Fotoğraf eklenemedi')}el.value='';B.render()}
 };

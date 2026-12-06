@@ -7,8 +7,10 @@ import * as chart from './progress.js';
 import * as food from './nutrition.js';
 import * as me from './me.js';
 import * as more from './more.js';
+import * as coach from './coach.js';
+import * as report from './report.js';
 const TABS=[['today','Bugün',I.today,today],['prog','Program',I.prog,prog],['chart','Gelişim',I.chart,chart],['food','Beslenme',I.food,food],['me','Ben',I.me,me]];
-const ACT={today:today.actions,prog:prog.actions,home:prog.home,prog2:chart.actions,food:food.actions,me:me.actions,x:more.actions,nav:{go(d){B.tab=d.t;if(d.home)window.scrollTo(0,0);B.render();window.scrollTo(0,0)}}};
+const ACT={today:today.actions,prog:prog.actions,home:prog.home,prog2:chart.actions,food:food.actions,me:me.actions,x:more.actions,c:coach.actions,r:report.actions,nav:{go(d){B.tab=d.t;if(d.home)window.scrollTo(0,0);B.render();window.scrollTo(0,0)}}};
 const INP={food:food.inputs,me:me.inputs,x:more.inputs};
 let lt=null;
 function render(){const T=TABS.find(x=>x[0]===B.tab)||TABS[0];try{document.getElementById('main').innerHTML=T[3].view()}catch(e){document.getElementById('main').innerHTML='<div class="card">Bir hata oluştu: '+e.message+'</div>';console.error(e)}
