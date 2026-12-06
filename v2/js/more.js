@@ -6,7 +6,7 @@ import {groupOf} from './gen.js';
 import {trained,weekDays,prs,maxStreak,heavyWeeks} from './stats.js';
 import {line,ring} from './ui.js';
 import {figure} from './fig.js';
-import {svg as a3,setYaw} from './anat3.js';
+import {svg as a3,setYaw,PAL,selectG} from './anat3.js';
 
 /* ---------- Isınma / soğuma ---------- */
 export const WARM=[['Kol çevirme (öne ve arkaya)','30 sn'],['Omuz ve boyun çevirme','30 sn'],['Kalça çevirme','30 sn'],['Vücut ağırlığı squat','15 tekrar'],['Yerinde diz çekme','30 sn'],['İlk harekete hafif ağırlıkla 1 set','12 tekrar']];
@@ -57,8 +57,8 @@ let amw='w';
 export function anatCard(){
   const s=S(),days=amw==='w'?weekDays():Array.from({length:30},(_,i)=>addD(td(),-i)),c={};
   s.log.filter(x=>days.includes(x.d)&&x.t!=='w').forEach(x=>{const g=groupOf(x.n);if(g)c[g]=(c[g]||0)+1});
-  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${amw==='w'?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button></div></div>${a3(c,400)}<div class="pills" style="margin-top:10px;justify-content:center">${[[0,'Ön'],[90,'Sağ'],[180,'Arka'],[270,'Sol']].map(x=>`<button class="pill" data-a="x.av" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div id="a3i" class="xs mu" style="margin-top:10px;text-align:center">${ks.length?'En çok: '+ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', '):'Set kaydettikçe çalışan kaslar yeşile döner.'}<br>Sürükle: döndür · Kasa dokun: adı ve set sayısı</div></div>`}
+  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]),at=amw==='a'||!ks.length;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${amw==='w'?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button><button class="pill ${at?'on':''}" data-a="x.am" data-v="a">Atlas</button></div></div>${a3(c,400,at)}<div class="pills" style="margin-top:10px;justify-content:center">${[[0,'Ön'],[90,'Sağ'],[180,'Arka'],[270,'Sol']].map(x=>`<button class="pill" data-a="x.av" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${at?`<div class="pills" style="margin-top:12px;justify-content:center">${Object.keys(PAL).map(g=>`<button class="pill" style="font-size:12px;padding:5px 10px" data-a="x.ag" data-g="${g}"><i style="width:9px;height:9px;border-radius:50%;background:${PAL[g]};display:inline-block"></i> ${GG[g]?GG[g][0]:g}</button>`).join('')}</div>`:''}<div id="a3i" class="xs mu" style="margin-top:10px;text-align:center">${at&&!ks.length?'Henüz set kaydın yok, o yüzden tüm kaslar renkli gösteriliyor. Bir kasa veya isme dokun.':ks.length?'En çok: '+ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', '):'Set kaydettikçe çalışan kaslar yeşile döner.'}<br>Sürükle: döndür · Kasa dokun: adı ve set sayısı</div></div>`}
 
 /* ---------- Hareket geçmişi ---------- */
 export function histOpen(n){
@@ -125,6 +125,7 @@ export const actions={
  cds(){const el=document.getElementById('cdkm'),km=el&&el.value?parseFloat(el.value.replace(',','.')):0;S().cardio.push({d:td(),t:cd.t,min:cd.min,km:km>0?km:0,kcal:kc(cd.t,cd.min)});S().cardio.sort((a,b)=>a.d<b.d?-1:1);save();ov(null);const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Kardio kaydedildi ✓');B.render()},
  cdel(d){S().cardio.splice(+d.i,1);save();B.render()},
  am(d){amw=d.v;B.render()},
+ ag(d){selectG(d.g)},
  av(d){setYaw(+d.v);B.render()},
  hx(d){histOpen(d.n)},
  mp(d){mp=d.k;const v=document.getElementById('mv').value;B.render();const el=document.getElementById('mv');if(el)el.value=v},

@@ -2,12 +2,14 @@ import {seg} from './fig.js';
 import {GG} from './data.js';
 const LM='#c6ff3a',BASE='#2f2f39',OFF='#44444f';
 let Y=0,sel=null;
+export const PAL={goğ:'#ff6b6b',omz:'#ff9f43',bic:'#feca57',tri:'#ff7ab8',önk:'#a29bfe',kar:'#48dbfb',yan:'#1dd1a1',bac:'#54a0ff',icb:'#9b6dff',kly:'#00d2d3',kvl:'#8395a7',bal:'#ee5253',kal:'#f368e0',sır:'#10ac84',krk:'#c8d6e5',trp:'#ffbe76',bel:'#badc58',boy:'#dff9fb'};
+export const selectG=g=>{sel=sel===g?null:g;redraw();info()};
 export const setYaw=v=>{Y=v};
-export function body(c,yaw,sl){
+export function body(c,yaw,sl,at){
   const th=yaw*Math.PI/180,co=Math.cos(th),si=Math.sin(th),CX=100,mx=Math.max(1,...Object.values(c));
   const V=(x,y,z)=>[CX+x*co+z*si,y,-x*si+z*co],it=[];
   const cap=(a,b,w0,d0,w1,d1,fill,op,g,bias=0)=>{const A=V(...a),B=V(...b);let p=seg(A,B,Math.hypot(w0*co,d0*si),Math.hypot(w1*co,d1*si),fill,op,g);if(g&&g===sl)p=p.replace('<path ','<path stroke="#fff" stroke-width="1.3" ');it.push([(A[2]+B[2])/2+bias,p])};
-  const mu=(g,a,b,w0,d0,w1,d1)=>{const n=c[g]||0;cap(a,b,w0,d0,w1,d1,n?LM:OFF,n?+(.3+.7*n/mx).toFixed(2):1,g,.4)};
+  const mu=(g,a,b,w0,d0,w1,d1)=>{const n=c[g]||0;if(at)cap(a,b,w0,d0,w1,d1,PAL[g],sl&&sl!==g?.45:1,g,.4);else cap(a,b,w0,d0,w1,d1,n?LM:OFF,n?+(.3+.7*n/mx).toFixed(2):1,g,.4)};
   const both=f=>{f(1);f(-1)};
   // gövde ve baş (taban)
   cap([0,88,0],[0,198,0],29,16,19,14,BASE);
@@ -38,10 +40,10 @@ export function body(c,yaw,sl){
   mu('boy',[0,53,0],[0,66,0],6.6,6.6,7.4,7.4);
   it.sort((a,b)=>a[0]-b[0]);
   return `<ellipse cx="100" cy="361" rx="52" ry="7" fill="#000" opacity=".4"/>`+it.map(x=>x[1]).join('')}
-export function svg(c,h=300){
-  return `<svg data-a3="1" data-c='${JSON.stringify(c)}' viewBox="30 4 140 366" height="${h}" style="display:block;margin:0 auto;touch-action:pan-y;cursor:grab;background:radial-gradient(circle at 50% 40%,#1f1f26,#141418);border-radius:18px;width:100%"><g class="a3b">${body(c,Y,sel)}</g></svg>`}
-const info=()=>{const el=document.getElementById('a3i'),sv=document.querySelector('svg[data-a3]');if(!el||!sv)return;const c=JSON.parse(sv.dataset.c);if(sel){el.innerHTML=`<b style="color:var(--tx)">${GG[sel]?GG[sel][0]:sel}</b>: ${c[sel]||0} set`}};
-const redraw=()=>{const sv=document.querySelector('svg[data-a3]');if(!sv)return;sv.querySelector('.a3b').innerHTML=body(JSON.parse(sv.dataset.c),Y,sel)};
+export function svg(c,h=300,at=false){
+  return `<svg data-a3="1" data-at="${at?1:0}" data-c='${JSON.stringify(c)}' viewBox="30 4 140 366" height="${h}" style="display:block;margin:0 auto;touch-action:pan-y;cursor:grab;background:radial-gradient(circle at 50% 40%,#1f1f26,#141418);border-radius:18px;width:100%"><g class="a3b">${body(c,Y,sel,at)}</g></svg>`}
+const info=()=>{const el=document.getElementById('a3i'),sv=document.querySelector('svg[data-a3]');if(!el||!sv)return;const c=JSON.parse(sv.dataset.c);if(sel){el.innerHTML=`<b style="color:var(--tx);font-size:15px">${GG[sel]?GG[sel][0]:sel}</b>${sv.dataset.at==='1'?'':': '+(c[sel]||0)+' set'}`}};
+const redraw=()=>{const sv=document.querySelector('svg[data-a3]');if(!sv)return;sv.querySelector('.a3b').innerHTML=body(JSON.parse(sv.dataset.c),Y,sel,sv.dataset.at==='1')};
 let dr=null;
 if(typeof document!=='undefined'){
  document.addEventListener('pointerdown',e=>{const sv=e.target.closest&&e.target.closest('svg[data-a3]');if(sv)dr={x:e.clientX,y:Y,m:0,t:e.target}});
