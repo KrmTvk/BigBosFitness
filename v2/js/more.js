@@ -3,7 +3,7 @@ import {B,toast,ov} from './bus.js';
 import {td,addD,dlabel,esc,ico,I,fmt,e1,yt,wkStart,DS} from './util.js';
 import {GG} from './data.js';
 import {groupOf} from './gen.js';
-import {trained,weekDays,prs,maxStreak} from './stats.js';
+import {trained,weekDays,prs,maxStreak,heavyWeeks} from './stats.js';
 import {line,ring} from './ui.js';
 
 /* ---------- Isınma / soğuma ---------- */
@@ -12,7 +12,7 @@ export const COOL=[['Göğüs esnetme (kapı kenarında)','30 sn'],['Omuz çapra
 let cl=[];
 export function checkList(title,sub,list,chk,act,fin){
   return `<div class="rest" style="padding-top:12px;text-align:left"><div class="kick">${title}</div><h1 style="margin:6px 0 4px">${sub}</h1>
-  <div class="card" style="margin-top:16px">${list.map((x,i)=>`<div class="row" data-a="${act}" data-i="${i}" style="cursor:pointer"><div class="g"><div class="b" style="${chk[i]?'text-decoration:line-through;opacity:.5':''}">${x[0]}</div><div class="xs mu">${x[1]} · <a href="${yt(x[0])}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ video</a></div></div><div style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;${chk[i]?'background:var(--ac);color:#0a0a0c':'background:var(--s3)'}">${chk[i]?ico(I.check,18):''}</div></div>`).join('')}</div>${fin}</div>`}
+  <div class="card" style="margin-top:16px">${list.map((x,i)=>`<div class="row" data-a="${act}" data-i="${i}" style="cursor:pointer"><div class="g"><div class="b" style="${chk[i]?'text-decoration:line-through;opacity:.5':''}">${x[0]}</div><div class="xs mu">${x[1]} · <a href="${yt(x[0])}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ video</a></div></div><div style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;${chk[i]?'background:var(--ac);color:var(--on)':'background:var(--s3)'}">${chk[i]?ico(I.check,18):''}</div></div>`).join('')}</div>${fin}</div>`}
 export function coolOpen(){cl=COOL.map(()=>false);coolDraw()}
 function coolDraw(){ov(checkList('Soğuma','Esnemeler',COOL,cl,'x.cl',`<button class="btn" style="margin-top:6px" data-a="x.close">${ico(I.check,18)} Bitti</button>`))}
 
@@ -55,9 +55,9 @@ let amw='w';
 export function anatCard(){
   const s=S(),days=amw==='w'?weekDays():Array.from({length:30},(_,i)=>addD(td(),-i)),c={};
   s.log.filter(x=>days.includes(x.d)).forEach(x=>{const g=groupOf(x.n);if(g)c[g]=(c[g]||0)+1});
-  const mx=Math.max(1,...Object.values(c)),col=g=>{const v=c[g]||0;if(!v)return '#2c2c32';const f=v/mx;return `rgba(198,255,58,${(.3+.7*f).toFixed(2)})`};
-  const fig=(R,lbl)=>{const half=Object.entries(R).map(([g,p])=>`<g fill="${col(g)}" stroke="#0a0a0c" stroke-width="1">${p}</g>`).join('');
-    return `<div style="flex:1;text-align:center"><svg viewBox="0 0 200 380" width="100%"><g fill="#1c1c20" stroke="#3a3a42" stroke-width="1"><g>${BODY}</g><g transform="translate(200 0) scale(-1 1)">${BODY}</g></g><g>${half}</g><g transform="translate(200 0) scale(-1 1)">${half}</g></svg><div class="xs mu">${lbl}</div></div>`};
+  const mx=Math.max(1,...Object.values(c)),col=g=>{const v=c[g]||0;if(!v)return 'var(--s3)';const f=v/mx;return `rgba(198,255,58,${(.3+.7*f).toFixed(2)})`};
+  const fig=(R,lbl)=>{const half=Object.entries(R).map(([g,p])=>`<g fill="${col(g)}" stroke="var(--bg)" stroke-width="1">${p}</g>`).join('');
+    return `<div style="flex:1;text-align:center"><svg viewBox="0 0 200 380" width="100%"><g fill="var(--s2)" stroke="var(--s3)" stroke-width="1"><g>${BODY}</g><g transform="translate(200 0) scale(-1 1)">${BODY}</g></g><g>${half}</g><g transform="translate(200 0) scale(-1 1)">${half}</g></svg><div class="xs mu">${lbl}</div></div>`};
   const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${amw==='w'?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button></div></div><div style="display:flex;gap:6px">${fig(FR,'Ön')}${fig(BK,'Arka')}</div>${ks.length?`<div class="xs mu" style="margin-top:8px">En çok: ${ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', ')}</div>`:'<div class="xs mu" style="margin-top:8px">Set kaydettikçe çalışan kaslar yeşile döner.</div>'}</div>`}
 
@@ -88,8 +88,35 @@ const rs=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new 
 export function backupBanner(){const s=S(),d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):999;if(s.log.length<10||d<7)return '';
   return `<div class="card" style="border-color:rgba(255,122,47,.4)"><div class="b">💾 Yedek zamanı</div><div class="xs mu" style="margin:4px 0 12px">${s.lbk?'Son yedek '+d+' gün önce.':'Hiç yedek almadın.'} Telefon sıfırlanırsa veriler kaybolmasın.</div><button class="btn s" data-a="nav.go" data-t="me">Yedek al</button></div>`}
 
+/* ---------- Mini kas figürü (hareket görseli) ---------- */
+export function miniAnat(g){
+  const one=R=>`<svg viewBox="0 0 200 380" width="52" height="100"><g fill="var(--s3)"><g>${BODY}</g><g transform="translate(200 0) scale(-1 1)">${BODY}</g></g><g fill="var(--ac)">${R[g]||''}</g><g fill="var(--ac)" transform="translate(200 0) scale(-1 1)">${R[g]||''}</g></svg>`;
+  if(!FR[g]&&!BK[g])return '';
+  return `<div style="display:flex;gap:2px;flex-shrink:0">${FR[g]?one(FR):''}${BK[g]?one(BK):''}</div>`}
+
+/* ---------- Plaka hesabı ---------- */
+export function plates(w){const bar=S().goals.bar||20;if(!(w>bar))return null;let r=(w-bar)/2;const out=[];[25,20,15,10,5,2.5,1.25].forEach(p=>{while(r>=p-1e-6){out.push(p);r-=p}});return{bar,out,left:Math.round(r*100)/100}}
+
+/* ---------- Antrenman geçmişi ---------- */
+export function historyCard(){
+  const s=S(),by={};s.log.filter(x=>x.t!=='w').forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
+  const ds=Object.keys(by).sort().reverse().slice(0,8);if(!ds.length)return '';
+  return `<div class="card"><h2>🗂️ Antrenman geçmişi</h2>${ds.map(d=>{const a=by[d],v=a.reduce((q,x)=>q+x.w*x.r,0);return `<div class="row" data-a="x.wk" data-d="${d}" style="cursor:pointer"><div class="g"><div class="b">${dlabel(d)}${s.notes[d]?' 📝':''}</div><div class="xs mu">${[...new Set(a.map(x=>x.n))].length} hareket · ${a.length} set${s.dur[d]?' · '+s.dur[d]+' dk':''}</div></div><div class="xs mu">${fmt(v)} kg ›</div></div>`}).join('')}</div>`}
+function wkOpen(d){
+  const s=S(),a=s.log.filter(x=>x.d===d),names=[...new Set(a.map(x=>x.n))];
+  ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.close">${ico(I.x,18)}</button><span class="b">${dlabel(d)}</span><span style="width:36px"></span></div>
+  ${s.notes[d]?`<div class="tip" style="margin:0 0 12px">📝 ${esc(s.notes[d])}</div>`:''}
+  ${names.map(n=>`<div class="card" style="padding:12px 16px"><div class="b" style="margin-bottom:6px">${esc(n)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${a.filter(x=>x.n===n).map(x=>`<span class="pill" style="${x.t==='w'?'opacity:.55':x.t==='f'?'border:1px solid var(--ac2)':''}">${x.w} kg × ${x.r}${x.t==='w'?' · ısınma':x.t==='f'?' · zor':''}</span>`).join('')}</div></div>`).join('')}`)}
+
+/* ---------- Hafif hafta önerisi ---------- */
+export function deloadCard(){const n=heavyWeeks();if(n<5||S().dl===wkStart(td()))return '';
+  return `<div class="card" style="border-color:rgba(62,166,255,.4)"><div class="b">😮‍💨 Hafif hafta zamanı</div><div class="xs mu" style="margin:4px 0 12px">${n} haftadır aralıksız çalışıyorsun. Bu hafta ağırlıkları %10-20 azaltıp daha rahat çalışırsan kasların toparlanır ve sonra daha güçlü dönersin.</div><button class="btn s g" data-a="x.dl">Tamam, anladım</button></div>`}
+
 /* ---------- Eylemler ---------- */
+
 export const actions={
+ wk(d){wkOpen(d.d)},
+ dl(){S().dl=wkStart(td());save();B.render()},
  close(){ov(null);B.render()},
  cl(d){cl[+d.i]=!cl[+d.i];coolDraw()},
  cd(){cd={t:'yur',min:30};cdDraw()},
@@ -107,5 +134,6 @@ export const actions={
  pc(){const a=P();if(a.length<2)return;const f=a[0],l=a[a.length-1];ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.close">${ico(I.x,18)}</button><span class="b">Önce / Sonra</span><span style="width:36px"></span></div><div style="display:flex;gap:8px"><div style="flex:1"><img src="${f.data}" style="width:100%;border-radius:14px;display:block"><div class="xs mu" style="text-align:center;margin-top:6px">${dlabel(f.d)}</div></div><div style="flex:1"><img src="${l.data}" style="width:100%;border-radius:14px;display:block"><div class="xs mu" style="text-align:center;margin-top:6px">${dlabel(l.d)}</div></div></div>`)}
 };
 export const inputs={
+ note(el){S().notes[td()]=el.value;save()},
  async photo(el){const f=el.files&&el.files[0];if(!f)return;try{const data=await rs(f);const a=P().slice();a.push({id:'p'+Date.now(),d:td(),data});setPhotos(a);const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Fotoğraf eklendi ✓')}catch(e){toast('Fotoğraf eklenemedi')}el.value='';B.render()}
 };

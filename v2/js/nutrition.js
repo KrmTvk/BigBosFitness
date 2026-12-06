@@ -3,25 +3,36 @@ import {B,toast,ov} from './bus.js';
 import {td,esc,ico,I} from './util.js';
 import {FD,FC} from './data.js';
 import {ring} from './ui.js';
-let q='',cat='',sel=-1,gram=0;
+let q='',cat='',sel=-1,gram=0,cfo=false;
+const MEALS=[['k','Kahvaltı'],['o','Öğle'],['a','Akşam'],['s','Atıştırma']];
+let meal=(()=>{const h=new Date().getHours();return h<11?'k':h<16?'o':h<21?'a':'s'})();
+const ALL=()=>FD.concat(S().cf.map(c=>[c.n,'ozel',c.k,c.p,c.c,c.f,c.g||100]));
+const recent=()=>{const F=S().food,seen=new Set(),out=[];Object.keys(F).sort().reverse().forEach(d=>F[d].slice().reverse().forEach(x=>{if(out.length<6&&!seen.has(x.n)){seen.add(x.n);out.push(x)}}));return out};
 const fx=(f,g)=>({k:Math.round(f[2]*g/100),p:Math.round(f[3]*g/100*10)/10,c:Math.round(f[4]*g/100*10)/10,f:Math.round(f[5]*g/100*10)/10});
 const day=()=>S().food[td()]||[];
 export function view(){
   const s=S(),t=td(),L=day(),T=L.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0}),w=s.water[t]||0,g=s.goals;
   let h=`<div class="top"><h1>Beslenme</h1></div>`;
   h+=`<div class="card"><div class="rings">${ring(Math.round(T.k),g.kcal,'var(--ac2)',Math.round(T.k),'/ '+g.kcal+' kcal',96)}${ring(Math.round(T.p),g.prot,'var(--ac)',Math.round(T.p),'/ '+g.prot+' g protein',96)}</div><div class="stats" style="margin:16px 0 0"><div><b>${Math.round(T.c)}</b><span>Karbonhidrat (g)</span></div><div><b>${Math.round(T.f)}</b><span>Yağ (g)</span></div></div></div>`;
+  const lp=Math.max(0,Math.round(g.prot-T.p));h+=`<div class="tip" style="margin:-2px 0 12px">${lp?'Protein hedefine <b>'+lp+' g</b> kaldı.':'Protein hedefine ulaştın 💪'}</div>`;
   h+=`<div class="card"><h2>${ico(I.drop,18)} Su</h2><div class="pills">${Array.from({length:g.water},(_,i)=>`<button class="pill ${i<w?'on':''}" style="width:42px;height:42px;justify-content:center;padding:0" data-a="food.water" data-i="${i}">${ico(I.drop,16)}</button>`).join('')}</div><div class="xs mu" style="margin-top:8px">${w} / ${g.water} bardak (≈ ${(w*.25).toFixed(1)} litre)</div></div>`;
-  h+=`<div class="card"><h2>Bugün yediklerin</h2>${L.length?L.map((x,i)=>`<div class="row"><div class="g"><div class="b">${esc(x.n)}</div><div class="xs mu">${x.g} g · ${x.k} kcal · P ${x.p} g</div></div><button class="x" data-a="food.del" data-i="${i}">${ico(I.x,16)}</button></div>`).join(''):'<div class="empty sm">Henüz bir şey eklemedin.</div>'}</div>`;
-  h+=`<div class="card"><h2>Besin ekle</h2><input class="in" id="fq" placeholder="Besin ara…" value="${esc(q)}" data-i="food.q"><div class="scroll" style="margin-top:10px"><button class="pill ${cat?'':'on'}" data-a="food.cat" data-v="">Hepsi</button>${Object.keys(FC).map(k=>`<button class="pill ${cat===k?'on':''}" data-a="food.cat" data-v="${k}">${FC[k]}</button>`).join('')}</div><div id="fl">${list()}</div><div class="xs mu" style="margin-top:10px">Değerler 100 g için yaklaşık değerlerdir; pişirme ve markaya göre değişir.</div></div>`;
+  h+=`<div class="card"><h2>Bugün yediklerin</h2>${L.length?MEALS.map(m=>{const a=L.map((x,i)=>({x,i})).filter(o=>(o.x.m||'s')===m[0]);return a.length?`<div class="kick" style="color:var(--mu);margin:10px 0 2px">${m[1]} · ${a.reduce((q,o)=>q+o.x.k,0)} kcal</div>${a.map(o=>`<div class="row"><div class="g"><div class="b">${esc(o.x.n)}</div><div class="xs mu">${o.x.g} g · ${o.x.k} kcal · P ${o.x.p} g</div></div><button class="x" data-a="food.del" data-i="${o.i}">${ico(I.x,16)}</button></div>`).join('')}`:''}).join(''):'<div class="empty sm">Henüz bir şey eklemedin.</div>'}</div>`;
+  const rc=recent();
+  h+=`<div class="card"><h2>Besin ekle</h2><div class="pills" style="margin-bottom:10px">${MEALS.map(m=>`<button class="pill ${meal===m[0]?'on':''}" data-a="food.meal" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${rc.length?`<div class="xs mu" style="margin-bottom:6px">Son yediklerin</div><div class="scroll" style="margin-bottom:12px">${rc.map((x,i)=>`<button class="pill" data-a="food.rec" data-i="${i}">+ ${esc(x.n)} · ${x.g} g</button>`).join('')}</div>`:''}<input class="in" id="fq" placeholder="Besin ara…" value="${esc(q)}" data-i="food.q"><div class="scroll" style="margin-top:10px"><button class="pill ${cat?'':'on'}" data-a="food.cat" data-v="">Hepsi</button>${(S().cf.length?['ozel']:[]).concat(Object.keys(FC)).map(k=>`<button class="pill ${cat===k?'on':''}" data-a="food.cat" data-v="${k}">${k==='ozel'?'Benim besinlerim':FC[k]}</button>`).join('')}</div><div id="fl">${list()}</div>
+<button class="btn g s" style="margin-top:12px" data-a="food.cfo">${ico(I.plus,16)} Kendi besinini ekle</button>${cfo?`<div style="margin-top:12px"><input class="in" id="cfn" placeholder="Besin adı"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['cfk','Kalori'],['cfp','Protein'],['cfc','Karb.'],['cff','Yağ']].map(x=>`<input class="in" id="${x[0]}" type="text" inputmode="decimal" placeholder="${x[1]} (100 g)">`).join('')}</div><button class="btn" style="margin-top:10px" data-a="food.cfs">Kaydet</button></div>`:''}<div class="xs mu" style="margin-top:10px">Değerler 100 g için yaklaşık değerlerdir; pişirme ve markaya göre değişir.</div></div>`;
   return h}
-export function list(){const a=FD.map((f,i)=>({f,i})).filter(x=>(!cat||x.f[1]===cat)&&(!q||x.f[0].toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));if(!a.length)return '<div class="empty sm">Besin bulunamadı.</div>';
+export function list(){const a=ALL().map((f,i)=>({f,i})).filter(x=>(!cat||x.f[1]===cat)&&(!q||x.f[0].toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));if(!a.length)return '<div class="empty sm">Besin bulunamadı.</div>';
   return a.slice(0,30).map(({f,i})=>{const o=sel===i,g=o?(gram||f[6]):f[6],v=fx(f,g);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;cursor:pointer" data-a="food.sel" data-i="${i}"><b>${esc(f[0])}</b><span class="xs mu">100 g: ${f[2]} kcal · P ${f[3]}</span></div>${o?`<div style="margin-top:10px"><div class="step"><button data-a="food.g" data-d="-10">${ico(I.minus)}</button><div class="v"><b>${g}</b><span>gram</span></div><button data-a="food.g" data-d="10">${ico(I.plus)}</button></div><div class="sm" style="margin:10px 0">${v.k} kcal · Protein ${v.p} g · Karb ${v.c} g · Yağ ${v.f} g</div><button class="btn" data-a="food.add" data-i="${i}">Günlüğe ekle</button></div>`:''}</div>`}).join('')}
 export const actions={
  water(d){const t=td(),w=S().water,n=+d.i+1;w[t]=(w[t]||0)===n?n-1:n;save();B.render()},
  del(d){day().splice(+d.i,1);save();B.render()},
  cat(d){cat=d.v;B.render()},
- sel(d){const i=+d.i;sel=sel===i?-1:i;gram=sel>=0?FD[sel][6]:0;document.getElementById('fl').innerHTML=list()},
+ sel(d){const i=+d.i;sel=sel===i?-1:i;gram=sel>=0?ALL()[sel][6]:0;document.getElementById('fl').innerHTML=list()},
  g(d){gram=Math.max(10,gram+ +d.d);document.getElementById('fl').innerHTML=list()},
- add(d){const f=FD[+d.i],g=gram||f[6],v=fx(f,g),t=td(),F=S().food;F[t]=F[t]||[];F[t].push({n:f[0],g,k:v.k,p:v.p,c:v.c,f:v.f});sel=-1;gram=0;save();toast('Eklendi');B.render()}
+ meal(d){meal=d.v;B.render()},
+ cfo(){cfo=!cfo;B.render()},
+ cfs(){const n=document.getElementById('cfn').value.trim(),v=['cfk','cfp','cfc','cff'].map(i=>parseFloat((document.getElementById(i).value||'0').replace(',','.'))||0);if(!n||!(v[0]>0))return toast('Ad ve kalori gir');S().cf.push({n,k:v[0],p:v[1],c:v[2],f:v[3],g:100});save();cfo=false;cat='ozel';toast('Besin eklendi');B.render()},
+ rec(d){const x=recent()[+d.i],t=td(),F=S().food;F[t]=F[t]||[];F[t].push(Object.assign({},x,{m:meal}));save();toast('Eklendi');B.render()},
+ add(d){const f=ALL()[+d.i],g=gram||f[6],v=fx(f,g),t=td(),F=S().food;F[t]=F[t]||[];F[t].push({n:f[0],g,k:v.k,p:v.p,c:v.c,f:v.f,m:meal});sel=-1;gram=0;save();toast('Eklendi');B.render()}
 };
 export const inputs={q(el){q=el.value;document.getElementById('fl').innerHTML=list()}};
