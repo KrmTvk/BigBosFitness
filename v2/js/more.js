@@ -6,8 +6,8 @@ import {groupOf} from './gen.js';
 import {trained,weekDays,prs,maxStreak,heavyWeeks} from './stats.js';
 import {line,ring} from './ui.js';
 import {figure} from './fig.js';
-import {svg as a3,setYaw,PAL,selectG} from './anat3.js';
 import {MH,XM,RES,RFN,RINFO,RRK} from './anatdata.js';
+const PAL={goğ:'#ff6b6b',omz:'#ff9f43',bic:'#feca57',tri:'#ff7ab8',önk:'#a29bfe',kar:'#48dbfb',yan:'#1dd1a1',bac:'#54a0ff',icb:'#9b6dff',kly:'#00d2d3',kvl:'#8395a7',bal:'#ee5253',kal:'#f368e0',sır:'#10ac84',krk:'#c8d6e5',trp:'#ffbe76',bel:'#badc58',boy:'#dff9fb'};
 
 /* ---------- Isınma / soğuma ---------- */
 export const WARM=[['Kol çevirme (öne ve arkaya)','30 sn'],['Omuz ve boyun çevirme','30 sn'],['Kalça çevirme','30 sn'],['Vücut ağırlığı squat','15 tekrar'],['Yerinde diz çekme','30 sn'],['İlk harekete hafif ağırlıkla 1 set','12 tekrar']];
@@ -54,26 +54,36 @@ export function badgeCard(){const L=badges(),n=L.filter(b=>b.ok).length;
 const FR={goğ:'<path d="M98 76V118Q78 124 62 108Q58 92 66 84Q82 76 98 76Z"/>',omz:'<ellipse cx="62" cy="80" rx="13" ry="12"/>',bic:'<ellipse cx="50" cy="122" rx="8" ry="21"/>',önk:'<ellipse cx="42" cy="166" rx="7" ry="23"/>',kar:'<rect x="84" y="122" width="14" height="54" rx="6"/>',yan:'<path d="M80 124Q70 140 74 176L82 178V124Z"/>',kly:'<ellipse cx="70" cy="196" rx="7" ry="9"/>',bac:'<path d="M96 200H78Q68 236 74 278H96Z"/>',icb:'<path d="M99 204H94V262H99Z"/>',kvl:'<path d="M76 294H94L90 358H80Z"/>',boy:'<rect x="91" y="56" width="9" height="14" rx="3"/>'};
 const BK={trp:'<path d="M98 62V100Q80 96 64 80Q80 68 98 62Z"/>',omz:'<ellipse cx="62" cy="80" rx="13" ry="12"/>',sır:'<path d="M98 102V170Q76 160 68 122Q78 106 98 102Z"/>',krk:'<ellipse cx="82" cy="100" rx="9" ry="10"/>',tri:'<ellipse cx="50" cy="122" rx="8" ry="21"/>',önk:'<ellipse cx="42" cy="166" rx="7" ry="23"/>',bel:'<rect x="86" y="164" width="12" height="22" rx="5"/>',kal:'<ellipse cx="84" cy="206" rx="15" ry="15"/>',bac:'<path d="M96 226H76Q68 252 74 282H96Z"/>',bal:'<path d="M76 294H94L90 350H80Z"/>'};
 const BODY='<circle cx="100" cy="34" r="18"/><path d="M100 54L74 58Q62 62 60 78L66 150Q68 185 76 205L100 210Z"/><path d="M60 66Q46 70 44 92L42 128Q42 134 48 134H58Q62 134 62 128L66 94Z"/><path d="M43 136L38 190Q38 196 44 196H52Q57 196 57 190L60 136Z"/><path d="M76 205L100 210L98 290H74Q70 250 76 205Z"/><path d="M74 292H98L94 370H80Z"/>';
-let amw='w',av='r',rs_='f',rsel=null,lastC={};
+let amw='w',rang=0,rsel=null,lastC={},moved=false;
 const OLD={gog:'goğ',omz:'omz',bic:'bic',tri:'tri',kar:'kar',qua:'bac',ham:'bac',glu:'kal',cal:'bal',sir:'sır',trp:'trp',bel:'bel',fa:'önk',bo:'boy',ob:'yan',ab:'kly',ic:'icb',tib:'kvl',kc:'krk'};
 const VB={f:'5 40 611 625',b:'10 40 568 625'};
 const kinfo=k=>{if(XM[k]){const x=XM[k];return[x[0],x[1],x[2],x[3]]}return RES[k]?[RES[k][0],RFN[k],RINFO[k],RRK[k]]:null};
-function realInner(c,at){
-  const mx=Math.max(1,...Object.values(c));let e='';
-  for(const k in MH)MH[k].forEach(a=>{if(a[5]!==rs_)return;const g=OLD[k],n=c[g]||0,sl=k===rsel,fill=at?PAL[g]:n?'#c6ff3a':'#000',op=at?(sl?.8:.5):n?(.3+.6*n/mx).toFixed(2):.001;
+const ang=()=>((rang%360)+360)%360,side=()=>{const a=ang();return a<90||a>=270?'f':'b'};
+const disp=()=>{const a=ang();return a<=90?a:a>=270?a-360:a-180};
+const isAt=c=>amw==='a'||!Object.keys(c).length;
+function svgHtml(c,at){
+  const sd=side(),mx=Math.max(1,...Object.values(c));let e='';
+  for(const k in MH)MH[k].forEach(a=>{if(a[5]!==sd)return;const g=OLD[k],n=c[g]||0,sl=k===rsel,fill=at?PAL[g]:n?'#c6ff3a':'#000',op=at?(sl?.8:.5):n?(.3+.6*n/mx).toFixed(2):.001;
    e+=`<ellipse data-a="x.rk" data-k="${k}" cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}" ${a[4]?`transform="rotate(${a[4]} ${a[0]} ${a[1]})"`:''} fill="${fill}" fill-opacity="${op}" ${sl?'stroke="#fff" stroke-width="3"':''}/>`});
+  return `<svg viewBox="${VB[sd]}" style="display:block;width:100%;height:auto"><image href="img/anat_${sd}.webp" width="${sd==='f'?621:588}" height="${sd==='f'?712:711}"/>${e}</svg>`}
+function realInner(c,at){
   const I=rsel&&kinfo(rsel),g=rsel&&OLD[rsel];
-  return `<div style="display:flex;gap:8px;margin-bottom:8px">${[['f','ÖN'],['b','ARKA']].map(x=>`<button class="pill" style="flex:1;justify-content:center;${rs_===x[0]?'background:#fff;color:#111;font-weight:700':''}" data-a="x.rside" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <div style="border-radius:16px;overflow:hidden;background:#d9d9de"><svg viewBox="${VB[rs_]}" style="display:block;width:100%;height:auto"><image href="img/anat_${rs_}.webp" width="${rs_==='f'?621:588}" height="${rs_==='f'?712:711}"/>${e}</svg></div>
-  ${I?`<div style="padding:12px 0 2px"><b style="font-size:17px;color:var(--ac)">${I[0]}</b> <span class="xs mu">· ${at&&!Object.keys(c).length?'':(c[g]||0)+' set'}</span><div class="sm" style="margin-top:8px;line-height:1.45"><span style="color:var(--ac)">Ne işe yarar:</span> ${I[1]}</div><div class="sm" style="margin-top:6px;line-height:1.45">${I[2]}</div><div class="sm" style="margin-top:6px;line-height:1.45"><span style="color:var(--ac2)">Zorlanırsa:</span> ${I[3]}</div></div>`:'<div class="xs mu" style="text-align:center;padding:10px 0 2px">👆 Bir kasa dokun</div>'}`}
+  return `<div id="rbox" style="border-radius:16px;overflow:hidden;background:#d9d9de;perspective:900px;touch-action:pan-y;cursor:grab"><div id="rv" style="transform:rotateY(${disp().toFixed(1)}deg);will-change:transform">${svgHtml(c,at)}</div></div><div class="xs mu" style="text-align:center;margin-top:8px">↔ Parmağınla sürükleyip döndür</div>
+  ${I?`<div style="padding:12px 0 2px"><b style="font-size:17px;color:var(--ac)">${I[0]}</b> <span class="xs mu">· ${at&&!Object.keys(c).length?'':(c[g]||0)+' set'}</span><div class="sm" style="margin-top:8px;line-height:1.45"><span style="color:var(--ac)">Ne işe yarar:</span> ${I[1]}</div><div class="sm" style="margin-top:6px;line-height:1.45">${I[2]}</div><div class="sm" style="margin-top:6px;line-height:1.45"><span style="color:var(--ac2)">Zorlanırsa:</span> ${I[3]}</div></div>`:'<div class="xs mu" style="text-align:center;padding:6px 0 2px">👆 Bir kasa dokun</div>'}`}
 export function anatCard(){
   const s=S(),days=amw==='w'?weekDays():Array.from({length:30},(_,i)=>addD(td(),-i)),c={};
   s.log.filter(x=>days.includes(x.d)&&x.t!=='w').forEach(x=>{const g=groupOf(x.n);if(g)c[g]=(c[g]||0)+1});lastC=c;
-  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]),at=amw==='a'||!ks.length;
-  const top=ks.length?'En çok: '+ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', '):'Set kaydettikçe çalışan kaslar yeşile döner.';
-  const body=av==='r'?`<div id="rb">${realInner(c,at)}</div><div class="xs mu" style="margin-top:10px;text-align:center">${at&&!ks.length?'Henüz set kaydın yok, kaslar renkli gösteriliyor.':top}</div>`
-   :`${a3(c,400,at)}<div class="pills" style="margin-top:10px;justify-content:center">${[[0,'Ön'],[90,'Sağ'],[180,'Arka'],[270,'Sol']].map(x=>`<button class="pill" data-a="x.av" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${at?`<div class="pills" style="margin-top:12px;justify-content:center">${Object.keys(PAL).map(g=>`<button class="pill" style="font-size:12px;padding:5px 10px" data-a="x.ag" data-g="${g}"><i style="width:9px;height:9px;border-radius:50%;background:${PAL[g]};display:inline-block"></i> ${GG[g]?GG[g][0]:g}</button>`).join('')}</div>`:''}<div id="a3i" class="xs mu" style="margin-top:10px;text-align:center">${at&&!ks.length?'Henüz set kaydın yok, o yüzden tüm kaslar renkli gösteriliyor. Bir kasa veya isme dokun.':top}<br>Sürükle: döndür · Kasa dokun: adı ve set sayısı</div>`;
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🫀 Kas haritası</h2><div class="pills"><button class="pill ${av==='r'?'on':''}" data-a="x.view" data-v="r">Gerçek</button><button class="pill ${av==='3'?'on':''}" data-a="x.view" data-v="3">3D</button></div></div><div class="pills" style="margin-bottom:12px"><button class="pill ${amw==='w'&&!at?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button><button class="pill ${at?'on':''}" data-a="x.am" data-v="a">Atlas</button></div>${body}</div>`}
+  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]),at=isAt(c);
+  const top=ks.length?'En çok: '+ks.slice(0,3).map(k=>(GG[k]?GG[k][0]:k)+' ('+c[k]+')').join(', '):'Henüz set kaydın yok, kaslar renkli gösteriliyor. Set kaydettikçe çalışan kaslar yeşile döner.';
+  return `<div class="card"><h2>🫀 Kas haritası</h2><div class="pills" style="margin-bottom:12px"><button class="pill ${amw==='w'&&!at?'on':''}" data-a="x.am" data-v="w">Hafta</button><button class="pill ${amw==='m'?'on':''}" data-a="x.am" data-v="m">30 gün</button><button class="pill ${at?'on':''}" data-a="x.am" data-v="a">Atlas</button></div><div id="rb">${realInner(c,at)}</div><div class="xs mu" style="margin-top:10px;text-align:center">${top}</div></div>`}
+// Parmakla döndürme: sürükledikçe kart döner, 90 derecede ön/arka görsel değişir
+if(typeof document!=='undefined'){
+ let dr=null,raf=0;
+ const apply=()=>{const rv=document.getElementById('rv');if(!rv)return;rv.style.transform=`rotateY(${disp().toFixed(1)}deg)`;const sd=rv.dataset.s||'f';if(sd!==side()){rv.dataset.s=side();rsel=null;rv.innerHTML=svgHtml(lastC,isAt(lastC));const rb=document.getElementById('rb');if(rb){const t=rb.querySelector('[style*="padding:12px"]');if(t)t.outerHTML='<div class="xs mu" style="text-align:center;padding:6px 0 2px">👆 Bir kasa dokun</div>'}}};
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#rbox');if(!b)return;cancelAnimationFrame(raf);moved=false;dr={x:e.clientX,a:rang};const rv=document.getElementById('rv');if(rv&&!rv.dataset.s)rv.dataset.s=side()});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>5)moved=true;if(moved){rang=dr.a+d*.7;apply()}});
+ const up=()=>{if(!dr)return;dr=null;if(!moved)return;const t=Math.round(rang/180)*180,a0=rang,t0=performance.now();const st=n=>{const p=Math.min(1,(n-t0)/260);rang=a0+(t-a0)*(1-Math.pow(1-p,3));apply();if(p<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 
 /* ---------- Hareket geçmişi ---------- */
 export function histOpen(n){
@@ -140,11 +150,7 @@ export const actions={
  cds(){const el=document.getElementById('cdkm'),km=el&&el.value?parseFloat(el.value.replace(',','.')):0;S().cardio.push({d:td(),t:cd.t,min:cd.min,km:km>0?km:0,kcal:kc(cd.t,cd.min)});S().cardio.sort((a,b)=>a.d<b.d?-1:1);save();ov(null);const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Kardio kaydedildi ✓');B.render()},
  cdel(d){S().cardio.splice(+d.i,1);save();B.render()},
  am(d){amw=d.v;B.render()},
- ag(d){selectG(d.g)},
- view(d){av=d.v;B.render()},
- rside(d){rs_=d.v;rsel=null;const e=document.getElementById('rb');if(e)e.innerHTML=realInner(lastC,amw==='a'||!Object.keys(lastC).length)},
- rk(d){rsel=rsel===d.k?null:d.k;const e=document.getElementById('rb');if(e)e.innerHTML=realInner(lastC,amw==='a'||!Object.keys(lastC).length)},
- av(d){setYaw(+d.v);B.render()},
+ rk(d){if(moved)return;rsel=rsel===d.k?null:d.k;const e=document.getElementById('rb');if(e)e.innerHTML=realInner(lastC,isAt(lastC))},
  hx(d){histOpen(d.n)},
  mp(d){mp=d.k;const v=document.getElementById('mv').value;B.render();const el=document.getElementById('mv');if(el)el.value=v},
  ma(){const v=parseFloat(document.getElementById('mv').value.replace(',','.'));if(!(v>5&&v<300))return toast('Geçerli bir ölçü gir');const m=S().meas,t=td(),i=m.findIndex(x=>x.d===t&&x.k===mp);i>=0?m[i].v=v:m.push({d:t,k:mp,v});m.sort((a,b)=>a.d<b.d?-1:1);save();const nb=newBadges();toast(nb.length?'🎖️ Yeni rozet: '+nb[0].n:'Kaydedildi ✓');B.render()},
