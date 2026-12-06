@@ -56,33 +56,49 @@ function seg(p,q,r0,r1,fill,op){const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,
   return `<path fill="${fill}"${op?` opacity="${op}"`:''} d="M${pt([p[0]+nx*r0,p[1]+ny*r0])}L${pt([q[0]+nx*r1,q[1]+ny*r1])}A${f1(r1)} ${f1(r1)} 0 0 0 ${pt([q[0]-nx*r1,q[1]-ny*r1])}L${pt([p[0]-nx*r0,p[1]-ny*r0])}A${f1(r0)} ${f1(r0)} 0 0 0 ${pt([p[0]+nx*r0,p[1]+ny*r0])}Z"/>`}
 const SK='#e9bd98',SKD='#b7835f',SHT='#3a3a44',SHD='#2a2a32',SHO='#2b2b33',LM='#c6ff3a',HAIR='#2a1f1a';
 const HLM={bic:['ua'],tri:['ua'],omz:['ua','sho'],önk:['fa'],goğ:['chest'],sır:['back'],krk:['back'],trp:['back','sho'],bel:['back'],kar:['abs'],yan:['abs'],bac:['th'],icb:['th'],kal:['hip'],kly:['hip'],bal:['sh'],kvl:['sh']};
-function draw(P,hl){
-  const H=new Set(hl?hl.split(','):[]),hip=[P.x,P.y],s0=ad(hip,P.t,42),sho=[s0[0],s0[1]+P.sd],el=ad(sho,P.ua,26),ha=ad(el,P.fa,24),kn=ad(hip,P.th,30),fo=ad(kn,P.sh,30),to=ad(fo,P.ft,9),hd=ad(sho,P.t,17),nk=ad(sho,P.t,8);
+function draw(P,hl,yaw=0){
+  const H=new Set(hl?hl.split(','):[]),th0=yaw*Math.PI/180,c=Math.cos(th0),sn=Math.sin(th0),CX=100;
+  const V=(p,z)=>{const dx=p[0]-CX;return[CX+dx*c+z*sn,p[1],-dx*sn+z*c]};
+  const hip=[P.x,P.y],s0=ad(hip,P.t,42),sho=[s0[0],s0[1]+P.sd],el=ad(sho,P.ua,26),ha=ad(el,P.fa,24),kn=ad(hip,P.th,30),fo=ad(kn,P.sh,30),to=ad(fo,P.ft,9),hd=ad(sho,P.t,17),nk=ad(sho,P.t,8);
   const th2=P.th2??P.th+9,sh2=P.sh2??P.sh-9,k2=ad(hip,th2,30),f2=ad(k2,sh2,30),t2=ad(f2,P.ft,9),el2=ad(sho,P.ua+14,26),ha2=ad(el2,P.fa+16,24);
-  let o=`<ellipse cx="${f1(Math.min(fo[0],f2[0],hip[0])+ (Math.max(fo[0],f2[0],sho[0])-Math.min(fo[0],f2[0],hip[0]))/2)}" cy="139" rx="${f1(Math.max(26,Math.abs(sho[0]-fo[0])/2+16))}" ry="4" fill="#000" opacity=".4"/>`;
-  if(P.bench)o+=`<rect x="34" y="119" width="124" height="9" rx="4" fill="#3b3b45"/><rect x="34" y="119" width="124" height="3" rx="2" fill="#5a5a66"/><rect x="50" y="127" width="5" height="11" fill="#2b2b33"/><rect x="138" y="127" width="5" height="11" fill="#2b2b33"/>`;
+  const it=[],cap=(a,b,r0,r1,fill,op,bias=0)=>it.push([(a[2]+b[2])/2+bias,seg(a,b,r0,r1,fill,op)]);
+  const LZ=6,SZ=11,AZ=14;
+  const hipC=V(hip,0),shC=V(sho,0),hipN=V(hip,LZ),hipF=V(hip,-LZ),knN=V(kn,LZ),foN=V(fo,LZ),toN=V(to,LZ),k2F=V(k2,-LZ),f2F=V(f2,-LZ),t2F=V(t2,-LZ);
+  const shN=V(sho,SZ),shF=V(sho,-SZ),elN=V(el,AZ),haN=V(ha,AZ),el2F=V(el2,-AZ),ha2F=V(ha2,-AZ);
+  const mnx=Math.min(fo[0],f2[0],hip[0]),mxx=Math.max(fo[0],f2[0],sho[0]);
+  let o=`<ellipse cx="${f1(CX)}" cy="139" rx="${f1(Math.max(40,(mxx-mnx)/2+22))}" ry="6" fill="none" stroke="#2c2c34" stroke-width="1.5"/><ellipse cx="${f1((mnx+mxx)/2)}" cy="139" rx="${f1((mxx-mnx)/2+14)}" ry="4" fill="#000" opacity=".45"/>`;
+  if(P.bench){const q=(x,y,z)=>V([x,y],z),pl=(a,fill)=>`<polygon points="${a.map(v=>f1(v[0])+','+f1(v[1])).join(' ')}" fill="${fill}"/>`;
+   const t=[q(34,119,-9),q(158,119,-9),q(158,119,9),q(34,119,9)],f=[q(34,119,9),q(158,119,9),q(158,128,9),q(34,128,9)],g=[q(34,119,-9),q(158,119,-9),q(158,128,-9),q(34,128,-9)];
+   const nearer=c>=0;o+=pl(nearer?g:f,'#34343d')+pl(t,'#4d4d58')+pl(nearer?f:g,'#3b3b45')+`<rect x="${f1(q(52,128,0)[0]-2)}" y="128" width="4" height="10" fill="#2b2b33"/><rect x="${f1(q(140,128,0)[0]-2)}" y="128" width="4" height="10" fill="#2b2b33"/>`}
   // uzak bacak ve kol
-  o+=seg(hip,k2,8,6,SKD)+seg(k2,f2,6,4.2,SKD)+seg(f2,t2,3.6,3.2,'#b9b9c2');
-  if(!P.noarm)o+=seg(sho,el2,5,4.2,SKD)+seg(el2,ha2,4.2,3.3,SKD);
-  // gövde
-  o+=seg(hip,sho,10,11.5,SHT);
-  if(H.has('chest'))o+=seg(lp(hip,sho,.58),lp(hip,sho,.95),9,10,LM,.85);
-  if(H.has('back'))o+=seg(lp(hip,sho,.45),lp(hip,sho,.95),9,10.5,LM,.8);
-  if(H.has('abs'))o+=seg(lp(hip,sho,.15),lp(hip,sho,.55),7,8,LM,.85);
-  o+=seg(sho,nk,3.6,3.6,SK);
+  cap(hipF,k2F,8,6,SKD);cap(k2F,f2F,6,4.2,SKD);cap(f2F,t2F,3.6,3.2,'#b9b9c2');
+  if(!P.noarm){cap(shF,el2F,5,4.2,SKD);cap(el2F,ha2F,4.2,3.3,SKD)}
+  // gövde (kesit: derinlik x genişlik)
+  const tr0=Math.hypot(10*c,13*sn),tr1=Math.hypot(11.5*c,16*sn);
+  cap(hipC,shC,tr0,tr1,SHT,0,0);
+  const ov=(u0,u1,r0,r1,w0,w1)=>{const a=lp(hipC,shC,u0),b=lp(hipC,shC,u1);return it.push([(a[2]+b[2])/2+.2,seg(a,b,Math.hypot(r0*c,w0*sn),Math.hypot(r1*c,w1*sn),LM,.85)])};
+  if(H.has('chest'))ov(.58,.95,9.5,10.5,12,14);if(H.has('back'))ov(.45,.95,9.5,10.5,12,14);if(H.has('abs'))ov(.15,.55,8,8.5,9,10);
+  cap(shF,shN,5.5,5.5,SHT,0,.1);
+  cap(shC,V(nk,0),3.6,3.6,SK,0,.3);
   // yakın bacak
-  const sw=H.has('hip')?LM:SHO;
-  o+=seg(hip,kn,8.5,6.6,H.has('th')?LM:SK)+seg(hip,lp(hip,kn,.5),9.6,8.4,sw)+seg(kn,fo,6.2,4.3,H.has('sh')?LM:SK)+seg(fo,to,3.8,3.2,'#f2f2f5');
-  // kol
-  if(!P.noarm){o+=seg(sho,el,5.4,4.5,H.has('ua')?LM:SK)+seg(el,ha,4.5,3.5,H.has('fa')?LM:SK)+`<circle cx="${f1(ha[0])}" cy="${f1(ha[1])}" r="3.8" fill="${SK}"/>`;
-   if(H.has('sho'))o+=`<circle cx="${f1(sho[0])}" cy="${f1(sho[1])}" r="6.5" fill="${LM}" opacity=".9"/>`;
-   if(!P.nodb){const a=P.fa+90;o+=`<g transform="translate(${f1(ha[0])} ${f1(ha[1])}) rotate(${f1(a)})"><rect x="-8" y="-2" width="16" height="4" rx="2" fill="#9a9aa6"/><rect x="-11" y="-7" width="5" height="14" rx="2.2" fill="#55555f"/><rect x="6" y="-7" width="5" height="14" rx="2.2" fill="#55555f"/><rect x="-11" y="-7" width="5" height="3" rx="1.5" fill="#77777f"/><rect x="6" y="-7" width="5" height="3" rx="1.5" fill="#77777f"/></g>`}}
-  // baş: saç + yüz
-  const fd=D(P.fc);o+=`<circle cx="${f1(hd[0])}" cy="${f1(hd[1])}" r="9.4" fill="${HAIR}"/><circle cx="${f1(hd[0]+fd[0]*2.6)}" cy="${f1(hd[1]+fd[1]*2.6)}" r="7.6" fill="${SK}"/>`;
-  return o}
+  cap(hipN,knN,8.5,6.6,H.has('th')?LM:SK);cap(hipN,lp(hipN,knN,.5),9.6,8.4,H.has('hip')?LM:SHO,0,.05);cap(knN,foN,6.2,4.3,H.has('sh')?LM:SK);cap(foN,toN,3.8,3.2,'#f2f2f5');
+  cap(hipF,hipN,7,7,H.has('hip')?LM:SHO,0,-.05);
+  if(!P.noarm){cap(shN,elN,5.4,4.5,H.has('ua')?LM:SK,0,.2);cap(elN,haN,4.5,3.5,H.has('fa')?LM:SK,0,.2);it.push([haN[2]+.3,`<circle cx="${f1(haN[0])}" cy="${f1(haN[1])}" r="3.8" fill="${SK}"/>`]);
+   if(H.has('sho'))it.push([shN[2]+.3,`<circle cx="${f1(shN[0])}" cy="${f1(shN[1])}" r="6.5" fill="${LM}" opacity=".9"/>`]);
+   if(!P.nodb){const a=V(ha,AZ-9),b=V(ha,AZ+9),pa=[V(ha,AZ-9),V(ha,AZ-5)],pb=[V(ha,AZ+5),V(ha,AZ+9)];cap(a,b,1.9,1.9,'#9a9aa6',0,.5);cap(pa[0],pa[1],6.2,6.2,'#55555f',0,.5);cap(pb[0],pb[1],6.2,6.2,'#55555f',0,.5)}}
+  // baş
+  const hdC=V(hd,0),fd=D(P.fc),fz=-fd[0]*sn;
+  it.push([.6,`<circle cx="${f1(hdC[0])}" cy="${f1(hdC[1])}" r="9.4" fill="${HAIR}"/>`+(fz>-.35?`<circle cx="${f1(hdC[0]+fd[0]*c*3)}" cy="${f1(hdC[1]+fd[1]*3)}" r="${f1(7.6-Math.abs(fz)*.8)}" fill="${SK}"/>`:'')]);
+  it.sort((a,b)=>a[0]-b[0]);return o+it.map(x=>x[1]).join('')}
 export function figure(n,g,h=128){
   const k=tplOf(n,g);if(!k)return '';const [A,B]=T[k],hl=(HLM[g]||[]).join(',');
-  return `<svg data-fg="${k}" data-hl="${hl}" viewBox="8 -26 164 168" height="${h}" style="flex-shrink:0;background:linear-gradient(#202027,#17171c);border-radius:16px;overflow:hidden"><line x1="8" y1="138" x2="172" y2="138" stroke="#2c2c34" stroke-width="2"/><g class="fgb">${draw(norm(A),hl)}</g></svg>`}
+  return `<svg data-fg="${k}" data-hl="${hl}" viewBox="8 -26 164 168" height="${h}" style="flex-shrink:0;background:linear-gradient(#202027,#17171c);border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:grab"><line x1="8" y1="138" x2="172" y2="138" stroke="#2c2c34" stroke-width="2"/><g class="fgb">${draw(norm(A),hl,28)}</g><text x="168" y="134" text-anchor="end" font-size="7" fill="#6d6d78">↔ döndür</text></svg>`}
 const TN={};for(const k in T)TN[k]=[norm(T[k][0]),norm(T[k][1])];
+let UY=null,dr=null;
+if(typeof document!=='undefined'){
+ document.addEventListener('pointerdown',e=>{const sv=e.target.closest&&e.target.closest('svg[data-fg]');if(sv)dr={x:e.clientX,y:UY!=null?UY:+sv.dataset.yaw||28}});
+ document.addEventListener('pointermove',e=>{if(dr)UY=dr.y+(e.clientX-dr.x)*.8});
+ document.addEventListener('pointerup',()=>{dr=null});document.addEventListener('pointercancel',()=>{dr=null})}
 const T0=performance.now(),ez=x=>x*x*(3-2*x);
-setInterval(()=>{if(typeof document==='undefined'||document.hidden)return;const els=document.querySelectorAll('svg[data-fg]');if(!els.length)return;const ph=(((performance.now()-T0)/3400)%1)*2,u=ph<1?ph:2-ph,p=ez(Math.min(1,Math.max(0,(u-.12)/.76)));els.forEach(sv=>{const a=TN[sv.dataset.fg];if(!a)return;sv.querySelector('.fgb').innerHTML=draw(mix(a[0],a[1],p),sv.dataset.hl)})},40);
+setInterval(()=>{if(typeof document==='undefined'||document.hidden)return;const els=document.querySelectorAll('svg[data-fg]');if(!els.length)return;const now=performance.now(),ph=(((now-T0)/3400)%1)*2,u=ph<1?ph:2-ph,p=ez(Math.min(1,Math.max(0,(u-.12)/.76))),yaw=UY!=null?UY:28+24*Math.sin(now/1700);els.forEach(sv=>{const a=TN[sv.dataset.fg];if(!a)return;sv.dataset.yaw=yaw;sv.querySelector('.fgb').innerHTML=draw(mix(a[0],a[1],p),sv.dataset.hl,yaw)})},40);
+export const _t={draw,TN};

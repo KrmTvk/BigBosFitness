@@ -1,7 +1,7 @@
 import {S,save,replace,defaults,flush,P,setPhotos} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {td,esc,ico,I,fmt,dlabel} from './util.js';
-const VER='v2.5 · 7 Ara 2026';
+const VER='v2.6 · 7 Ara 2026';
 export function view(){
   const s=S(),p=s.prof,g=s.goals,d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):null,old=!!localStorage.getItem('kf2');
   let h=`<div class="top"><h1>Ben</h1></div>
