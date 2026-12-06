@@ -1,0 +1,64 @@
+import {S,save} from './store.js';
+import {B,toast,ov} from './bus.js';
+import {td,dIdx,DAYS,DS,dlabel,fmt,esc,ico,I,yt,e1,addD} from './util.js';
+import {GG} from './data.js';
+import {groupOf} from './gen.js';
+import {trained,weekDays,lastSets,best1rm,streak,weekStats} from './stats.js';
+import {ring} from './ui.js';
+const dayPlan=()=>{const p=S().plan;return p?p[dIdx()]:null};
+const doneToday=n=>S().log.filter(x=>x.d===td()&&x.n===n);
+export function view(){
+  const s=S(),p=s.plan,day=dayPlan(),now=new Date(),nm=s.prof.name,hr=now.getHours(),gr=hr<6?'İyi geceler':hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
+  const t=td(),w=weekDays(),tr=trained();
+  let h=`<div class="top"><div><div class="d">${now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</div><h1>${gr}${nm?', '+esc(nm):''}</h1></div><div class="avatar">BBF</div></div>`;
+  h+=`<div class="strip">${w.map((d,i)=>`<div class="${d===t?'on':''} ${tr.has(d)?'dn':''}">${DS[i]}<b>${+d.slice(8)}</b></div>`).join('')}</div>`;
+  if(!p){h+=`<div class="hero"><div class="kick">Başlayalım</div><div class="t">Sana özel haftalık programını oluştur</div><div class="meta">Hedefini ve antrenman günlerini seç, gerisini biz kuralım.</div><button class="btn" data-a="nav.go" data-t="prog">Programımı oluştur</button></div>`}
+  else if(!day){h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[dIdx()]}</div><div class="t">Dinlenme günü 😴</div><div class="meta">Kaslar bu günlerde onarılır. Hareket etmek istersen evde kısa bir antrenman yapabilirsin.</div><button class="btn g" data-a="nav.go" data-t="prog" data-home="1">Evde hızlı antrenman</button></div>`}
+  else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100)),mn=Math.round(sets*2.6+4);
+   h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[dIdx()]}</div><div class="t">${esc(day.t)}</div><div class="meta"><span><b>${day.ex.length}</b>hareket</span><span><b>${sets}</b>set</span><span><b>~${mn}</b>dk</span></div><div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-bottom:14px">${dn?dn+' / '+sets+' set tamamlandı':'Hazırsan başlayabilirsin'}</div><button class="btn" data-a="today.start">${ico(I.play,18)} ${dn&&dn<sets?'Devam et':dn>=sets?'Tekrar aç':'Antrenmanı başlat'}</button></div>`;
+   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const l=lastSets(e.n,t),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r}${l?` · Geçen: ${Math.max(...l.map(x=>x.w))} kg`:e.w?` · ${e.w} kg`:''}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`}
+  const ws=weekStats(),g=s.goals.wg,st=streak();
+  h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(st,7,'var(--ac3)',st,'Gün serisi')}</div></div>`;
+  return h}
+let wo=null;
+export const actions={
+ start(){const d=dayPlan();if(!d)return;const first=d.ex.findIndex(e=>doneToday(e.n).length<e.s);wo={ei:first<0?0:first,rest:0,t0:Date.now(),w:null,r:null};prime();draw()},
+ close(){clearInterval(wo&&wo.iv);wo=null;ov(null);B.render()},
+ w(d,el){wo.w=Math.max(0,Math.round((wo.w+ +d.d)*10)/10);draw()},
+ r(d){wo.r=Math.max(1,wo.r+ +d.d);draw()},
+ ex(d){wo.ei=+d.i;wo.rest=0;clearInterval(wo.iv);prime();draw()},
+ done(){const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length;
+   S().log.push({d:td(),n:e.n,i:have,w:wo.w,r:wo.r});save();
+   const nowN=have+1;if(nowN>=e.s){const nx=day.ex.findIndex((x,i)=>i>wo.ei&&doneToday(x.n).length<x.s),any=day.ex.findIndex(x=>doneToday(x.n).length<x.s);
+     if(any<0){return finish()}wo.next=nx>=0?nx:any}else wo.next=wo.ei;
+   wo.rest=90;wo.restMax=90;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest--;if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}wo.rest=0;skip();return}draw()},1000);draw()},
+ skip(){skip()},
+ add(d){wo.rest+=+d.d;wo.restMax+=+d.d;draw()},
+ finish(){finish()},
+ undo(){const l=S().log;for(let i=l.length-1;i>=0;i--)if(l[i].d===td()){l.splice(i,1);break}save();prime();draw()}
+};
+function skip(){clearInterval(wo.iv);wo.rest=0;if(wo.next!=null)wo.ei=wo.next;wo.next=null;prime();draw()}
+function prime(){const day=dayPlan(),e=day.ex[wo.ei],l=lastSets(e.n,td()),dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null;
+  wo.w=prev?prev.w:l?Math.max(...l.map(x=>x.w)):e.w||0;
+  // ilerleme önerisi: geçen sefer tüm setlerde üst tekrara ulaşıldıysa
+  const top=parseInt(String(e.r).split('-').pop())||10;wo.hint=null;
+  if(!prev&&l&&l.length>=e.s&&l.every(x=>x.r>=top)&&wo.w>0){wo.w+=2.5;wo.hint='Geçen sefer tüm setleri tamamladın, bugün '+wo.w+' kg dene.'}
+  wo.r=prev?prev.r:l?l[0].r:parseInt(String(e.r))||10}
+function finish(){clearInterval(wo.iv);const t=td(),L=S().log.filter(x=>x.d===t),names=[...new Set(L.map(x=>x.n))],prs=names.filter(n=>{const b=best1rm(n,t),m=Math.max(...L.filter(x=>x.n===n&&x.w>0).map(x=>e1(x.w,x.r)),0);return m>0&&m>b&&b>0});
+  S().done[t]=true;save();const vol=L.reduce((a,x)=>a+x.w*x.r,0),mn=Math.max(1,Math.round((Date.now()-wo.t0)/60000));
+  ov(`<div class="rest"><div style="font-size:64px">🎉</div><h1>Antrenman tamam!</h1><p class="mu">Harika iş çıkardın.</p><div class="stats" style="margin-top:24px"><div><b>${L.length}</b><span>Set</span></div><div><b>${fmt(vol)}</b><span>Hacim (kg)</span></div><div><b>${mn}</b><span>Dakika</span></div></div>${prs.length?`<div class="card" style="text-align:left"><h2>🏆 Yeni rekorlar</h2>${prs.map(n=>`<div class="row"><div class="g b">${esc(n)}</div></div>`).join('')}</div>`:''}<button class="btn" data-a="today.close">Kapat</button></div>`);wo=null}
+function draw(){const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),total=day.ex.reduce((a,x)=>a+x.s,0),dnAll=S().log.filter(x=>x.d===td()&&day.ex.some(z=>z.n===x.n)).length,g=groupOf(e.n),gg=GG[g];
+ if(wo.rest>0){const nx=day.ex[wo.next!=null?wo.next:wo.ei];
+  ov(`<div class="rest"><div class="kick">Dinlen</div><div class="big">${wo.rest}</div><div class="mu">saniye</div><div class="bar" style="margin:22px 0"><i style="width:${(wo.rest/wo.restMax*100).toFixed(1)}%"></i></div><div class="mu sm">Sıradaki</div><h2 style="margin-top:4px">${esc(nx.n)}</h2><div style="display:flex;gap:10px;margin-top:18px"><button class="btn g" data-a="today.add" data-d="15">+15 sn</button><button class="btn" data-a="today.skip">Geç</button></div></div>`);return}
+ ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button class="x" data-a="today.close">${ico(I.x,18)}</button><div class="sm mu">Hareket ${wo.ei+1} / ${day.ex.length}</div><button class="pill" data-a="today.finish">Bitir</button></div>
+ <div class="bar" style="margin-bottom:18px"><i style="width:${Math.round(dnAll/total*100)}%"></i></div>
+ <div class="scroll" style="margin-bottom:12px">${day.ex.map((x,i)=>`<button class="pill ${i===wo.ei?'on':''}" data-a="today.ex" data-i="${i}">${doneToday(x.n).length>=x.s?'✓ ':''}${esc(x.n)}</button>`).join('')}</div>
+ <h1 style="font-size:26px">${esc(e.n)}</h1><div class="mu sm">${e.s} set × ${e.r} tekrar · <a href="${yt(e.n)}" target="_blank" rel="noopener">▶ Videosunu izle</a></div>
+ <div class="setp">${Array.from({length:e.s},(_,i)=>`<button class="${i<dn.length?'dn':i===dn.length?'cur':''}">${i<dn.length?ico(I.check,18):i+1}</button>`).join('')}</div>
+ ${wo.hint?`<div class="tip" style="margin:0 0 12px;border-color:rgba(198,255,58,.3)">💡 ${wo.hint}</div>`:''}
+ <label class="l">Ağırlık</label>${stepW()}<label class="l">Tekrar</label>${stepR()}
+ <button class="btn" style="margin-top:20px;padding:18px" data-a="today.done">${ico(I.check,20)} Seti tamamla</button>
+ ${dn.length?`<button class="btn o" style="margin-top:10px" data-a="today.undo">Son seti geri al</button>`:''}
+ ${gg?`<div class="tip"><b>Nasıl yapılır:</b> ${gg[1]}<br><span class="mu"><b>Sık hata:</b> ${gg[2]}</span></div>`:''}`)}
+const stepW=()=>`<div class="step"><button data-a="today.w" data-d="-2.5">${ico(I.minus)}</button><div class="v"><b>${wo.w}</b><span>kg</span></div><button data-a="today.w" data-d="2.5">${ico(I.plus)}</button></div>`;
+const stepR=()=>`<div class="step"><button data-a="today.r" data-d="-1">${ico(I.minus)}</button><div class="v"><b>${wo.r}</b><span>tekrar</span></div><button data-a="today.r" data-d="1">${ico(I.plus)}</button></div>`;

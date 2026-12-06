@@ -1,0 +1,37 @@
+import {S,save} from './store.js';
+import {B,toast,ov} from './bus.js';
+import {td,DAYS,DS,esc,ico,I,yt} from './util.js';
+import {HM,HML,GG,LIB} from './data.js';
+import {generate,libFor,groupOf} from './gen.js';
+let pd=null,wz={goal:'kas',days:[0,2,4],focus:''},ht='h',pk=null,wzOpen=false;
+const goals=[['kas','Kas yap'],['yag','Yağ yak'],['form','Formda kal']],focuses=[['','Genel'],['karin','Karın'],['kalca','Kalça'],['sirt','Geniş sırt'],['kol','Kol']];
+const hmSc=e=>{const L=HML.find(x=>x[0]===(S().hml||'o'))||HML[1];if(e[5]==='f')return[e[1],e[2]];return[Math.max(2,e[1]+L[2]),String(e[2]).replace(/\d+/,m=>Math.max(1,Math.round(m*L[3])))]};
+export function view(){
+  const s=S(),p=s.plan,di=pd==null?((new Date().getDay()+6)%7):pd;
+  let h=`<div class="top"><h1>Program</h1></div>`;
+  if(p){h+=`<div class="scroll" style="margin-bottom:12px">${DS.map((d,i)=>`<button class="pill ${i===di?'on':''}" data-a="prog.day" data-i="${i}">${d}${p[i]?'':' ·'}</button>`).join('')}</div>`;
+   const d=p[di];h+=`<div class="card"><div class="kick" style="margin-bottom:4px">${DAYS[di]}</div>${d?`<h2>${esc(d.t)}</h2>${d.ex.map((e,i)=>`<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r}${e.w?' · '+e.w+' kg':''}</div></div><button class="x" data-a="prog.swap" data-i="${i}" title="Değiştir">${ico(I.swap,17)}</button><button class="x" data-a="prog.rm" data-i="${i}">${ico(I.trash,17)}</button></div>`).join('')}<button class="btn g s" style="margin-top:12px" data-a="prog.add">${ico(I.plus,16)} Hareket ekle</button>`:`<h2>Dinlenme günü 😴</h2><p class="mu sm" style="margin:0 0 12px">Bu güne antrenman atanmamış.</p><button class="btn g s" data-a="prog.add">${ico(I.plus,16)} Hareket ekle</button>`}</div>`}
+  h+=`<div class="card"><div class="row" style="border:0;padding:0" data-a="prog.wz"><div class="g"><h2 style="margin:0">${p?'Programı yeniden oluştur':'Programını oluştur'}</h2></div><span class="mu">${wzOpen||!p?'−':'+'}</span></div>`;
+  if(wzOpen||!p){h+=`<label class="l">Hedefin</label><div class="pills">${goals.map(g=>`<button class="pill ${wz.goal===g[0]?'on':''}" data-a="prog.goal" data-v="${g[0]}">${g[1]}</button>`).join('')}</div>
+  <label class="l">Antrenman günlerin</label><div class="pills">${DS.map((d,i)=>`<button class="pill ${wz.days.includes(i)?'on':''}" data-a="prog.dtog" data-i="${i}">${d}</button>`).join('')}</div>
+  <label class="l">Odak</label><div class="pills">${focuses.map(f=>`<button class="pill ${wz.focus===f[0]?'on':''}" data-a="prog.focus" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
+  <button class="btn" style="margin-top:18px" data-a="prog.gen">${ico(I.star,18)} Oluştur</button>${p?'<div class="xs mu" style="margin-top:8px;text-align:center">Mevcut programın değişir.</div>':''}`}
+  h+=`</div>`;
+  const lv=S().hml||'o',T=HM[ht],t=td(),dn=(S().home[t]||{});
+  h+=`<div class="card"><h2>${ico(I.home,18)} Evde hızlı antrenman</h2><div class="mu sm" style="margin:-6px 0 12px">Salona gidemediğin günler için ekipmansız hareketler.</div><div class="pills">${HML.map(l=>`<button class="pill ${lv===l[0]?'on':''}" data-a="home.lvl" data-v="${l[0]}">${l[1]}</button>`).join('')}</div><div class="scroll" style="margin-top:10px">${Object.keys(HM).map(k=>`<button class="pill ${ht===k?'on':''}" data-a="home.tab" data-v="${k}">${HM[k][0]}</button>`).join('')}</div>`;
+  T[1].forEach((e,i)=>{if(e[4]&&!e[4].includes(lv))return;const sc=hmSc(e),d=dn[ht+'-'+i]||[];h+=`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b>${esc(e[0])}</b><span class="xs mu">${sc[0]} × ${sc[1]}</span></div><div class="xs mu" style="margin:3px 0 8px">${esc(e[3])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶</a></div><div style="display:flex;gap:6px">${Array.from({length:sc[0]},(_,j)=>`<button class="pill ${d.includes(j)?'on':''}" style="flex:1;justify-content:center" data-a="home.tog" data-i="${i}" data-j="${j}">${d.includes(j)?'✓':j+1}</button>`).join('')}</div></div>`});
+  h+=`</div>`;return h}
+function pickHtml(){const gs=pk.g||null;return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">${pk.mode==='swap'?'Hareketi değiştir':'Hareket ekle'}</h2><button class="x" data-a="prog.pkx">${ico(I.x,18)}</button></div>${Object.keys(GG).filter(g=>LIB.some(l=>l[0]===g)).map(g=>`<div class="kick" style="margin:14px 0 4px;color:var(--mu)">${GG[g][0]}</div>${libFor(g).map(l=>`<div class="row" data-a="prog.sel" data-n="${esc(l[1])}"><div class="g"><div class="b">${esc(l[1])}</div><div class="xs mu">${esc(l[2]||'Vücut ağırlığı')}</div></div></div>`).join('')}`).join('')}`}
+const wnum=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?)?\s*kg/);return m?parseFloat(m[1].replace(',','.')):0};
+export const actions={
+ day(d){pd=+d.i;B.render()},wz(){wzOpen=!wzOpen;B.render()},goal(d){wz.goal=d.v;B.render()},focus(d){wz.focus=d.v;B.render()},
+ dtog(d){const i=+d.i;wz.days=wz.days.includes(i)?wz.days.filter(x=>x!==i):[...wz.days,i];B.render()},
+ gen(){if(!wz.days.length)return toast('En az bir gün seç');S().plan=generate(wz.days,wz.goal,wz.focus);save();wzOpen=false;pd=wz.days[0];toast('Programın hazır 💪');B.render()},
+ rm(d){const p=S().plan,di=pd==null?((new Date().getDay()+6)%7):pd;p[di].ex.splice(+d.i,1);save();B.render()},
+ swap(d){pk={mode:'swap',i:+d.i};ov(pickHtml())},add(){pk={mode:'add'};ov(pickHtml())},pkx(){pk=null;ov(null)},
+ sel(d){const p=S().plan,di=pd==null?((new Date().getDay()+6)%7):pd,l=LIB.find(x=>x[1]===d.n);p[di]=p[di]||{t:'Özel antrenman',ex:[]};const e={n:l[1],g:l[0],s:3,r:l[3]?'8-10':'12',w:wnum(l[2])};if(pk.mode==='swap'){const o=p[di].ex[pk.i];e.s=o.s;e.r=o.r;p[di].ex[pk.i]=e}else p[di].ex.push(e);save();pk=null;ov(null);B.render()}
+};
+export const home={
+ lvl(d){S().hml=d.v;save();B.render()},tab(d){ht=d.v;B.render()},
+ tog(d){const t=td(),h=S().home;h[t]=h[t]||{};const k=ht+'-'+d.i,a=h[t][k]=h[t][k]||[],j=+d.j,x=a.indexOf(j);x>=0?a.splice(x,1):a.push(j);save();B.render()}
+};
