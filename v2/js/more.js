@@ -5,6 +5,7 @@ import {GG} from './data.js';
 import {groupOf} from './gen.js';
 import {trained,weekDays,prs,maxStreak,heavyWeeks} from './stats.js';
 import {line,ring} from './ui.js';
+import {figure} from './fig.js';
 
 /* ---------- Isınma / soğuma ---------- */
 export const WARM=[['Kol çevirme (öne ve arkaya)','30 sn'],['Omuz ve boyun çevirme','30 sn'],['Kalça çevirme','30 sn'],['Vücut ağırlığı squat','15 tekrar'],['Yerinde diz çekme','30 sn'],['İlk harekete hafif ağırlıkla 1 set','12 tekrar']];
@@ -67,6 +68,7 @@ export function histOpen(n){
   const ds=Object.keys(by).sort(),rows=ds.map(d=>{const a=by[d];return{d,best:Math.max(...a.map(x=>e1(x.w,x.r))),top:a.reduce((m,x)=>x.w>m.w||(x.w===m.w&&x.r>m.r)?x:m,a[0]),vol:a.reduce((q,x)=>q+x.w*x.r,0),n:a.length}});
   const g=GG[groupOf(n)];
   ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="x.close">${ico(I.x,18)}</button><span class="b" style="text-align:center;flex:1;padding:0 8px">${esc(n)}</span><span style="width:36px"></span></div>
+  ${figure(n,groupOf(n),120)?`<div style="display:flex;justify-content:center;margin-bottom:12px">${figure(n,groupOf(n),120)}</div>`:''}
   <div class="card"><h2>Tahmini 1RM (kg)</h2>${line(rows.slice(-12).map(r=>[dlabel(r.d),r.best]),'')}</div>
   <div class="card"><h2>Geçmiş antrenmanlar</h2>${rows.slice().reverse().slice(0,15).map(r=>`<div class="row"><div class="g"><div class="b">${dlabel(r.d)}</div><div class="xs mu">${r.n} set · en iyi ${r.top.w} kg × ${r.top.r}</div></div><div class="xs mu">${fmt(r.vol)} kg</div></div>`).join('')}</div>
   <a class="btn g" href="${yt(n)}" target="_blank" rel="noopener" style="color:var(--tx)">▶ Videosunu izle</a>`)}
