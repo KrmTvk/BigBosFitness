@@ -5,7 +5,7 @@ import {HM,HML,GG,LIB} from './data.js';
 import {generate,libFor,groupOf} from './gen.js';
 let pd=null,wz={goal:'kas',days:[0,2,4],focus:''},ht='h',pk=null,wzOpen=false;
 const goals=[['kas','Kas yap'],['yag','Yağ yak'],['form','Formda kal']],focuses=[['','Genel'],['karin','Karın'],['kalca','Kalça'],['sirt','Geniş sırt'],['kol','Kol']];
-const hmSc=e=>{const L=HML.find(x=>x[0]===(S().hml||'o'))||HML[1];if(e[5]==='f')return[e[1],e[2]];return[Math.max(2,e[1]+L[2]),String(e[2]).replace(/\d+/,m=>Math.max(1,Math.round(m*L[3])))]};
+const hmSc=(e,ad=0)=>{const L=HML.find(x=>x[0]===(S().hml||'o'))||HML[1];if(e[5]==='f')return[e[1],e[2]];return[Math.max(2,e[1]+L[2]),String(e[2]).replace(/\d+/,m=>Math.max(1,Math.round(m*L[3])+ad*(/sn/.test(e[2])?5:1)))]};
 export function view(){
   const s=S(),p=s.plan,di=pd==null?((new Date().getDay()+6)%7):pd;
   let h=`<div class="top"><h1>Program</h1></div>`;
@@ -22,13 +22,13 @@ export function view(){
 const hopen=new Set();let hk=null;
 const hdraw=()=>{if(!hk)return;const T=HM[hk],dn=S().home[td()]||{},lv=S().hml||'o',L=T[1].filter(e=>!e[4]||e[4].includes(lv)),tot=L.reduce((a,e)=>a+hmSc(e)[0],0),dd=L.reduce((a,e)=>a+(dn[hk+'-'+T[1].indexOf(e)]||[]).length,0);ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="home.stop">${ico(I.x,18)}</button><span class="b">Antrenman</span><span style="width:36px"></span></div><h1 style="font-size:24px">${T[0]}</h1><div class="xs mu" style="margin:4px 0 8px">${dd} / ${tot} set tamamlandı</div><div class="bar" style="margin-bottom:8px"><i style="width:${tot?Math.round(dd/tot*100):0}%"></i></div>${rowsOf(hk,true)}<button class="btn" style="margin-top:16px" data-a="home.stop">${dd>=tot&&tot?'Bitti 🎉':'Kapat'}</button>`)};
 const rowsOf=(k,all)=>{const lv=S().hml||'o',dn=S().home[td()]||{};let h='';
-  HM[k][1].forEach((e,i)=>{if(e[4]&&!e[4].includes(lv))return;const sc=hmSc(e),d=dn[k+'-'+i]||[],op=all||hopen.has(k+'-'+i);if(!op){h+=`<div class="row" data-a="home.opn" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="g b">${esc(e[0])}</div><span class="xs ${d.length>=sc[0]?'':'mu'}" style="${d.length>=sc[0]?'color:var(--ac)':''}">${d.length}/${sc[0]} · ${sc[0]} × ${sc[1]} ›</span></div>`;return}h+=`<div class="row" style="display:block"><div ${all?'':`data-a="home.opn" data-k="${k}" data-i="${i}"`} style="display:flex;justify-content:space-between${all?'':';cursor:pointer'}"><b>${esc(e[0])}</b><span class="xs mu">${sc[0]} × ${sc[1]} ⌃</span></div><div class="xs mu" style="margin:3px 0 8px">${esc(e[3])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶</a></div><div style="display:flex;gap:6px">${Array.from({length:sc[0]},(_,j)=>`<button class="pill ${d.includes(j)?'on':''}" style="flex:1;justify-content:center" data-a="home.tog" data-k="${k}" data-i="${i}" data-j="${j}">${d.includes(j)?'✓':j+1}</button>`).join('')}</div></div>`});
+  HM[k][1].forEach((e,i)=>{if(e[4]&&!e[4].includes(lv))return;const ad=(S().hadj||{})[k+'-'+i]||0,sc=hmSc(e,ad),d=dn[k+'-'+i]||[],op=all||hopen.has(k+'-'+i);if(!op){h+=`<div class="row" data-a="home.opn" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="g b">${esc(e[0])}</div><span class="xs ${d.length>=sc[0]?'':'mu'}" style="${d.length>=sc[0]?'color:var(--ac)':''}">${d.length}/${sc[0]} · ${sc[0]} × ${sc[1]} ›</span></div>`;return}h+=`<div class="row" style="display:block"><div ${all?'':`data-a="home.opn" data-k="${k}" data-i="${i}"`} style="display:flex;justify-content:space-between${all?'':';cursor:pointer'}"><b>${esc(e[0])}</b><span class="xs mu">${sc[0]} × ${sc[1]} ⌃</span></div><div class="xs mu" style="margin:3px 0 8px">${esc(e[3])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶</a></div><div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button class="x" data-a="home.adj" data-k="${k}" data-i="${i}" data-d="-1">${ico(I.minus,16)}</button><span class="xs mu">Tekrar: <b style="color:var(--tx)">${sc[1]}</b>${ad?` (${ad>0?'+':''}${ad})`:''}</span><button class="x" data-a="home.adj" data-k="${k}" data-i="${i}" data-d="1">${ico(I.plus,16)}</button></div><div style="display:flex;gap:6px">${Array.from({length:sc[0]},(_,j)=>`<button class="pill ${d.includes(j)?'on':''}" style="flex:1;justify-content:center" data-a="home.tog" data-k="${k}" data-i="${i}" data-j="${j}">${d.includes(j)?'✓':j+1}</button>`).join('')}</div></div>`});
   return h};
 export function homeView(){
   let h=`<div class="top"><h1>Ev</h1></div>`;
   const lv=S().hml||'o',T=HM[ht],t=td(),dn=(S().home[t]||{});
   h+=`<div class="card"><h2>${ico(I.home,18)} Evde Fitness</h2><div class="mu sm" style="margin:-6px 0 12px">Salona gidemediğin günler için ekipmansız hareketler.</div><div class="pills">${HML.map(l=>`<button class="pill ${lv===l[0]?'on':''}" data-a="home.lvl" data-v="${l[0]}">${l[1]}</button>`).join('')}</div><div class="scroll" style="margin-top:10px">${Object.keys(HM).map(k=>`<button class="pill ${ht===k?'on':''}" data-a="home.tab" data-v="${k}">${HM[k][0]}</button>`).join('')}</div>`;
-  h+=`<button class="btn" style="margin:4px 0 8px" data-a="home.go" data-k="${ht}">${ico(I.play,18)} Antrenmanı başlat</button>`+rowsOf(ht);
+  h+=autoTip(ht)+`<button class="btn" style="margin:4px 0 8px" data-a="home.go" data-k="${ht}">${ico(I.play,18)} Antrenmanı başlat</button>`+rowsOf(ht);
   h+=`</div>`;
   return h}
 
@@ -52,7 +52,12 @@ export const actions={
  swap(d){pk={mode:'swap',i:+d.i};ov(pickHtml())},add(){pk={mode:'add'};ov(pickHtml())},pkx(){pk=null;ov(null)},
  sel(d){const p=S().plan,di=pd==null?((new Date().getDay()+6)%7):pd,l=LIB.find(x=>x[1]===d.n);p[di]=p[di]||{t:'Özel antrenman',ex:[]};const e={n:l[1],g:l[0],s:3,r:l[3]?'8-10':'12',w:wnum(l[2])};if(pk.mode==='swap'){const o=p[di].ex[pk.i];e.s=o.s;e.r=o.r;p[di].ex[pk.i]=e}else p[di].ex.push(e);save();pk=null;ov(null);B.render()}
 };
+function autoTip(k){const h=S().home,T=HM[k],lv=S().hml||'o',L=T[1].filter(e=>!e[4]||e[4].includes(lv)),tot=L.reduce((a,e)=>a+hmSc(e)[0],0),ds=Object.keys(h).filter(d=>d<td()&&Object.keys(h[d]).some(x=>x.startsWith(k+'-'))).sort().reverse().slice(0,2);
+  if(ds.length<2||!tot)return'';const fr=ds.map(d=>T[1].reduce((a,e,i)=>a+((h[d][k+'-'+i]||[]).length),0)/tot),ix=HML.findIndex(x=>x[0]===lv);
+  if(fr.every(f=>f>=.95)&&ix<HML.length-1)return `<div class="tip" style="margin:0 0 10px">💡 Son iki antrenmanı eksiksiz bitirdin. <b>${HML[ix+1][1]}</b> seviyeye geçmeye hazırsın.<button class="btn s" style="margin-top:8px" data-a="home.lvl" data-v="${HML[ix+1][0]}">${HML[ix+1][1]}'a geç</button></div>`;
+  if(fr.every(f=>f<=.5)&&ix>0)return `<div class="tip" style="margin:0 0 10px">💡 Son iki antrenmanda yarısını bile tamamlayamadın. <b>${HML[ix-1][1]}</b> seviyeyle daha rahat devam edebilirsin.<button class="btn s g" style="margin-top:8px" data-a="home.lvl" data-v="${HML[ix-1][0]}">${HML[ix-1][1]}'a in</button></div>`;return''}
 export const home={
+ adj(d){const h=S().hadj=S().hadj||{},k=d.k+'-'+d.i;h[k]=Math.max(-10,Math.min(10,(h[k]||0)+ +d.d));save();B.render();hdraw()},
  go(d){hk=d.k||ht;hdraw()},stop(){hk=null;ov(null);B.render()},
  opn(d){const k=(d.k||ht)+'-'+d.i;hopen.has(k)?hopen.delete(k):hopen.add(k);B.render()},
  lvl(d){S().hml=d.v;save();B.render()},tab(d){ht=d.v;B.render()},
