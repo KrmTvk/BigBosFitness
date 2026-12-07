@@ -9,9 +9,10 @@ import {figure} from './fig.js';
 import {suggest,wellCard,blockCard} from './coach.js';
 import {reportBanner} from './report.js';
 import {body as foodBody} from './nutrition.js';
+import {adapt,mode,missedCard,modeCard,goalWeeks} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
-const dayPlan=()=>{const p=S().plan;return p?p[di()]:null};
+const dayPlan=()=>{const p=S().plan;return p?adapt(p[di()],mode()):null};
 const doneToday=n=>S().log.filter(x=>x.d===td()&&x.n===n&&x.t!=='w');
 const dateTxt=()=>new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
 export function view(){
@@ -23,11 +24,12 @@ export function view(){
   else if(!day)h+=`<div class="card" data-a="nav.go" data-t="home" style="cursor:pointer"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="b" style="font-size:18px;margin:4px 0">Dinlenme günü 😴</div><div class="xs mu">Evde hızlı antrenman yapmak istersen dokun ›</div></div>`;
   else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100));
    h+=`<div class="card" data-a="nav.go" data-t="fit" style="cursor:pointer;border-color:rgba(198,255,58,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div class="kick">Bugünün antrenmanı</div><span class="mu">›</span></div><div class="b" style="font-size:18px;margin:4px 0 10px">${esc(day.t)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-top:6px">${dn?dn+' / '+sets+' set tamamlandı':day.ex.length+' hareket · '+sets+' set'}</div></div>`}
+  h+=(ovd&&ovd.d===t&&ovd.i!==dIdx()?'':missedCard())+modeCard();
   h+=p?wellCard():'';
   h+=(p?blockCard():'')+reportBanner()+backupBanner();
   h+=cardioCard();
-  const ws=weekStats(),g=s.goals.wg,st=streak();
-  h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(st,7,'var(--ac3)',st,'Gün serisi')}</div></div>`;
+  const ws=weekStats(),g=s.goals.wg,gw=goalWeeks();
+  h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(gw,8,'var(--ac3)',gw+'/8','Hedef haftası')}</div></div>`;
   h+=`<div class="kick" style="margin:22px 0 10px;color:var(--mu)">🍽️ Beslenme</div>`+foodBody();
   return h}
 export function fitView(){
@@ -47,6 +49,9 @@ export const actions={
  go(){S().wc[td()]=1;save();wo.phase=null;prime();draw()},
  cool(){coolOpen()},
  pd(){const p=S().plan;if(!p)return;ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="x" data-a="today.pdx">${ico(I.x,18)}</button><span class="b">Hangi antrenmanı yapacaksın?</span><span style="width:36px"></span></div><div class="card">${p.map((d,i)=>d?`<div class="row" data-a="today.pds" data-i="${i}" style="cursor:pointer"><div class="g"><div class="b">${DAYS[i]}${i===dIdx()?' · bugün':''}</div><div class="xs mu">${esc(d.t)} · ${d.ex.length} hareket</div></div><span class="mu">›</span></div>`:'').join('')}</div>`)},
+ mode(d){S().am={d:td(),m:d.v};save();B.render()},
+ shift(d){ovd={d:td(),i:+d.i};S().am=null;save();B.render();toast('Bugüne alındı ✓')},
+ skp(d){S().cov[weekDays()[+d.i]]=+d.i;save();B.render()},
  pdx(){ov(null)},
  pds(d){ovd={d:td(),i:+d.i};ov(null);B.render()},
  st(d){wo.st=d.v;draw()},
@@ -72,7 +77,7 @@ function skip(){clearInterval(wo.iv);wo.rest=0;if(wo.next!=null)wo.ei=wo.next;wo
 function prime(){const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null,sg=suggest(e);
   wo.w=prev?prev.w:sg.w;wo.r=prev?prev.r:sg.r;wo.hint=prev?null:sg.why}
 function finish(){rel();clearInterval(wo.iv);const t=td(),L=S().log.filter(x=>x.d===t&&x.t!=='w'),names=[...new Set(L.map(x=>x.n))],prs=names.filter(n=>{const b=best1rm(n,t),m=Math.max(...L.filter(x=>x.n===n&&x.w>0).map(x=>e1(x.w,x.r)),0);return m>0&&m>b&&b>0});
-  const vol=L.reduce((a,x)=>a+x.w*x.r,0),mn=Math.max(1,Math.round((Date.now()-wo.t0)/60000));S().done[t]=true;S().dur[t]=Math.max(S().dur[t]||0,mn);save();const nb=newBadges();
+  const vol=L.reduce((a,x)=>a+x.w*x.r,0),mn=Math.max(1,Math.round((Date.now()-wo.t0)/60000));S().done[t]=true;if(ovd&&ovd.d===t&&ovd.i!==dIdx())S().cov[t]=ovd.i;S().dur[t]=Math.max(S().dur[t]||0,mn);save();const nb=newBadges();
   ov(`<div class="rest"><div style="font-size:64px">🎉</div><h1>Antrenman tamam!</h1><p class="mu">Harika iş çıkardın.</p><div class="stats" style="margin-top:24px"><div><b>${L.length}</b><span>Set</span></div><div><b>${fmt(vol)}</b><span>Hacim (kg)</span></div><div><b>${mn}</b><span>Dakika</span></div></div>${prs.length?`<div class="card" style="text-align:left"><h2>🏆 Yeni rekorlar</h2>${prs.map(n=>`<div class="row"><div class="g b">${esc(n)}</div></div>`).join('')}</div>`:''}${nb.length?`<div class="card" style="text-align:left"><h2>🎖️ Yeni rozetler</h2>${nb.map(b=>`<div class="row"><div style="font-size:24px">${b.ic}</div><div class="g"><div class="b">${b.n}</div><div class="xs mu">${b.d}</div></div></div>`).join('')}</div>`:''}<textarea class="in" data-i="x.note" rows="2" placeholder="Antrenman notu (isteğe bağlı)" style="margin-bottom:10px;resize:none">${esc(S().notes[t]||'')}</textarea><button class="btn g" data-a="today.cool" style="margin-bottom:10px">🧘 Soğuma esnemeleri</button><button class="btn" data-a="today.close">Kapat</button></div>`);wo=null}
 function draw(){if(wo.phase==='warm'){ov(checkList('Isınma','Önce ısın',WARM,wo.wm,'today.wt',`<button class="btn" style="margin-top:6px" data-a="today.go">${ico(I.play,18)} Antrenmana başla</button><button class="btn o" style="margin-top:10px" data-a="today.go">Isınmayı geç</button><button class="btn o" style="margin-top:10px;border:0" data-a="today.close">Vazgeç</button>`));return}
  const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),total=day.ex.reduce((a,x)=>a+x.s,0),dnAll=S().log.filter(x=>x.d===td()&&day.ex.some(z=>z.n===x.n)).length,g=groupOf(e.n),gg=GG[g];

@@ -4,7 +4,7 @@ let db=null,state=null,timer=null;
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbGet=k=>new Promise(res=>{try{const t=db.transaction(ST).objectStore(ST).get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)}catch(e){res(null)}});
 const idbPut=(k,v)=>{try{db.transaction(ST,'readwrite').objectStore(ST).put(v,k)}catch(e){}};
-export const defaults=()=>({v:3,prof:{name:'',wt:0,goal:'kas'},goals:{wg:4,kcal:2500,prot:140,water:8,rest:90,bar:20},plan:null,log:[],done:{},body:[],water:{},food:{},home:{},hml:'o',lbk:0,cardio:[],meas:[],bdg:{},wc:{},notes:{},dur:{},cf:[],th:'d',blk:null,well:{},tg:[],tpl:[],vids:[],first:Date.now()});
+export const defaults=()=>({v:3,prof:{name:'',wt:0,goal:'kas'},goals:{wg:4,kcal:2500,prot:140,water:8,rest:90,bar:20},plan:null,log:[],done:{},body:[],water:{},food:{},home:{},hml:'o',lbk:0,cardio:[],meas:[],bdg:{},wc:{},notes:{},dur:{},cf:[],th:'d',blk:null,well:{},tg:[],tpl:[],vids:[],cov:{},am:null,first:Date.now()});
 export async function load(){
   try{const op=idb().then(d=>(db=d)).catch(()=>null);await Promise.race([op,new Promise(res=>setTimeout(res,1500))]);if(db)state=await Promise.race([idbGet('state'),new Promise(res=>setTimeout(()=>res(null),1500))])}catch(e){}
   if(!state){try{state=JSON.parse(localStorage.getItem('bbf3')||'null')}catch(e){state=null}}

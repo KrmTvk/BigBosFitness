@@ -1,7 +1,8 @@
 import {S,save,replace,defaults,flush,P,setPhotos} from './store.js';
 import {B,toast,ov} from './bus.js';
+import {importCsv} from './imp.js';
 import {td,esc,ico,I,fmt,dlabel} from './util.js';
-const VER='v2.12 · 7 Ara 2026';
+const VER='v2.13 · 7 Ara 2026';
 export function view(){
   const s=S(),p=s.prof,g=s.goals,d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):null,old=!!localStorage.getItem('kf2');
   let h=`<div class="top"><h1>Ben</h1></div>
@@ -12,6 +13,7 @@ export function view(){
   <div class="card"><h2>${ico(I.dl,18)} Veri ve yedek</h2><div class="sm mu" style="margin:-4px 0 12px">Son yedek: ${d===null?'hiç alınmadı':d===0?'bugün':d+' gün önce'}. Veriler bu cihazda saklanır, yedek almayı unutma.</div>
   <button class="btn" data-a="me.export">Yedeği kaydet / paylaş</button>
   <label class="btn g" style="margin-top:10px;cursor:pointer">Yedekten geri yükle<input type="file" accept=".json,application/json" data-i="me.import" style="display:none"></label>
+  <label class="btn g" style="margin-top:10px;cursor:pointer">Hevy / Strong aktar (.csv)<input type="file" accept=".csv,text/csv,text/plain" data-i="me.csv" style="display:none"></label>
   ${old?`<button class="btn o" style="margin-top:10px" data-a="me.old">Eski uygulamadan verileri aktar</button>`:''}
   </div>
   <div class="card"><div class="row" style="border:0;padding:0"><div class="g">Eski uygulama</div><a href="../">Aç ›</a></div><div class="row"><div class="g">Sürüm</div><span class="mu">${VER}</span></div><button class="btn bad" style="margin-top:12px" data-a="me.reset">Tüm verileri sil</button></div>`;
@@ -27,6 +29,7 @@ export const actions={
  reset(){if(!rst){rst=true;toast('Emin misin? Tekrar dokun');setTimeout(()=>rst=false,3000);return}replace(defaults());setPhotos([]);rst=false;toast('Sıfırlandı');B.render()}
 };
 export const inputs={
+ csv(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=importCsv(String(r.result));if(!x.sets)throw 0;if(!confirm(x.days+' antrenman, '+x.sets+' set aktarılacak. Mevcut verilerinle birleştirilsin mi?'))return;mergeOld(x);toast('Aktarıldı ✓ '+x.sets+' set');B.render()}catch(e){toast('Dosya okunamadı (Hevy veya Strong CSV olmalı)')}};r.readAsText(f);el.value=''},
  name(el){S().prof.name=el.value;save()},
  import(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='BBF3'||!o.s)throw 0;if(!confirm('Mevcut verilerin yedektekiyle değiştirilecek. Devam edilsin mi?'))return;replace(o.s);if(Array.isArray(o.ph))setPhotos(o.ph);toast('Yedek yüklendi');B.render()}catch(e){toast('Geçersiz yedek dosyası')}};r.readAsText(f);el.value=''}
 };
