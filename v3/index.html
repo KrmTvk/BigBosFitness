@@ -345,7 +345,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
    <div class="chips" id="quick"></div>
    <div class="chat" id="chat"></div>
    <form class="ask" id="askF"><input class="t" id="askI" placeholder="Bugün omzum ağrıyor, ne yapayım?" autocomplete="off" aria-label="Soru"><button class="btn" id="askB">Sor</button></form>
-   <p class="sm mut" id="askNa" hidden>Koç sohbeti yalnızca uygulama claude.ai'de açıkken çalışır.</p></div>
+   <p class="sm mut" id="askNa" hidden>Sorun Claude'da açılır; programın ve son antrenmanların da eklenir. Cevabı burada görmek için Ayarlar'dan yapay zekâ anahtarı ekleyebilirsin.</p></div>
   <a class="card lnk" href="#ayar" data-go="ayar"><span><b>Profilin ve planın</b><small id="profSum">Ayarlar'dan düzenle</small></span><span aria-hidden="true">›</span></a>
  </section>
  <section class="view" id="v-salon" hidden>
@@ -491,6 +491,18 @@ details summary::-webkit-details-marker{display:none}
    <label class="f">Sakatlık / ağrı<input class="t" id="pInj" placeholder="Sağ diz hassas"></label>
    <label class="f">Hedefim<input class="t" id="pGoal" placeholder="Yağ yakmak, omuz geliştirmek"></label>
    <button class="btn g">Profili kaydet</button></form>
+  <div class="card stack" id="ghCard" hidden><div class="ch" style="margin:0"><h3>Cihazlar arası eşitleme</h3><span id="ghSt"></span></div>
+   <div id="ghOff" class="stack"><p class="sm mut" style="margin:0">Kayıtların GitHub hesabında gizli bir dosyada durur; aynı anahtarı girdiğin her cihazda aynı olur. Otomatik bulut yedeği de olur.</p>
+    <ol class="sm mut" style="margin:0;padding-left:18px;line-height:1.5"><li>“Anahtar oluştur”a dokun. GitHub'da <b>Expiration</b>'ı <b>No expiration</b> yap, en alttaki <b>Generate token</b>'a bas.</li><li><b>ghp_</b> ile başlayan anahtarı kopyala, aşağı yapıştır, Bağlan'a dokun.</li></ol>
+    <a class="btn g" style="text-decoration:none" id="ghNew" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=BigBos%20Fitness" target="_blank" rel="noopener">Anahtar oluştur</a>
+    <input class="t" id="ghK" type="password" placeholder="ghp_…" autocomplete="off" spellcheck="false" aria-label="GitHub anahtarı">
+    <button class="btn" id="ghGo">Bağlan</button></div>
+   <div id="ghOn" class="stack" hidden><p class="sm mut" style="margin:0" id="ghInfo"></p><div class="bts"><button class="btn g" id="ghNow">Şimdi eşitle</button><button class="btn g" id="ghOut">Bağlantıyı kes</button></div></div></div>
+  <div class="card stack" id="aiCard" hidden><div class="ch" style="margin:0"><h3>Yapay zekâ koçu</h3><span id="aiSt"></span></div>
+   <p class="sm mut" style="margin:0" id="aiTx">Koç sohbetinin cevabını burada görmek ve her gün sana özel koç notu almak için Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça çok küçük bir ücret ödenir.</p>
+   <div id="aiOff" class="stack"><input class="t" id="aiK" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" aria-label="Claude API anahtarı">
+    <div class="bts"><a class="btn g" style="text-decoration:none" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anahtar al</a><button class="btn" id="aiSave">Kaydet ve dene</button></div></div>
+   <button class="btn g" id="aiDel" hidden>Anahtarı kaldır</button></div>
   <div class="card stack"><div class="ch" style="margin:0"><h3>Yedek ve aktarma</h3></div>
    <p class="sm mut" style="margin:0" id="sync">Kayıtların bu cihazda.</p>
    <div class="bts"><button class="btn g" id="exp">Yedeği indir</button><button class="btn g" id="cpy">Kopyala</button></div>
@@ -680,15 +692,17 @@ function ring(done,tot,label,ctr){const n=60,on=tot?Math.round(done/tot*n):0;let
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g>${a}</g><g class="lit">${b}</g></svg><div class="c"><div class="n">${ctr!=null?ctr:done}</div><span>${ctr!=null?label:'/ '+tot+' '+(label||'set')}</span></div>`}
 
 /* ---------- state ---------- */
-const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},ses:[],meas:[],prof:{db:'',inj:'',goal:''},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:1,voice:1,tmp:2500,anO:1,wT:2,wG:250}};
-const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return d};
+const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:1,voice:1,tmp:2500,anO:1,wT:2,wG:250}};
+const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return d};
 let D=norm(LS('bbf'));
 let live=LS('bbf-live');
 const T0=today();
 if(!live||live.d!==T0)live={d:T0,s:{},e:{}};
 const saveLive=()=>LS('bbf-live',live);
 let dbDoc=null,saving=false,pend=false;
-async function save(){D.ts=Date.now();LS('bbf',D);if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
+const SK='bbf-sync',GF='bigbos-fitness.json';let SY=LS(SK)||{},syBusy=false,syT=null,syAgain=false;
+let aiCfg=LS('bbf-ai')||{};
+async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
 
 /* ---------- toast ---------- */
 let tt,undoFn=null;
@@ -855,12 +869,12 @@ setsHandler($('sEx'),'s');setsHandler($('eEx'),'e');
 
 /* ---------- full-screen move viewer ---------- */
 let lbK='s',lbJ=0,lbFrom=null;
-function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:e[0]+' dumbbell nasıl yapılır',mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
+function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||libD(e)||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!libD(e)&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:e[0]+' dumbbell nasıl yapılır',mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
 function fillLb(){const L=lbList(lbK),it=L[lbJ];if(!it)return;
  $('lbM').className='lbm'+(it.g?'':' tw');
  $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:svg(twFig(it.k));
  $('lbE').textContent=(lbK==='s'?'Salon':'Ev · Power Twister')+` · ${lbJ+1}/${L.length}`;
- $('lbT').textContent=it.n;$('lbG').textContent=it.tg;$('lbC').textContent=it.cue;$('lbTr').hidden=!(it.en&&smp);
+ $('lbT').textContent=it.n;$('lbG').textContent=it.tg;$('lbC').textContent=it.cue;$('lbTr').hidden=!(it.en&&aiOn());
  $('lbY').href=yt(it.q);$('lbP').disabled=lbJ===0;$('lbN').disabled=lbJ===L.length-1;
  $('lbMu').textContent=it.mu&&it.mu.length?'Çalışan kaslar: '+it.mu.join(' · '):'';
  $('lbS').textContent=it.g?'Görsel: Free Exercise DB (kamu malı)':'';}
@@ -959,7 +973,7 @@ function hfNext(fromJ,fromI){const st=hfSt(HF.kind),n=HF.kind==='s'?PROG()[sDay]
  for(let j=fromJ;j<n;j++){const rows=st[j]||[];for(let i=(j===fromJ?fromI:0);i<rows.length;i++)if(!rows[i].k)return {j,i}}return null}
 async function hfStart(kind){if(kind==='s')renderSalon();else renderEv();HF={kind,j:0,i:0};const nx=hfNext(0,0);if(!nx){HF=null;toast('Bugünün tüm setleri tamam');return}
  HF.j=nx.j;HF.i=nx.i;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}$('rSkip').click();
- $('hf').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('hf').classList.add('on'));$('hfMic').hidden=!dic;$('hfH').textContent=dic?'':'Sesli komutlar bilgisayarda Chrome ya da Claude masaüstü uygulamasında çalışır.';
+ $('hf').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('hf').classList.add('on'));$('hfMic').hidden=!dic;$('hfH').textContent=dic?'':'Bu tarayıcı sesli komutları desteklemiyor; düğmeleri kullan.';
  try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}
  clearInterval(hfI);hfI=setInterval(hfLoop,100);hfPrep(true)}
 function hfPrep(first){HF.phase='prep';HF.dur=first?8:6;HF.end=Date.now()+HF.dur*1000;HF.last=-1;HF.paused=false;const x=hfInfo();
@@ -1048,19 +1062,21 @@ const LMG=[['all','Tümü'],['gog','Göğüs'],['sir','Sırt'],['omz','Omuz'],['
 const topM=x=>Object.keys(x.m).sort((a,b)=>x.m[b]-x.m[a]).slice(0,2).map(k=>MN[k]).join(', ');
 function libMatch(x){if(LQ.e!=='all'&&x.e!==LQ.e)return false;const m=LQ.m;
  if(m==='esn'){if(x.c!=='s')return false}else if(m!=='all'){if(x.c==='s')return false;const ks=m==='kol'?['bic','tri']:m==='bacak'?['qua','ham','cal']:[m];if(!ks.some(k=>(x.m[k]||0)>=.7))return false}
- if(LQ.q){const q=LQ.q.toLocaleLowerCase('tr-TR'),mn=Object.keys(x.m).map(k=>MN[k].toLocaleLowerCase('tr-TR')).join(' ');if(!x.n.toLowerCase().includes(q)&&!mn.includes(q))return false}return true}
+ if(LQ.q){const q=LQ.q.toLocaleLowerCase('tr-TR'),mn=Object.keys(x.m).map(k=>MN[k].toLocaleLowerCase('tr-TR')).join(' ');if(!x.n.toLowerCase().includes(q)&&!(x.t||'').toLocaleLowerCase('tr-TR').includes(q)&&!mn.includes(q))return false}return true}
 function openLib(){LLIM=40;openSheet(`<div class="eyb">Kütüphane · ${PROG()[sDay]?esc(PROG()[sDay].n):''}</div><h2>Hareket ekle</h2><div class="lib"><input class="t" id="lq" type="search" placeholder="Ara: curl, squat, göğüs…" value="${esc(LQ.q)}" aria-label="Hareket ara" autocomplete="off"><div class="kch">${LMG.map(([k,n])=>`<button data-lm="${k}" aria-pressed="${LQ.m===k}">${n}</button>`).join('')}</div><div class="kch">${[['all','Hepsi'],['d','Dambıl'],['b','Vücut ağırlığı']].map(([k,n])=>`<button data-le="${k}" aria-pressed="${LQ.e===k}">${n}</button>`).join('')}</div><div class="sm mut" id="lcnt"></div><div class="lres" id="lres"><p class="empty">Yükleniyor…</p></div></div><button class="btn" data-libdone>Bitti</button>`,libClick);
  $('lq').addEventListener('input',()=>{LQ.q=$('lq').value.trim();LLIM=40;renderLibRes()});loadLib().then(renderLibRes)}
-function renderLibRes(){if(!$('lres'))return;const L=(LIB||[]).filter(libMatch).sort((a,b)=>a.n.localeCompare(b.n,'en')),have=new Set(PROG()[sDay].ex.map(e=>e[0]));$('lcnt').textContent=L.length+' hareket';
- $('lres').innerHTML=(L.slice(0,LLIM).map(x=>`<div class="lrow" data-li="${x.i}" role="button" tabindex="0"><img src="g/${x.i}.webp" alt="" loading="lazy" decoding="async"><span><b>${esc(x.n)}</b><small>${esc(topM(x))} · ${x.e==='d'?'Dambıl':'Vücut ağırlığı'} · ${LVN[x.l]}</small></span><button class="pl2${have.has(x.n)?' ok':''}" data-la="${x.i}" aria-label="${esc(x.n)} programa ekle">${have.has(x.n)?CK:'+'}</button></div>`).join('')+(L.length>LLIM?`<button class="btn g" data-lmore style="margin-top:8px">Daha fazla (${L.length-LLIM})</button>`:''))||'<p class="empty">Sonuç yok. Başka bir kelime dene.</p>'}
-function addFromLib(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;ensureProg();const d=D.prog[sDay];if(d.ex.some(e=>e[0]===x.n)){toast('Zaten programda');return}
- const st=x.c==='s';edOp(()=>{d.ex.push([x.n,st?2:3,st?30:12,st?'core':'press','',st?'sn':'tekrar',x.i,x.m,x.s.slice(0,3).join(' ')])});toast(x.n+' eklendi')}
-function openLibDet(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;const tr=D.tr[x.n],have=PROG()[sDay].ex.some(e=>e[0]===x.n);
- openSheet(`<button class="add" data-lback style="justify-self:start">‹ Listeye dön</button><div class="ldet"><img src="g/${x.i}.webp" alt="${esc(x.n)} hareketi"></div><div class="eyb">${esc(topM(x))} · ${x.e==='d'?'Dambıl':'Vücut ağırlığı'} · ${LVN[x.l]}</div><h2>${esc(x.n)}</h2>
-  ${tr?`<p style="color:#d3d7d5;line-height:1.55" id="ldT"></p>`:`<div class="ldet"><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>${smp?'<button class="add" data-ltr style="justify-self:start">Türkçe açıklama getir</button>':''}`}
+function renderLibRes(){if(!$('lres'))return;const L=(LIB||[]).filter(libMatch).sort((a,b)=>(a.t||a.n).localeCompare(b.t||b.n,'tr'));$('lcnt').textContent=L.length+' hareket';
+ $('lres').innerHTML=(L.slice(0,LLIM).map(x=>`<div class="lrow" data-li="${x.i}" role="button" tabindex="0"><img src="g/${x.i}.webp" alt="" loading="lazy" decoding="async"><span><b>${esc(x.t||x.n)}</b><small>${esc(topM(x))} · ${x.e==='d'?'Dambıl':'Vücut ağırlığı'} · ${LVN[x.l]}</small></span><button class="pl2${inP(x)?' ok':''}" data-la="${x.i}" aria-label="${esc(x.t||x.n)} programa ekle">${inP(x)?CK:'+'}</button></div>`).join('')+(L.length>LLIM?`<button class="btn g" data-lmore style="margin-top:8px">Daha fazla (${L.length-LLIM})</button>`:''))||'<p class="empty">Sonuç yok. Başka bir kelime dene.</p>'}
+const inP=x=>PROG()[sDay].ex.some(e=>e[0]===x.n||e[0]===x.t||e[6]===x.i);
+const libD=e=>{if(!LIB||!e||!e[6])return '';const x=LIB.find(z=>z.i===e[6]);return x&&x.d||''};
+function addFromLib(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;ensureProg();const d=D.prog[sDay];if(inP(x)){toast('Zaten programda');return}
+ const st=x.c==='s';edOp(()=>{d.ex.push([x.t||x.n,st?2:3,st?30:12,st?'core':'press','',st?'sn':'tekrar',x.i,x.m,x.d||x.s.slice(0,3).join(' ')])});toast((x.t||x.n)+' eklendi')}
+function openLibDet(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;const tr=x.d||D.tr[x.n],have=inP(x);
+ openSheet(`<button class="add" data-lback style="justify-self:start">‹ Listeye dön</button><div class="ldet"><img src="g/${x.i}.webp" alt="${esc(x.t||x.n)} hareketi"></div><div class="eyb">${esc(topM(x))} · ${x.e==='d'?'Dambıl':'Vücut ağırlığı'} · ${LVN[x.l]}</div><h2>${esc(x.t||x.n)}</h2>${x.t?`<div class="sm mut" style="margin-top:-6px">${esc(x.n)}</div>`:''}
+  ${tr?`<p style="color:#d3d7d5;line-height:1.55;margin:0" id="ldT"></p>`:''}${x.s.length?`<details class="ldet"><summary class="sm mut" style="cursor:pointer">Adım adım (İngilizce)</summary><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}
   <button class="btn"${have?' disabled':''} data-la="${x.i}">${have?'Programda':'Programa ekle'}</button>`,libClick);if(tr)$('ldT').textContent=tr;LDET=x}
 let LDET=null;
-async function trText(t){if(!smp)return '';const r=await smp([{role:'user',content:'Aşağıdaki egzersiz talimatını Türkçeye çevir. En fazla 3 kısa cümle, sade ve anlaşılır bir dil kullan. Sadece çeviriyi yaz.\n\n'+t}],{});return String(r&&r.text||'').trim()}
+async function trText(t){if(!aiOn())return '';const r=await ai([{role:'user',content:'Aşağıdaki egzersiz talimatını Türkçeye çevir. En fazla 3 kısa cümle, sade ve anlaşılır bir dil kullan. Sadece çeviriyi yaz.\n\n'+t}],{});return String(r&&r.text||'').trim()}
 function libClick(e){
  const lm=e.target.closest('[data-lm]');if(lm){LQ.m=lm.dataset.lm;lm.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===lm));LLIM=40;renderLibRes();return}
  const le=e.target.closest('[data-le]');if(le){LQ.e=le.dataset.le;le.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===le));LLIM=40;renderLibRes();return}
@@ -1110,17 +1126,33 @@ function renderBugunIf(){if(!$('v-bugun').hidden)renderBugun()}
 function todayPlan(){const ti=wd(new Date()),p=D.plan[ti];if(p==='s'){const idx=todayIdx(),day=PROG()[idx],st=live.s[idx]||{};let tot=0,dn=0;day.ex.forEach((e,j)=>{const r=st[j];tot+=r?r.length:e[1];dn+=r?r.filter(x=>x.k).length:0});return {k:'s',title:day.t,eyb:'Salon · '+day.n,tot,dn,th:day.ex.slice(0,4).map(e=>gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy">`:'<span></span>'),more:day.ex.length-4,rest:+D.set.rS}}
  if(p==='e'){const pr=evpCur(),st=live.e[pr.id]||{};let tot=0,dn=0;pr.x.forEach((x,j)=>{const r=st[j];tot+=r?r.length:x[2];dn+=r?r.filter(y=>y.k).length:0});return {k:'e',title:'Power Twister · '+pr.n,eyb:'Ev',tot:pr.tab?8:tot,dn:pr.tab?0:dn,th:[],more:0,rest:+D.set.rE,tab:pr.tab}}
  return {k:'r'}}
-function ruleNote(){const t=todayPlan(),f=feelT(),last=D.ses.filter(s=>s.t!=='k').slice(-1)[0],wn=D.water[T0]||0;
- if(f==='a')return 'Bugün kendini ağrılı ya da yorgun hissediyorsun. Ağırlıkları düşürdüm; ısınmayı uzun tut, keskin ağrı olursa bırak.';
- if(t.k!=='r'&&sesOn(T0,t.k).length)return 'Bugünkü antrenmanı bitirdin, eline sağlık. Bol su iç, akşam proteinli bir öğünle toparlan.';
- if(t.k==='r')return 'Bugün dinlenme günü. Kaslar dinlenirken güçlenir; 20–30 dakikalık bir yürüyüş ya da esneme yeter.';
- if(last&&last.rpe===4)return `Geçen antrenman çok zor geldi. Bugün "${t.title}" var; ağırlığı artırma, formu öne al.`;
- return `Bugün "${t.title}" var. Isınmayı atlama, son setlerde formu koru.${wn<3?' Antrenmandan önce iki bardak su iç.':''}`}
+function ruleNote(){const t=todayPlan(),f=feelT(),now=new Date(),h=now.getHours(),W=D.ses.filter(s=>s.t!=='k'),last=W[W.length-1];
+ const ago=last?Math.round((pd(T0)-pd(last.d))/864e5):99,wml=(D.water[T0]||0)*(+D.set.wG||250),wt=(+D.set.wT||2)*1000;
+ const m=monday(now),wk=iso(m),planned=D.plan.filter(p=>p!=='r').length;let done=0;for(let i=0;i<7;i++){if(sesOn(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))).filter(x=>x.t!=='k').length)done++}
+ const kMin=D.ses.filter(s=>s.t==='k'&&s.d>=wk).reduce((a,s)=>a+(s.min||0),0),kH=+D.set.kH||0,st=dayStreak(),rp=W.slice(-3).map(s=>s.rpe).filter(Boolean),fin=t.k!=='r'&&sesOn(T0,t.k).length;
+ const from=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-9)),hit={};D.ses.filter(s=>s.d>=from).forEach(s=>(s.ex||[]).forEach(x=>{const mm=musOne(s.t==='e'?'e':'s',s.t==='e'?x.k:x.n);for(const q in mm)if(mm[q]>=.7)hit[q]=1}));
+ const miss=W.length>=3?['gog','sir','omz','qua','ham','glu','kar'].filter(q=>!hit[q]).map(q=>MN[q].toLocaleLowerCase('tr-TR')):[];
+ const out=[];
+ if(f==='a')out.push('Bugün kendini ağrılı ya da yorgun hissediyorsun. Ağırlıkları düşür, ısınmayı uzun tut; keskin ağrı olursa bırak.');
+ else if(fin)out.push('Bugünkü antrenmanı bitirdin, eline sağlık. Bol su iç, akşam proteinli bir öğünle toparlan.');
+ else if(t.k==='r')out.push('Bugün dinlenme günü. Kaslar dinlenirken güçlenir; 20–30 dakikalık bir yürüyüş ya da esneme yeter.');
+ else if(last&&ago>=4)out.push(`${ago} gündür antrenman yok. Bugün "${t.title}" ile geri dön; ilk setleri hafif tut, formu oturt.`);
+ else if(rp[rp.length-1]===4)out.push(`Geçen antrenman çok zor geldi. Bugün "${t.title}" var; ağırlığı artırma, formu öne al.`);
+ else if(rp.length>=2&&rp.every(r=>r<=2))out.push(`Son antrenmanlar rahat geçti. Bugün "${t.title}" içinde son sette ağırlığı ya da kademeyi bir basamak artır.`);
+ else out.push(`Bugün "${t.title}" var. Isınmayı atlama, son setlerde formu koru.`);
+ if(last&&ago<=2&&Array.isArray(last.pr)&&last.pr.length)out.push(`Son antrenmanda ${last.pr.length===1?esc(last.pr[0])+' için':last.pr.length+' harekette'} rekor kırdın; bu tempoyu koru.`);
+ else if(st>=3)out.push(`${st} günlük serin var, bozmayalım.`);
+ else if(miss.length&&miss.length<=3&&f!=='a')out.push(`Son 10 günde ${miss.join(', ')} çalışmadın; programına bir hareket eklemeyi düşün.`);
+ else if(W.length&&planned>done&&wd(now)>=2)out.push(`Bu hafta ${done}/${planned} antrenman tamam.`);
+ if(h>=13&&wml<wt*.4)out.push(`Su geride: ${lit(wml)} / ${D.set.wT} L. Şimdi bir bardak iç.`);
+ else if(t.k!=='r'&&!fin&&wml<500)out.push('Antrenmandan önce iki bardak su iç.');
+ else if(kH&&wd(now)>=4&&kMin<kH*.5)out.push(`Haftalık kardiyo ${kMin}/${kH} dk; kısa bir yürüyüş açığı kapatır.`);
+ return out.slice(0,3).join(' ')}
 function renderNote(){const n=D.note||{},txt=n.d===T0&&n.t?n.t:ruleNote();
- $('bNote').innerHTML=`<span class="av">${COACHI}</span><div style="flex:1"><div class="eyb" style="margin-bottom:6px">Koç notu</div><p id="bNoteT"></p>${smp?`<small><button class="add" data-renote${noteBusy?' disabled':''}>${noteBusy?'Koç yazıyor…':'Yeni not yaz'}</button></small>`:''}</div>`;$('bNoteT').textContent=txt;
- if(smp&&n.d!==T0&&!noteBusy)genNote()}
-async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await smp([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, zorluk puanlarını, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
- D.note={d:T0,t};save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
+ $('bNote').innerHTML=`<span class="av">${COACHI}</span><div style="flex:1"><div class="eyb" style="margin-bottom:6px">Koç notu</div><p id="bNoteT"></p>${aiOn()?`<small><button class="add" data-renote${noteBusy?' disabled':''}>${noteBusy?'Koç yazıyor…':'Yeni not yaz'}</button></small>`:''}</div>`;$('bNoteT').textContent=txt;
+ if(aiOn()&&n.d!==T0&&!noteBusy)genNote()}
+async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await ai([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, zorluk puanlarını, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
+ D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 function renderBugun(){const t=todayPlan(),now=new Date();
  if(t.k==='r')$('bTd').innerHTML=`<div class="eyb">Bugün · Dinlenme günü</div><h2>Toparlanma zamanı</h2><div class="sub">Kasların dinlenirken güçlenir. Hafif bir yürüyüş ya da esneme iyi gelir.</div><div class="bts"><button class="btn g sm" data-play="cds" style="width:100%">Esneme · ${durS(COOL.s)}</button><button class="btn g sm" data-kadd style="width:100%">Kardiyo ekle</button></div>`;
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
@@ -1181,7 +1213,7 @@ function renderProgress(){
   return `<div class="log"><span class="tg ${s.t}">${s.t==='s'?WI.s:s.t==='e'?WI.e:WI.k}</span><div><b>${esc(s.title)}</b><small>${fmtD(s.d)}${n?' · '+n+' set':''}${s.rpe?' · '+RPE[s.rpe-1][1].toLocaleLowerCase('tr-TR'):''}${s.min?' · '+s.min+' dk':''}${vol?' · '+Math.round(vol).toLocaleString('tr-TR')+' kg':''}${s.note?'<br>'+esc(s.note):''}</small></div><button class="x" data-del="${s.id}" aria-label="Sil">×</button></div>`}).join(''):'<div class="empty">İlk antrenmanını bitirdiğinde burada görünecek.</div>';
 }
 $('recSeg').onclick=e=>{const b=e.target.closest('[data-r]');if(b){recT=b.dataset.r;renderProgress()}};
-$('hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=D.ses.findIndex(s=>String(s.id)===b.dataset.del);if(i<0)return;const [s]=D.ses.splice(i,1);save();renderAll();toast('Antrenman silindi',()=>{D.ses.splice(i,0,s);save();renderAll()})};
+$('hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=D.ses.findIndex(s=>String(s.id)===b.dataset.del);if(i<0)return;const [s]=D.ses.splice(i,1);D.del=(D.del||[]).concat(s.id);save();renderAll();toast('Antrenman silindi',()=>{D.ses.splice(i,0,s);D.del=(D.del||[]).filter(x=>x!==s.id);save();renderAll()})};
 function renderMeas(){
  const M=D.meas.filter(x=>num(x.kilo)).sort((a,b)=>a.d<b.d?-1:1),s=$('mSvg'),f=$('mFig');
  const l=D.meas[D.meas.length-1];$('mLast').textContent=l?[l.kilo?l.kilo+' kg':'',l.bel?'bel '+l.bel+' cm':''].filter(Boolean).join(' · '):'';
@@ -1228,7 +1260,7 @@ $('pf').onsubmit=e=>{e.preventDefault();D.prof={db:$('pDb').value.trim(),inj:$('
 ['rS','rE','kH','tmp','wT','wG'].forEach(id=>$(id).onchange=()=>{D.set[id]=+$(id).value;save();renderSalon();renderEv();renderWater()});
 $('clrLive').onclick=()=>{const old=JSON.parse(JSON.stringify(live));live={d:T0,s:{},e:{}};saveLive();renderAll();toast('Yarım antrenman temizlendi',()=>{live=old;saveLive();renderAll()})};
 let wipeT=null;$('wipe').onclick=()=>{const b=$('wipe');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Emin misin? Silmek için tekrar dokun';clearTimeout(wipeT);wipeT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Tüm kayıtları sil'},4000);return}
- clearTimeout(wipeT);b.classList.remove('arm');b.textContent='Tüm kayıtları sil';const old=JSON.parse(JSON.stringify(D));D.ses=[];D.meas=[];D.lvl={};save();renderAll();toast('Tüm kayıtlar silindi',()=>{D=norm(old);save();renderAll()})};
+ clearTimeout(wipeT);b.classList.remove('arm');b.textContent='Tüm kayıtları sil';const old=JSON.parse(JSON.stringify(D));D.ses=[];D.meas=[];D.lvl={};D.wipe=Date.now();save();renderAll();toast('Tüm kayıtlar silindi',()=>{D=norm(old);save();renderAll()})};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();show(a.dataset.go);try{history.replaceState(null,'','#'+a.dataset.go)}catch(err){}scrollTo({top:0})});
 const QUICK=['Bu haftamı değerlendir','Ağırlığı ne zaman artırayım?','Kademem doğru mu?','Bugün yorgunum, ne yapayım?'];
 $('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('');
@@ -1247,11 +1279,14 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}
 Son antrenmanlar:
 ${last}`}
 function bubble(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('chat').appendChild(d);return d}
-async function ask(q){q=q.trim();if(!q||busy)return;if(!smp){toast('Koç şu an kullanılamıyor');return}busy=true;$('askB').disabled=true;
+function handoff(q){const p=ctx()+'\n\n---\nKullanıcı: '+q;try{navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{})}catch(e){}
+ bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder.');
+ try{window.open('https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000)),'_blank','noopener')}catch(e){location.href='https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000))}}
+async function ask(q){q=q.trim();if(!q||busy)return;if(!aiOn()){handoff(q);return}busy=true;$('askB').disabled=true;
  msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');
  const input=msgs.map((m,i)=>i===0?{role:'user',content:ctx()+'\n\n---\nKullanıcı: '+m.content}:m);
- try{const r=await smp(input,{onText:({text})=>{a.textContent=text}});a.textContent=r.text;msgs.push({role:'assistant',content:r.text})}
- catch(e){msgs.pop();a.textContent=e&&e.code==='rate_limited'?'Biraz yoğunluk var, birkaç dakika sonra tekrar dene.':e&&e.code==='not_granted'?'Koç sohbeti için izin verilmedi.':'Cevap alınamadı, tekrar dene.'}
+ try{const r=await ai(input,{onText:({text})=>{a.textContent=text}});a.textContent=r.text;msgs.push({role:'assistant',content:r.text})}
+ catch(e){msgs.pop();a.textContent=aiErr(e)}
  busy=false;$('askB').disabled=false;a.scrollIntoView({block:'nearest'})}
 $('askF').onsubmit=e=>{e.preventDefault();const v=$('askI').value;$('askI').value='';ask(v)};
 $('quick').onclick=e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)};
@@ -1259,11 +1294,13 @@ $('quick').onclick=e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)
 /* ---------- backup / import ---------- */
 const bk=()=>JSON.stringify({app:'BBF2',t:Date.now(),d:D});
 let dl=null;
-$('exp').onclick=async()=>{const fn='bigbos-fitness-yedek-'+today()+'.json';if(dl){try{await dl.save({filename:fn,data:bk()});toast('Yedek indirildi');return}catch(e){if(e&&e.code==='declined')return}}$('cpy').click()};
+$('exp').onclick=async()=>{const fn='bigbos-fitness-yedek-'+today()+'.json';if(dl){try{await dl.save({filename:fn,data:bk()});toast('Yedek indirildi');return}catch(e){if(e&&e.code==='declined')return}}
+ const blob=new Blob([bk()],{type:'application/json'});try{const f=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BigBos Fitness yedeği'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Yedek indirildi');return}catch(e){}$('cpy').click()};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());toast('Yedek kopyalandı')}catch(e){$('impT').value=bk();$('impT').select();toast('Metni elle kopyala')}};
 function importText(t,quiet){let o;try{o=JSON.parse(t)}catch(e){if(!quiet)toast('Yedek okunamadı');return}
  let added=0,kind='';
- if(o&&o.app==='BBF2'&&o.d){const old=D;D=norm(o.d);save();renderAll();toast('Yedek yüklendi',()=>{D=old;save();renderAll()});return}
+ if(o&&o.app==='BBF2'&&o.d){const old=D;D=norm(o.d);if(SY.gid){SY.force=1;LS(SK,SY)}save();renderAll();toast('Yedek yüklendi',()=>{D=old;save();renderAll()});return}
  let bb=null;if(o&&o.app==='BBF'&&o.s){try{bb=JSON.parse(o.s)}catch(e){}}else if(o&&Array.isArray(o.h))bb=o;
  const old=JSON.parse(JSON.stringify(D));
  if(bb){kind='BigBos';const g={};(bb.h||[]).forEach(r=>{if(!r||!r.date)return;const n=r.n||String(r.ex);(g[r.date]=g[r.date]||{})[n]=(g[r.date][n]||[]);g[r.date][n].push({i:+r.i||0,w:num(r.w),r:num(r.r)})});
@@ -1298,6 +1335,80 @@ function renderAll(){applyLook();renderTop();renderSalon();renderEv();renderKoc(
 })();
 
 checkBadges(true);renderAll();show(location.hash.slice(1));
+setTimeout(()=>loadLib(),1200);
+
+/* ---------- AI: Claude inside claude.ai, or the user's own API key elsewhere ---------- */
+const AIM='claude-haiku-5-5';
+function aiOn(){return !!(smp||aiCfg.k)}
+function aiErr(e){const c=e&&e.code;return c==='rate_limited'?'Biraz yoğunluk var, birkaç dakika sonra tekrar dene.':c==='not_granted'?'Koç sohbeti için izin verilmedi.':c==='bad_key'?'API anahtarı geçersiz. Ayarlar\'dan kontrol et.':c==='credit'?'API hesabında kredi bitmiş görünüyor.':!navigator.onLine?'İnternet yok; bağlanınca tekrar dene.':'Cevap alınamadı, tekrar dene.'}
+async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o);if(!aiCfg.k){const e=new Error('nokey');e.code='nokey';throw e}
+ const stream=!!(o.onText&&window.ReadableStream&&window.TextDecoder);
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiCfg.k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:aiCfg.m||AIM,max_tokens:o.max||800,messages:msgs,stream})});
+ if(!r.ok){let j={};try{j=await r.json()}catch(x){}const msg=(j.error&&j.error.message)||'http '+r.status,e=new Error(msg);e.code=r.status===401||r.status===403?'bad_key':r.status===429||r.status===529?'rate_limited':/credit|billing/i.test(msg)?'credit':'err';throw e}
+ if(!stream||!r.body||!r.body.getReader){const j=await r.json();return {text:(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')}}
+ const rd=r.body.getReader(),dec=new TextDecoder();let t='',buf='';
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5))}catch(x){continue}
+   if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.text){t+=ev.delta.text;o.onText({text:t})}else if(ev.type==='error'){const e=new Error(ev.error&&ev.error.message||'err');e.code=ev.error&&ev.error.type==='overloaded_error'?'rate_limited':'err';throw e}}}
+ return {text:t}}
+function updAsk(){$('askF').hidden=false;$('quick').hidden=false;$('askNa').hidden=aiOn()}
+function renderAiCard(){const c=$('aiCard');if(!c)return;c.hidden=!!smp;if(smp)return;const on=!!aiCfg.k;$('aiOff').hidden=on;$('aiDel').hidden=!on;$('aiSt').textContent=on?'açık':'';
+ $('aiTx').textContent=on?'Koç sohbeti ve günlük koç notu bu cihazda Claude ile çalışıyor. Anahtar yalnızca bu cihazda saklanır.':'Koç sohbetinin cevabını burada görmek ve her gün sana özel koç notu almak için Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça çok küçük bir ücret ödenir.'}
+$('aiSave').onclick=async()=>{const k=$('aiK').value.trim();if(!k){$('aiK').focus();return}const b=$('aiSave');b.disabled=true;b.textContent='Deniyorum…';const old=aiCfg;aiCfg={k};
+ try{await ai([{role:'user',content:'Sadece "Hazır" yaz.'}],{max:10});LS('bbf-ai',aiCfg);$('aiK').value='';D.note={};toast('Yapay zekâ koçu açıldı');updAsk();renderAiCard();renderBugunIf()}
+ catch(e){aiCfg=old;toast(aiErr(e))}b.disabled=false;b.textContent='Kaydet ve dene'};
+$('aiDel').onclick=()=>{aiCfg={};LS('bbf-ai',aiCfg);updAsk();renderAiCard();renderBugunIf();toast('Anahtar kaldırıldı')};
+
+/* ---------- sync through the user's own GitHub (secret gist) ---------- */
+function gh(p,o){o=o||{};return fetch(p.startsWith('http')?p:'https://api.github.com'+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok},o.body?{'Content-Type':'application/json'}:{})})).then(async r=>{if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()})}
+async function ghFind(){for(let p=1;p<=5;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(L.length<100)break}return null}
+async function ghRead(){const g=await gh('/gists/'+SY.gid),f=g.files&&g.files[GF];if(!f)return null;let c=f.content;if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url,{cache:'no-store'});c=await r.text()}try{return JSON.parse(c)}catch(e){return null}}
+async function ghWrite(){const ts=D.ts,body=JSON.stringify({files:{[GF]:{content:JSON.stringify(D)}}});await gh('/gists/'+SY.gid,{method:'PATCH',body,keepalive:body.length<60000});SY.last=ts;SY.at=Date.now();delete SY.force;LS(SK,SY)}
+function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'?a:((a.ts||0)>=(b.ts||0)?a:b),O=B===a?b:a,M=norm(JSON.parse(JSON.stringify(B)));
+ const W=Math.max(a.wipe||0,b.wipe||0),fresh=X=>(X.wipe||0)>=W,del=new Set([...a.del,...b.del].map(String));M.del=[...del].slice(-3000);M.wipe=W;
+ const seen=new Map();[B,O].forEach(X=>X.ses.forEach(x=>{const k=String(x.id||x.at||x.d+x.title);if(seen.has(k)||del.has(String(x.id)))return;if(!fresh(X)&&(x.at||x.id||0)<=W)return;seen.set(k,x)}));
+ M.ses=[...seen.values()].sort((x,y)=>(x.at||x.id||0)-(y.at||y.id||0));
+ const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{if(!mk.has(x.d))mk.set(x.d,x)}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
+ for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
+ M.bg=[...new Set([...B.bg,...O.bg])];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
+function ghUI(msg,bad){const c=$('ghCard');if(!c)return;const on=!!SY.gid;$('ghOff').hidden=on;$('ghOn').hidden=!on;$('ghSt').textContent=on?(bad?'sorun var':'açık'):'';
+ if(on)$('ghInfo').textContent=msg||((SY.user?SY.user+' hesabına bağlı. ':'')+(SY.at?'Son eşitleme: '+new Date(SY.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz eşitlenmedi.'));
+ if(!dbDoc)$('sync').textContent=on?'Kayıtların bu cihazda ve GitHub hesabında.':'Kayıtların bu cihazda.'}
+function ghSoon(){if(!SY.gid)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(),2500)}
+async function syncNow(){if(!SY.tok||!SY.gid)return;if(syBusy){syAgain=true;return}syBusy=true;
+ try{const R=await ghRead();
+  if(R&&Array.isArray(R.ses)){const rts=R.ts||0,dirty=(D.ts||0)>(SY.last||0),rnew=rts>(SY.last||0)&&rts!==(D.ts||0);
+   if(SY.force)await ghWrite();
+   else if(rnew&&!dirty){D=norm(R);LS('bbf',D);SY.last=rts;SY.at=Date.now();LS(SK,SY);renderAll()}
+   else if(rnew){D=mergeData(D,R);D.ts=Date.now();LS('bbf',D);await ghWrite();renderAll()}
+   else if(dirty)await ghWrite();
+   else{SY.at=Date.now();LS(SK,SY)}}
+  else await ghWrite();
+  ghUI()}
+ catch(e){ghUI(e.status===401?'GitHub anahtarı geçersiz ya da süresi dolmuş. Bağlantıyı kesip yeni anahtarla bağlan.':e.status===404?'Eşitleme dosyası bulunamadı. Bağlantıyı kesip yeniden bağlan.':'Şu an eşitlenemedi; internet gelince tekrar denerim.',1)}
+ syBusy=false;if(syAgain){syAgain=false;syncNow()}}
+$('ghGo').onclick=async()=>{const k=$('ghK').value.trim();if(!k){$('ghK').focus();return}const b=$('ghGo');b.disabled=true;b.textContent='Bağlanıyor…';SY={tok:k};
+ try{const u=await gh('/user');SY.user=u&&u.login||'';const id=await ghFind();
+  if(id){SY.gid=id;const R=await ghRead();if(R&&Array.isArray(R.ses)){D=D.ses.length||D.meas.length?mergeData(D,R,R.ses.length>=D.ses.length?'b':'a'):norm(R);D.ts=Date.now();LS('bbf',D)}await ghWrite();toast('Bağlandı · kayıtlar eşitlendi')}
+  else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'BigBos Fitness · uygulama verisi (eşitleme için, silme)',public:false,files:{[GF]:{content:JSON.stringify(D)}}})});SY.gid=g.id;SY.last=D.ts;SY.at=Date.now();toast('Bağlandı · kayıtların GitHub\'a yedeklendi')}
+  LS(SK,SY);$('ghK').value='';renderAll()}
+ catch(e){SY={};LS(SK,SY);toast(e.status===401?'Anahtar geçersiz. Yeniden kopyala.':e.status===403||e.status===404?'Anahtarda “gist” izni yok. “Anahtar oluştur” ile yeni anahtar al.':'Bağlanamadım; interneti kontrol et.')}
+ b.disabled=false;b.textContent='Bağlan';ghUI()};
+$('ghNow').onclick=()=>{ghUI('Eşitleniyor…');syncNow()};
+$('ghOut').onclick=()=>{const b=$('ghOut');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Emin misin?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Bağlantıyı kes'},4000);return}
+ SY={};LS(SK,SY);b.classList.remove('arm');b.textContent='Bağlantıyı kes';ghUI();toast('Eşitleme kapatıldı; kayıtların bu cihazda duruyor')};
+if(!(window.claude&&claude.use)){$('ghCard').hidden=false;ghUI();if(SY.gid)syncNow()}
+document.addEventListener('visibilitychange',()=>{if(!SY.gid)return;if(document.visibilityState==='visible'){if(Date.now()-(SY.at||0)>20000)syncNow()}else if((D.ts||0)>(SY.last||0)){clearTimeout(syT);syncNow()}});
+window.addEventListener('online',()=>{if(SY.gid)syncNow()});
+
+/* ---------- voice commands through the browser's own speech recognition ---------- */
+function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,want=false,fin=null,stf=null;
+ const mk=()=>{r=new SR();r.lang='tr-TR';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal&&fin)fin({text:e.results[i][0].transcript})};
+  r.onstart=()=>stf&&stf({state:'listening'});
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){want=false;if(HF){$('hfMic').hidden=true;$('hfH').textContent='Mikrofon izni verilmedi; düğmeleri kullan.'}}};
+  r.onend=()=>{if(want){setTimeout(()=>{if(want)try{r.start()}catch(x){}},250)}else stf&&stf({state:'idle'})}};
+ return {onFinal:f=>{fin=f},onState:f=>{stf=f},start:()=>{want=true;if(!r)mk();try{r.start()}catch(x){}return Promise.resolve()},stop:()=>{want=false;try{r&&r.stop()}catch(x){}return Promise.resolve()}}}
 
 /* ---------- capabilities ---------- */
 (async()=>{try{if(!window.claude||!claude.use)return;
@@ -1311,8 +1422,8 @@ checkBadges(true);renderAll();show(location.hash.slice(1));
  $('sync').textContent='Kayıtların hesabında; her cihazda aynı.';
 }catch(e){}})();
 (async()=>{try{if(window.claude&&claude.use){ttsC=await claude.use('tts')}}catch(e){}})();
-(async()=>{try{if(window.claude&&claude.use){dic=await claude.use('dictation');if(dic){dic.onFinal(({text})=>hfCmd(text));dic.onState(({state})=>{micOn=state==='listening';$('hfMic').setAttribute('aria-pressed',micOn);if(HF)$('hfH').textContent=micOn?'Dinliyorum: “bitti”, “atla”, “dur”, “devam”, “kademe artır”, “daha yavaş”':''});if(HF)$('hfMic').hidden=false}}}catch(e){}})();
-(async()=>{try{if(window.claude&&claude.use)smp=await claude.use('sample')}catch(e){}if(!smp){$('askF').hidden=true;$('quick').hidden=true;$('askNa').hidden=false}else renderBugunIf()})();
+(async()=>{try{if(window.claude&&claude.use){dic=await claude.use('dictation')}}catch(e){}try{if(!dic)dic=webDic();if(dic){dic.onFinal(({text})=>hfCmd(text));dic.onState(({state})=>{micOn=state==='listening';$('hfMic').setAttribute('aria-pressed',micOn);if(HF)$('hfH').textContent=micOn?'Dinliyorum: “bitti”, “atla”, “dur”, “devam”, “kademe artır”, “daha yavaş”':''});if(HF)$('hfMic').hidden=false}}catch(e){}})();
+(async()=>{try{if(window.claude&&claude.use)smp=await claude.use('sample')}catch(e){}updAsk();renderBugunIf();renderAiCard()})();
 (async()=>{try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}})();
 }
 </script>
