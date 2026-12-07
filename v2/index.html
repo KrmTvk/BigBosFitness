@@ -13,5 +13,10 @@
 </head><body>
 <div id="app"><main id="main"></main><nav id="nav"></nav></div>
 <div id="ov"></div><div id="toast"></div>
+<script>
+(function(){function fix(){try{var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(p).then(function(){location.reload()},function(){location.reload()})}catch(e){location.reload()}}window.__fix=fix;
+function show(){var m=document.getElementById('main');if(!m||m.innerHTML.length>20)return;m.innerHTML='<div style="padding:60px 24px;text-align:center;font-family:-apple-system,sans-serif;color:#f5f5f7"><div style="font-size:42px">🛠️</div><h2 style="margin:12px 0 8px">Uygulama açılamadı</h2><div style="color:#8b90a0;font-size:14px;margin-bottom:22px">Verilerin güvende. Önbelleği temizleyip yeniden açalım.</div><button onclick="__fix()" style="background:#c8ff3c;color:#07080b;border:0;border-radius:16px;padding:15px 24px;font-size:16px;font-weight:700">Onar ve yeniden aç</button></div>'}
+setTimeout(show,4500);window.addEventListener('error',function(){setTimeout(show,1500)});window.addEventListener('unhandledrejection',function(){setTimeout(show,1500)})})();
+</script>
 <script type="module" src="js/app.js"></script>
 </body></html>
