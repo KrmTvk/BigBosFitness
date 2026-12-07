@@ -31,7 +31,7 @@ export function wellChart(){const W=S().well,ds=Object.keys(W).sort().slice(-14)
 /* ---------- Otomatik ilerleme önerisi ---------- */
 export function suggest(e,date=td()){
   const [lo,hi]=rng(e.r),L=lastSets(e.n,date),dl=isDeload(),rd=readiness();
-  let w=e.w||0,r=lo,why='İlk sefer: hafif başla, formu oturt.';
+  let w=e.w>0?Math.max(2.5,r25(e.w)):0,r=lo,why='İlk sefer: hafif başla, formu oturt.';
   if(L&&L.length){
     const lw=Math.max(...L.map(x=>x.w)),top=L.filter(x=>x.w===lw),avg=Math.round(top.reduce((a,x)=>a+x.r,0)/top.length);
     const allHi=top.length>=Math.min(e.s,L.length)&&top.every(x=>x.r>=hi),anyLow=top.some(x=>x.r<lo);

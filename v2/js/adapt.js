@@ -40,7 +40,7 @@ export function noteCard(readiness){const s=S();if(!s.plan)return'';const N=[],t
   return `<div class="card"><h2>🧠 Koç notu</h2>${N.slice(0,3).map(n=>`<div class="row" style="display:block"><div class="b">${esc(n[0])}</div><div class="xs mu" style="margin-top:3px">${esc(n[1])}</div></div>`).join('')}</div>`}
 
 // Döngüsel program: her yeni blokta (4 haftada bir) yardımcı hareketler tazelenir, ana hareketler ilerlemeye devam eder
-const wn=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?)?\s*kg/);return m?parseFloat(m[1].replace(',','.')):0};
+const wn=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?)?\s*kg/);return m?(v=>v>0?Math.max(2.5,Math.round(v/2.5)*2.5):0)(parseFloat(m[1].replace(',','.'))):0};
 export function autoBlock(){const s=S(),b=blockWeek();if(!b||!s.plan)return;const no=Math.floor((b.n-1)/4)+1;if(no<2||b.i!==0||(s.blkr||1)>=no)return;
   const prev=JSON.parse(JSON.stringify(s.plan)),used=new Set();s.plan.forEach(d=>d&&d.ex.forEach(e=>used.add(e.n)));let ch=0;
   s.plan.forEach(d=>{if(!d)return;d.ex=d.ex.map(e=>{const l=lib(e.n);if(!l||l[3]===1)return e;

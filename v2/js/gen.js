@@ -1,7 +1,7 @@
 import {LIB} from './data.js';
 // LIB satırı: [grup, ad, ağırlık metni, bileşik?]
 const byG=g=>LIB.filter(x=>x[0]===g);
-const wnum=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?))?\s*kg/);return m?parseFloat(m[1].replace(',','.')):0};
+const wnum=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?))?\s*kg/);return m?(v=>v>0?Math.max(2.5,Math.round(v/2.5)*2.5):0)(parseFloat(m[1].replace(',','.'))):0};
 const TPL={
  push:{t:'İtiş · Göğüs, Omuz, Arka Kol',g:[['goğ',2],['omz',1],['tri',2]]},
  pull:{t:'Çekiş · Sırt, Pazı',g:[['sır',2],['trp',1],['bic',2],['krk',1]]},
