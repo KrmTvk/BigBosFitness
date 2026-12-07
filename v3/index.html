@@ -339,14 +339,13 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div class="tdy" id="bTd"></div>
   <div class="card cn" id="bNote"></div>
   <div class="tiles" id="bTiles"></div>
-  <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
   <div class="card tmr" id="bTmr"></div>
-  <div class="card"><div class="ch"><h3>Koça sor</h3></div><p class="sm mut" style="margin:0">Programını, son antrenmanlarını, rekorlarını ve profilini bilerek cevap verir.</p>
+  <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
+  <details class="card fold" id="askC"><summary><span><b>Koça sor</b><small>Programını ve son antrenmanlarını bilerek cevap verir</small></span><span class="chev" aria-hidden="true">›</span></summary>
    <div class="chips" id="quick"></div>
    <div class="chat" id="chat"></div>
    <form class="ask" id="askF"><input class="t" id="askI" placeholder="Bugün omzum ağrıyor, ne yapayım?" autocomplete="off" aria-label="Soru"><button class="btn" id="askB">Sor</button></form>
-   <p class="sm mut" id="askNa" hidden>Sorun Claude'da açılır; programın ve son antrenmanların da eklenir. Cevabı burada görmek için Ayarlar'dan yapay zekâ anahtarı ekleyebilirsin.</p></div>
-  <a class="card lnk" href="#ayar" data-go="ayar"><span><b>Profilin ve planın</b><small id="profSum">Ayarlar'dan düzenle</small></span><span aria-hidden="true">›</span></a>
+   <p class="sm mut" id="askNa" hidden>Sorun Claude'da açılır; programın ve son antrenmanların da eklenir. Cevabı burada görmek için Ayarlar'dan yapay zekâ anahtarı ekleyebilirsin.</p></details>
  </section>
  <section class="view" id="v-salon" hidden>
   <div class="tabs2" id="sDays" aria-label="Salon günü"></div>
@@ -425,6 +424,15 @@ details summary::-webkit-details-marker{display:none}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding:0 20px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--s3);font-size:14px;color:var(--ink)}
 .chat{display:grid;gap:10px;margin:14px 0}
+.fold>summary,summary.fold{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;color:var(--ink)}
+.fold>summary::-webkit-details-marker,summary.fold::-webkit-details-marker{display:none}
+.fold b,summary.fold b{display:block;font-size:16px}.fold small,summary.fold small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.chev{font-size:24px;color:var(--mut);transition:transform .2s}
+details[open]>summary .chev{transform:rotate(90deg)}
+details.fold[open]>summary{margin-bottom:14px}
+.adv>.card{margin-top:14px}
+summary.fold{padding:16px 20px}
+.fold>summary::after,summary.fold::after{content:none!important;display:none!important}
 .msg{padding:12px 15px;border-radius:18px;max-width:88%;white-space:pre-wrap;font-size:15px;line-height:1.5}
 .msg.u{background:var(--ink);color:var(--bg);justify-self:end;border-bottom-right-radius:6px}
 .msg.a{background:var(--s2);border-bottom-left-radius:6px}
@@ -491,6 +499,7 @@ details summary::-webkit-details-marker{display:none}
    <label class="f">Sakatlık / ağrı<input class="t" id="pInj" placeholder="Sağ diz hassas"></label>
    <label class="f">Hedefim<input class="t" id="pGoal" placeholder="Yağ yakmak, omuz geliştirmek"></label>
    <button class="btn g">Profili kaydet</button></form>
+  <details class="adv" id="adv"><summary class="card fold"><span><b>Gelişmiş ayarlar</b><small>Eşitleme, yapay zekâ koçu, yedek ve sıfırlama</small></span><span class="chev" aria-hidden="true">›</span></summary>
   <div class="card stack" id="ghCard" hidden><div class="ch" style="margin:0"><h3>Cihazlar arası eşitleme</h3><span id="ghSt"></span></div>
    <div id="ghOff" class="stack"><p class="sm mut" style="margin:0">Kayıtların GitHub hesabında gizli bir dosyada durur; aynı anahtarı girdiğin her cihazda aynı olur. Otomatik bulut yedeği de olur.</p>
     <ol class="sm mut" style="margin:0;padding-left:18px;line-height:1.5"><li>“Anahtar oluştur”a dokun. GitHub'da <b>Expiration</b>'ı <b>No expiration</b> yap, en alttaki <b>Generate token</b>'a bas.</li><li><b>ghp_</b> ile başlayan anahtarı kopyala, aşağı yapıştır, Bağlan'a dokun.</li></ol>
@@ -512,6 +521,7 @@ details summary::-webkit-details-marker{display:none}
    <button class="btn g" id="clrLive">Yarım kalan antrenmanı temizle</button>
    <button class="btn dg" id="wipe">Tüm kayıtları sil</button>
    <p class="sm mut" style="margin:0">Antrenman geçmişi, ölçümler ve kademeler silinir; ayarların kalır. Silmeden önce yedek almanı öneririm.</p></div>
+  </details>
  </section>
 </main>
 
@@ -1234,7 +1244,7 @@ function applyLook(){const a=ACC[D.set.ac]||ACC.lime,rt=document.documentElement
  rt.dataset.fs=['s','m','l'].includes(D.set.fs)?D.set.fs:'m';rt.dataset.ph=D.set.ph==='c'?'c':'bw'}
 function renderKoc(){
  const p=D.prof,bits=[p.db&&'dambıl: '+p.db,p.inj&&'sakatlık: '+p.inj,p.goal&&'hedef: '+p.goal].filter(Boolean);
- $('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
+ if($('profSum'))$('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
 }
 function renderAyar(){
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
