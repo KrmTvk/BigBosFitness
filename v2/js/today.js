@@ -9,13 +9,14 @@ import {figure} from './fig.js';
 import {suggest,wellCard,blockCard,readiness} from './coach.js';
 import {reportBanner} from './report.js';
 import {body as foodBody} from './nutrition.js';
-import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard} from './adapt.js';
+import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard,autoBlock,newBlockCard} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
 const dayPlan=()=>{const p=S().plan;return p?adapt(p[di()],mode()):null};
 const doneToday=n=>S().log.filter(x=>x.d===td()&&x.n===n&&x.t!=='w');
 const dateTxt=()=>new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
 export function view(){
+  autoBlock();
   const s=S(),p=s.plan,day=dayPlan(),now=new Date(),nm=s.prof.name,hr=now.getHours(),gr=hr<6?'İyi geceler':hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar';
   const t=td(),w=weekDays(),tr=trained();
   let h=`<div class="top"><div><div class="d">${dateTxt()}</div><h1>${gr}${nm?', '+esc(nm):''}</h1></div><div class="avatar">BBF</div></div>`;
@@ -25,7 +26,7 @@ export function view(){
   else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100));
    h+=`<div class="card" data-a="nav.go" data-t="fit" style="cursor:pointer;border-color:rgba(198,255,58,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div class="kick">Bugünün antrenmanı</div><span class="mu">›</span></div><div class="b" style="font-size:18px;margin:4px 0 10px">${esc(day.t)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-top:6px">${dn?dn+' / '+sets+' set tamamlandı':day.ex.length+' hareket · '+sets+' set'}</div></div>`}
   h+=(ovd&&ovd.d===t&&ovd.i!==dIdx()?'':missedCard())+modeCard();
-  h+=noteCard(readiness);
+  h+=newBlockCard()+noteCard(readiness);
   h+=p?wellCard():'';
   h+=(p?blockCard():'')+reportBanner()+backupBanner();
   h+=cardioCard();
@@ -53,6 +54,7 @@ export const actions={
  mode(d){S().am={d:td(),m:d.v};save();B.render()},
  shift(d){ovd={d:td(),i:+d.i};S().am=null;save();B.render();toast('Bugüne alındı ✓')},
  skp(d){S().cov[weekDays()[+d.i]]=+d.i;save();B.render()},
+ undob(){const k=S().blkn;if(k&&k.prev){S().plan=k.prev;k.ch=0;k.prev=null;save();B.render();toast('Eski program geri geldi')}},
  pdx(){ov(null)},
  pds(d){ovd={d:td(),i:+d.i};ov(null);B.render()},
  st(d){wo.st=d.v;draw()},
