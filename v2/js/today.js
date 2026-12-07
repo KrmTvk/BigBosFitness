@@ -61,7 +61,7 @@ export const actions={
  st(d){wo.st=d.v;draw()},
  pl(){wo.pl=!wo.pl;draw()},
  close(){rel();clearInterval(wo&&wo.iv);wo=null;ov(null);B.render()},
- w(d,el){wo.w=Math.max(0,Math.round((wo.w+ +d.d)*10)/10);draw()},
+ w(d,el){wo.w=Math.max(0,Math.round((wo.w+ +d.d)/2.5)*2.5);draw()},
  r(d){wo.r=Math.max(1,wo.r+ +d.d);draw()},
  ex(d){wo.ei=+d.i;wo.rest=0;clearInterval(wo.iv);prime();draw()},
  done(){unlock();const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length,st=wo.st||'n',row={d:td(),n:e.n,i:have,w:wo.w,r:wo.r};if(st!=='n')row.t=st;
