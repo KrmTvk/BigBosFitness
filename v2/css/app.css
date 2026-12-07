@@ -94,3 +94,9 @@ input.in,select.in,textarea.in{background:rgba(255,255,255,.05);border-radius:16
 .card[data-a="nav.go"] .b{font-family:var(--rf);font-weight:800;letter-spacing:-.02em}
 [data-th=l] .card[data-a="nav.go"]{background:radial-gradient(90% 140% at 100% 0,rgba(150,220,40,.3),transparent 55%),#fff!important}
 #main .card>h2.fh{justify-content:flex-start}#main .card>h2.fh::after{margin-left:auto}
+
+#main .card.fx::after,#main .card.fx.cl::after{content:none!important}
+.cv{margin-left:10px;color:var(--mu);font-size:14px;line-height:1;flex:none;transition:transform .2s;align-self:center}#main .card.cl .cv{transform:rotate(180deg)}
+#main .card.cl>.fh{margin:0!important}
+:root{--ov:rgba(14,16,21,.94)}[data-th=l]{--ov:rgba(255,255,255,.95)}
+#main .card.fx>.fh{display:flex;justify-content:flex-start;align-items:center;gap:8px}#main .card.fx>.fh>:nth-child(2){margin-left:auto}#main .card.fx>.fh>.cv:nth-child(2){margin-left:auto}
