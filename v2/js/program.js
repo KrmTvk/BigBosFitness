@@ -20,12 +20,16 @@ export function view(){
   h+=`</div>`;
   return h}
 const hopen=new Set();
+const rowsOf=k=>{const lv=S().hml||'o',dn=S().home[td()]||{};let h='';
+  HM[k][1].forEach((e,i)=>{if(e[4]&&!e[4].includes(lv))return;const sc=hmSc(e),d=dn[k+'-'+i]||[],op=hopen.has(k+'-'+i);if(!op){h+=`<div class="row" data-a="home.opn" data-k="${k}" data-i="${i}" style="cursor:pointer"><div class="g b">${esc(e[0])}</div><span class="xs ${d.length>=sc[0]?'':'mu'}" style="${d.length>=sc[0]?'color:var(--ac)':''}">${d.length}/${sc[0]} · ${sc[0]} × ${sc[1]} ›</span></div>`;return}h+=`<div class="row" style="display:block"><div data-a="home.opn" data-k="${k}" data-i="${i}" style="display:flex;justify-content:space-between;cursor:pointer"><b>${esc(e[0])}</b><span class="xs mu">${sc[0]} × ${sc[1]} ⌃</span></div><div class="xs mu" style="margin:3px 0 8px">${esc(e[3])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶</a></div><div style="display:flex;gap:6px">${Array.from({length:sc[0]},(_,j)=>`<button class="pill ${d.includes(j)?'on':''}" style="flex:1;justify-content:center" data-a="home.tog" data-k="${k}" data-i="${i}" data-j="${j}">${d.includes(j)?'✓':j+1}</button>`).join('')}</div></div>`});
+  return h};
 export function homeView(){
   let h=`<div class="top"><h1>Evde antrenman</h1></div>`;
   const lv=S().hml||'o',T=HM[ht],t=td(),dn=(S().home[t]||{});
-  h+=`<div class="card"><h2>${ico(I.home,18)} Evde hızlı antrenman</h2><div class="mu sm" style="margin:-6px 0 12px">Salona gidemediğin günler için ekipmansız hareketler.</div><div class="pills">${HML.map(l=>`<button class="pill ${lv===l[0]?'on':''}" data-a="home.lvl" data-v="${l[0]}">${l[1]}</button>`).join('')}</div><div class="scroll" style="margin-top:10px">${Object.keys(HM).map(k=>`<button class="pill ${ht===k?'on':''}" data-a="home.tab" data-v="${k}">${HM[k][0]}</button>`).join('')}</div>`;
-  T[1].forEach((e,i)=>{if(e[4]&&!e[4].includes(lv))return;const sc=hmSc(e),d=dn[ht+'-'+i]||[],op=hopen.has(ht+'-'+i);if(!op){h+=`<div class="row" data-a="home.opn" data-i="${i}" style="cursor:pointer"><div class="g b">${esc(e[0])}</div><span class="xs ${d.length>=sc[0]?'':'mu'}" style="${d.length>=sc[0]?'color:var(--ac)':''}">${d.length}/${sc[0]} · ${sc[0]} × ${sc[1]} ›</span></div>`;return}h+=`<div class="row" style="display:block"><div data-a="home.opn" data-i="${i}" style="display:flex;justify-content:space-between;cursor:pointer"><b>${esc(e[0])}</b><span class="xs mu">${sc[0]} × ${sc[1]} ⌃</span></div><div class="xs mu" style="margin:3px 0 8px">${esc(e[3])} <a href="${yt(e[0])}" target="_blank" rel="noopener">▶</a></div><div style="display:flex;gap:6px">${Array.from({length:sc[0]},(_,j)=>`<button class="pill ${d.includes(j)?'on':''}" style="flex:1;justify-content:center" data-a="home.tog" data-i="${i}" data-j="${j}">${d.includes(j)?'✓':j+1}</button>`).join('')}</div></div>`});
-  h+=`</div>`;return h}
+  h+=`<div class="card"><h2>${ico(I.home,18)} Evde hızlı antrenman</h2><div class="mu sm" style="margin:-6px 0 12px">Salona gidemediğin günler için ekipmansız hareketler.</div><div class="pills">${HML.map(l=>`<button class="pill ${lv===l[0]?'on':''}" data-a="home.lvl" data-v="${l[0]}">${l[1]}</button>`).join('')}</div><div class="scroll" style="margin-top:10px">${Object.keys(HM).filter(k=>k!=='r').map(k=>`<button class="pill ${ht===k?'on':''}" data-a="home.tab" data-v="${k}">${HM[k][0]}</button>`).join('')}</div>`;
+  h+=rowsOf(ht);
+  h+=`</div>`;
+  h+=`<div class="card"><h2>🛞 Power Twister</h2><div class="mu sm" style="margin:-6px 0 12px">Power Twister / Roller ile yapılan hareketler.</div>${rowsOf('r')}</div>`;return h}
 
 function pickHtml(){const gs=pk.g||null;return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">${pk.mode==='swap'?'Hareketi değiştir':'Hareket ekle'}</h2><button class="x" data-a="prog.pkx">${ico(I.x,18)}</button></div>${Object.keys(GG).filter(g=>LIB.some(l=>l[0]===g)).map(g=>`<div class="kick" style="margin:14px 0 4px;color:var(--mu)">${GG[g][0]}</div>${libFor(g).map(l=>`<div class="row" data-a="prog.sel" data-n="${esc(l[1])}"><div class="g"><div class="b">${esc(l[1])}</div><div class="xs mu">${esc(l[2]||'Vücut ağırlığı')}</div></div></div>`).join('')}`).join('')}`}
 const wnum=t=>{const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?)?\s*kg/);return m?parseFloat(m[1].replace(',','.')):0};
@@ -48,7 +52,7 @@ export const actions={
  sel(d){const p=S().plan,di=pd==null?((new Date().getDay()+6)%7):pd,l=LIB.find(x=>x[1]===d.n);p[di]=p[di]||{t:'Özel antrenman',ex:[]};const e={n:l[1],g:l[0],s:3,r:l[3]?'8-10':'12',w:wnum(l[2])};if(pk.mode==='swap'){const o=p[di].ex[pk.i];e.s=o.s;e.r=o.r;p[di].ex[pk.i]=e}else p[di].ex.push(e);save();pk=null;ov(null);B.render()}
 };
 export const home={
- opn(d){const k=ht+'-'+d.i;hopen.has(k)?hopen.delete(k):hopen.add(k);B.render()},
+ opn(d){const k=(d.k||ht)+'-'+d.i;hopen.has(k)?hopen.delete(k):hopen.add(k);B.render()},
  lvl(d){S().hml=d.v;save();B.render()},tab(d){ht=d.v;B.render()},
- tog(d){const t=td(),h=S().home;h[t]=h[t]||{};const k=ht+'-'+d.i,a=h[t][k]=h[t][k]||[],j=+d.j,x=a.indexOf(j);x>=0?a.splice(x,1):a.push(j);save();B.render()}
+ tog(d){const t=td(),h=S().home;h[t]=h[t]||{};const k=(d.k||ht)+'-'+d.i,a=h[t][k]=h[t][k]||[],j=+d.j,x=a.indexOf(j);x>=0?a.splice(x,1):a.push(j);save();B.render()}
 };
