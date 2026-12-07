@@ -100,3 +100,5 @@ input.in,select.in,textarea.in{background:rgba(255,255,255,.05);border-radius:16
 #main .card.cl>.fh{margin:0!important}
 :root{--ov:rgba(14,16,21,.94)}[data-th=l]{--ov:rgba(255,255,255,.95)}
 #main .card.fx>.fh{display:flex;justify-content:flex-start;align-items:center;gap:8px}#main .card.fx>.fh>:nth-child(2){margin-left:auto}#main .card.fx>.fh>.cv:nth-child(2){margin-left:auto}
+
+.exg{position:relative;border-radius:18px;overflow:hidden;background:#fff;flex:none;border:1px solid var(--line)}.exg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.exg img+img{animation:exf 1.8s ease-in-out infinite}@keyframes exf{0%,15%{opacity:0}50%,65%{opacity:1}100%{opacity:0}}
