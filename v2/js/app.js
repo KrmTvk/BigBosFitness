@@ -27,5 +27,6 @@ document.addEventListener('change',e=>{const t=e.target.closest('[data-i]');if(!
 await load();await loadPhotos();me.applyTheme();
 // ilk açılış: eski uygulamadan veri varsa kullanıcıya haber ver
 B.render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()});setInterval(()=>r.update(),6e5)}).catch(()=>{})}
 window.__bbf={S,render};
