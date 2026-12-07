@@ -8,7 +8,7 @@ const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8
 const unb64=t=>{const s=atob(t),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
 export async function encode(){const j=JSON.stringify(S());try{if(window.CompressionStream){const st=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'));return 'BBF1:'+b64(await new Response(st).arrayBuffer())}}catch(e){}return 'BBF0:'+btoa(unescape(encodeURIComponent(j)))}
 export async function decode(t){t=String(t||'').trim().replace(/\s+/g,'');if(t.startsWith('BBF1:')){const st=new Blob([unb64(t.slice(5))]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}if(t.startsWith('BBF0:'))return JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));throw new Error('kod')}
-export function say(t){if(S().vc===0)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';const v=s.getVoices().find(x=>(x.lang||'').toLowerCase().startsWith('tr'));if(v)u.voice=v;u.rate=1.02;s.speak(u)}catch(e){}}
+export function say(t,force){if(S().vc===0&&!force)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';const v=s.getVoices().find(x=>(x.lang||'').toLowerCase().startsWith('tr'));if(v)u.voice=v;u.rate=1.02;s.speak(u)}catch(e){}}
 import {missing} from './exdb.js';
 import {LIB,HM} from './data.js';
 export const actions={
