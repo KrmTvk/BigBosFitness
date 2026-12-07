@@ -16,9 +16,10 @@ let lt=null;
 function render(){const T=TABS.find(x=>x[0]===B.tab)||TABS[0];try{document.getElementById('main').innerHTML=T[3].view()}catch(e){document.getElementById('main').innerHTML='<div class="card">Bir hata oluştu: '+e.message+'</div>';console.error(e)}
   document.getElementById('main').className=lt!==B.tab?'an':'';lt=B.tab;
   document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===B.tab?'on':''}" data-a="nav.go" data-t="${t[0]}">${ico(t[2])}<span>${t[1]}</span></button>`).join('')}
-const clk=c=>B.tab+'|'+c.querySelector(':scope > h2').textContent.trim();
-function fold(){const s=S();if(!s.cl)s.cl={};document.querySelectorAll('#main .card').forEach(c=>{const h=c.querySelector(':scope > h2');if(!h)return;h.classList.add('fh');if(s.cl[clk(c)])c.classList.add('cl')})}
-document.addEventListener('click',e=>{const h=e.target.closest('#main .card > h2');if(!h||e.target.closest('[data-a],button,a,input,label'))return;const c=h.parentNode,s=S();if(!s.cl)s.cl={};const k=clk(c);c.classList.toggle('cl');if(c.classList.contains('cl'))s.cl[k]=1;else delete s.cl[k];save()});
+const hdr=c=>{if(c.dataset.a)return null;const f=c.firstElementChild;if(!f||c.children.length<2)return null;if(f.tagName==='H2'||f.querySelector('h2,.kick'))return f;return f.innerText.trim().length<60?f:null};
+const clk=(c,h)=>B.tab+'|'+h.innerText.trim().slice(0,40);
+function fold(){const s=S();if(!s.cl)s.cl={};document.querySelectorAll('#main .card').forEach(c=>{const h=hdr(c);if(!h)return;h.classList.add('fh');if(h.tagName!=='H2')c.classList.add('fx');if(s.cl[clk(c,h)])c.classList.add('cl')})}
+document.addEventListener('click',e=>{const h=e.target.closest('#main .card > .fh');if(!h||e.target.closest('[data-a],button,a,input,label'))return;const c=h.parentNode,s=S();if(!s.cl)s.cl={};const k=clk(c,h);c.classList.toggle('cl');if(c.classList.contains('cl'))s.cl[k]=1;else delete s.cl[k];save()});
 B.render=function(){render();fold()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [m,f]=t.dataset.a.split('.'),fn=ACT[m]&&ACT[m][f];if(fn){e.preventDefault();fn(t.dataset,t,e)}});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-i]');if(!t||!t.dataset.i.includes('.'))return;const [m,f]=t.dataset.i.split('.'),fn=INP[m]&&INP[m][f];if(fn)fn(t)});
