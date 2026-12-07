@@ -2,7 +2,7 @@ import {S,save,replace,defaults,flush,P,setPhotos} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {importCsv} from './imp.js';
 import {td,esc,ico,I,fmt,dlabel} from './util.js';
-const VER='v2.23 · 7 Ara 2026';
+const VER='v2.24 · 7 Ara 2026';
 export function view(){
   const s=S(),p=s.prof,g=s.goals,d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):null,old=!!localStorage.getItem('kf2');
   let h=`<div class="top"><h1>Ben</h1></div>
@@ -19,7 +19,7 @@ export function view(){
   <div class="card"><div class="row" style="border:0;padding:0"><div class="g">Eski uygulama</div><a href="../">Aç ›</a></div><div class="row"><div class="g">Sürüm</div><span class="mu">${VER}</span></div><button class="btn bad" style="margin-top:12px" data-a="me.reset">Tüm verileri sil</button></div>`;
   return h}
 let rst=false;
-export function applyTheme(){const t=S().th||'d',l=t==='l'||(t==='a'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.th=l?'l':'d';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#f2f2f6':'#0a0a0c'}
+export function applyTheme(){const t=S().th||'d',l=t==='l'||(t==='a'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.th=l?'l':'d';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#f2f2f6':'#07080b'}
 export const actions={
  th(d){S().th=d.v;save();applyTheme();B.render()},
  goal(d){S().prof.goal=d.v;save();B.render()},
