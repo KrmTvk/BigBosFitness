@@ -42,7 +42,7 @@ export function fitView(){
   else if(!day)h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">Dinlenme günü 😴</div><div class="meta">Kaslar bu günlerde onarılır. İstersen yine de bir antrenman seçebilir ya da evde hızlı antrenman yapabilirsin.</div><button class="btn g" data-a="nav.go" data-t="home">Evde hızlı antrenman</button><button class="btn o" style="margin-top:10px" data-a="today.pd">Yine de bir antrenman seç</button></div>`;
   else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100)),mn=Math.round(sets*2.6+4);
    h+=`<div class="hero"><div class="kick">Bugün · ${DAYS[di()]}</div><div class="t">${esc(day.t)}</div><div class="meta"><span><b>${day.ex.length}</b>hareket</span><span><b>${sets}</b>set</span><span><b>~${mn}</b>dk</span></div><div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-bottom:14px">${dn?dn+' / '+sets+' set tamamlandı':'Hazırsan başlayabilirsin'}</div><button class="btn" data-a="today.start">${ico(I.play,18)} ${dn&&dn<sets?'Devam et':dn>=sets?'Tekrar aç':'Antrenmanı başlat'}</button><button class="btn o" style="margin-top:10px;border:0;font-size:13px;padding:8px" data-a="today.pd">Başka antrenman seç</button></div>`;
-   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const sg=suggest(e),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r} · Hedef: ${sg.w?sg.w+' kg × ':''}${sg.r}</div></div><div class="xs ${d>=e.s?'':'mu'}" style="${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`;
+   h+=`<div class="card"><h2>Bugünün hareketleri</h2>${day.ex.map(e=>{const sg=suggest(e),d=doneToday(e.n).length;return `<div class="row"><div class="g"><div class="b">${esc(e.n)}</div><div class="xs mu">${e.s} set × ${e.r} · Hedef: ${sg.w?sg.w+' kg × ':''}${sg.r}</div></div>${sg.w>0||(S().wadj||{})[e.n]?`<div style="display:flex;align-items:center;gap:6px"><button class="x" style="width:32px;height:32px" data-a="today.wa" data-n="${esc(e.n)}" data-d="-2.5">${ico(I.minus,14)}</button><button class="x" style="width:32px;height:32px" data-a="today.wa" data-n="${esc(e.n)}" data-d="2.5">${ico(I.plus,14)}</button></div>`:''}<div class="xs ${d>=e.s?'':'mu'}" style="min-width:28px;text-align:right;${d>=e.s?'color:var(--ac)':''}">${d>=e.s?ico(I.check,20):d+'/'+e.s}</div></div>`}).join('')}</div>`;
    if(p)h+=blockCard()}
   return h}
 let wo=null;
@@ -56,6 +56,7 @@ export const actions={
  shift(d){ovd={d:td(),i:+d.i};S().am=null;save();B.render();toast('Bugüne alındı ✓')},
  skp(d){S().cov[weekDays()[+d.i]]=+d.i;save();B.render()},
  undob(){const k=S().blkn;if(k&&k.prev){S().plan=k.prev;k.ch=0;k.prev=null;save();B.render();toast('Eski program geri geldi')}},
+ wa(d){const s=S();s.wadj=s.wadj||{};s.wadj[d.n]=(s.wadj[d.n]||0)+ +d.d;save();B.render()},
  pdx(){ov(null)},
  pds(d){ovd={d:td(),i:+d.i};ov(null);B.render()},
  st(d){wo.st=d.v;draw()},
@@ -64,7 +65,7 @@ export const actions={
  w(d,el){wo.w=Math.max(0,Math.round((wo.w+ +d.d)/2.5)*2.5);draw()},
  r(d){wo.r=Math.max(1,wo.r+ +d.d);draw()},
  ex(d){wo.ei=+d.i;wo.rest=0;clearInterval(wo.iv);prime();draw()},
- done(){unlock();const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length,st=wo.st||'n',row={d:td(),n:e.n,i:have,w:wo.w,r:wo.r};if(st!=='n')row.t=st;
+ done(){unlock();try{const w=S().wadj;if(w)delete w[dayPlan().ex[wo.ei].n]}catch(e){}const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length,st=wo.st||'n',row={d:td(),n:e.n,i:have,w:wo.w,r:wo.r};if(st!=='n')row.t=st;
    S().log.push(row);save();wo.st='n';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
    if(st==='w'){wo.next=wo.ei;rest(45);return}
    const nowN=have+1;if(nowN>=e.s){const nx=day.ex.findIndex((x,i)=>i>wo.ei&&doneToday(x.n).length<x.s),any=day.ex.findIndex(x=>doneToday(x.n).length<x.s);

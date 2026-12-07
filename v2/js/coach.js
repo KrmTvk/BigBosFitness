@@ -44,6 +44,7 @@ export function suggest(e,date=td()){
   if(w>0&&dl){w=Math.max(2.5,r25(w*.85));why='Hafif hafta: ağırlık %15 azaltıldı ('+w+' kg). '}
   else if(w>0&&rd!=null&&rd<=2.5){w=Math.max(2.5,r25(w*.9));why='Toparlanman düşük: ağırlık %10 azaltıldı ('+w+' kg). '}
   if(e.tired&&w>0&&!dl){w=Math.max(2.5,r25(w*.9));why='Yorgunum modu: ağırlık %10 azaltıldı ('+w+' kg). '}
+  const ad=(S().wadj||{})[e.n];if(ad&&(w>0||ad>0)){w=Math.max(2.5,Math.round((w+ad)/2.5)*2.5);why='Elle ayarladın: '+w+' kg. '}
   return{w,r,why}}
 
 export const actions={
