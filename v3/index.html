@@ -424,6 +424,13 @@ details summary::-webkit-details-marker{display:none}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding:0 20px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--s3);font-size:14px;color:var(--ink)}
 .chat{display:grid;gap:10px;margin:14px 0}
+.sets.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.sets.evs .sr.h{display:none!important}
+.sets.evs .sr{display:grid!important;grid-template-columns:1fr!important;justify-items:center;gap:6px;padding:10px 6px;border-radius:16px;background:var(--s2,#171b20);border:1px solid transparent}
+.sets.evs .sr.nx{border-color:var(--ac)}
+.sets.evs .sr .i{font-size:11px;color:var(--mut)}.sets.evs .sr .i::before{content:"Set "}
+.sets.evs .sr input{width:100%;text-align:center}
+
 .fold>summary,summary.fold{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;color:var(--ink)}
 .fold>summary::-webkit-details-marker,summary.fold::-webkit-details-marker{display:none}
 .fold b,summary.fold b{display:block;font-size:16px}.fold small,summary.fold small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
@@ -687,14 +694,36 @@ const aC=(c0,c1,r,at)=>`<circle ${at} cx="${c0[0]}" cy="${c0[1]}" r="${r}">${an(
 const LM='stroke="var(--mut)" stroke-width="3.2" stroke-linecap="round"',DV='stroke="var(--ink)" stroke-width="4" stroke-linecap="round"',SHP=[28,20];
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 const TWD={gs:[[14,27],[42,27],[20,27],[36,27]],ug:[[15,14],[41,14],[21,12],[35,12]],ag:[[17,36],[39,36],[22,38],[34,38]],om:[[18,3],[38,3],[23,2],[33,2]],sr:[[16,37],[40,37],[21,37],[35,37]]};
+const TSPL='calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" dur="2.4s" repeatCount="indefinite"';
+const tA=(at,a,b)=>a===b?'':`<animate attributeName="${at}" values="${a};${b};${a}" ${TSPL}/>`;
+const tSeg=(a0,b0,a1,b1,st)=>`<line x1="${a0[0]}" y1="${a0[1]}" x2="${b0[0]}" y2="${b0[1]}" ${st}>${tA('x1',a0[0],a1[0])}${tA('y1',a0[1],a1[1])}${tA('x2',b0[0],b1[0])}${tA('y2',b0[1],b1[1])}</line>`;
+const tDot=(c0,c1,r,st)=>`<circle cx="${c0[0]}" cy="${c0[1]}" r="${r}" ${st}>${tA('cx',c0[0],c1[0])}${tA('cy',c0[1],c1[1])}</circle>`;
+const tQd=(a,c,b)=>`M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}`,tQm=(a,c,b)=>[(a[0]+2*c[0]+b[0])/4,(a[1]+2*c[1]+b[1])/4];
+const AR='stroke="#e8ebee" stroke-width="7.5" stroke-linecap="round"',LG='stroke="#6f7680" stroke-width="9" stroke-linecap="round"',GR='fill="#15191e" stroke="var(--ac)" stroke-width="2.2"';
+function twDev(A,B){const d0=tQd(...A),d1=tQd(...B),m0=tQm(...A),m1=tQm(...B);
+ return `<path d="${d0}" fill="none" stroke="#0a0c10" stroke-width="9" stroke-linecap="round" opacity=".55">${tA('d',d0,d1)}</path><path d="${d0}" fill="none" stroke="var(--ac)" stroke-width="5.5" stroke-linecap="round">${tA('d',d0,d1)}</path>`
+  +`<g><rect x="-6" y="-4.5" width="12" height="9" rx="3" fill="#0a0c10" stroke="var(--ac)" stroke-width="2"/><path d="M-3 -4.5v9M0 -4.5v9M3 -4.5v9" stroke="var(--ac)" stroke-width="1.3"/><animateTransform attributeName="transform" type="translate" values="${m0};${m1};${m0}" ${TSPL}/></g>`
+  +tDot(A[0],B[0],4.2,GR)+tDot(A[2],B[2],4.2,GR)}
+const twBody=()=>`<ellipse cx="60" cy="113" rx="28" ry="3.5" fill="#fff" opacity=".06"/><line x1="51" y1="72" x2="48" y2="109" ${LG}/><line x1="69" y1="72" x2="72" y2="109" ${LG}/><path d="M46 34Q60 29 74 34L70 75Q60 79 50 75Z" fill="#9aa1aa"/><path d="M53 50Q60 53 67 50" stroke="#828993" stroke-width="1.5" fill="none"/><line x1="60" y1="27" x2="60" y2="32" stroke="#c9ced3" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="20" r="9" fill="#e8ebee"/>`;
+const twArm=(sh,e0,h0,e1,h1)=>tSeg(sh,e0,sh,e1,AR)+tSeg(e0,h0,e1,h1,AR);
+const TWP={ // [left elbow open, left hand open, left elbow closed, left hand closed, device ctrl open, ctrl closed]
+ gs:[[30,48],[28,56],[38,50],[48,56],[60,60],[60,76]],
+ ug:[[30,44],[30,30],[36,42],[47,26],[60,34],[60,46]],
+ ag:[[36,56],[32,74],[40,58],[48,78],[60,78],[60,94]],
+ om:[[34,26],[34,8],[40,24],[48,5],[60,12],[60,22]],
+ sr:[[38,54],[36,76],[42,56],[48,79],[60,80],[60,94]]};
+const mir=p=>[120-p[0],p[1]];
 function twFig(k){
- const base=`<circle cx="28" cy="9" r="4.5" fill="var(--mut)"/><path d="M28 16v18l-5 12M28 34l5 12" ${LM} fill="none" stroke-linejoin="round"/>`;
- if(TWD[k]){const [L0,R0,L1,R1]=TWD[k],dev=aL(L0,L1,R0,R1,DV)+aC(mid(L0,R0),mid(L1,R1),3.5,'fill="var(--ac)"');
-  const arms=aL(SHP,SHP,L0,L1,LM)+aL(SHP,SHP,R0,R1,LM);
-  return k==='sr'?`<g opacity=".55">${dev}</g>${base}${arms}`:base+arms+dev}
- if(k==='bk'){const B=[37,41],T0=[41,21],T1=[35,29];return base+`<line x1="28" y1="20" x2="21" y2="33" ${LM}/>`+aL(SHP,SHP,T0,T1,LM)+aL(B,B,T0,T1,DV)+aC(mid(B,T0),mid(B,T1),3.5,'fill="var(--ac)"')}
- const K=[42,44],H0=[40,31],H1=[35,36],S0=[30,22],S1=[16,33],C0=[27,16],C1=[10,30],W0=[28,42],W1=[8,42];
- return `<line x1="42" y1="44" x2="53" y2="44" ${LM}/>`+aL(K,K,H0,H1,LM)+aL(H0,H1,S0,S1,LM)+aL(S0,S1,W0,W1,LM)+aC(C0,C1,4.5,'fill="var(--mut)"')+aC(W0,W1,5,'fill="none" stroke="var(--ink)" stroke-width="3.2"')+`<line x1="2" y1="47.5" x2="54" y2="47.5" stroke="var(--s3)" stroke-width="1.5"/>`}
+ if(TWP[k]){const [e0,h0,e1,h1,c0,c1]=TWP[k],SL=[47,36],SR=[73,36];
+  const arms=twArm(SL,e0,h0,e1,h1)+twArm(SR,mir(e0),mir(h0),mir(e1),mir(h1)),dv=twDev([h0,c0,mir(h0)],[h1,c1,mir(h1)]);
+  return k==='om'||k==='sr'?`<g opacity="${k==='sr'?.75:1}">${dv}</g>`+twBody()+arms:twBody()+arms+dv}
+ if(k==='bk'){const SL=[47,36],SR=[73,36],F=[50,82],E=[76,58];
+  return twBody()+twArm(SL,[44,58],F,[44,58],F)+twDev([F,[62,88],[74,84]],[F,[68,72],[68,45]])+tSeg(SR,E,SR,E,AR)+tSeg(E,[74,84],E,[68,45],AR)+tDot([74,84],[68,45],4.6,GR)}
+ const K=[44,104],H0=[46,78],H1=[62,88],S0=[58,52],S1=[89,82],W0=[61,99],W1=[101,99];
+ return `<rect x="10" y="106" width="104" height="5" rx="2.5" fill="#fff" opacity=".07"/><line x1="22" y1="104" x2="44" y2="104" ${LG}/>`
+  +tSeg(K,H0,K,H1,LG)+tSeg(H0,S0,H1,S1,'stroke="#9aa1aa" stroke-width="13" stroke-linecap="round"')+tDot([63,43],[97,75],8.5,'fill="#e8ebee"')
+  +tSeg(S0,W0,S1,W1,AR)+tDot(W0,W1,7,'fill="#15191e" stroke="var(--ac)" stroke-width="3"')+tDot(W0,W1,2,'fill="var(--ac)"')}
+const tsvg=b=>`<svg viewBox="4 -2 112 120" aria-hidden="true">${b}</svg>`;
 const svg=b=>`<svg viewBox="0 0 56 52" aria-hidden="true">${b}</svg>`;
 
 /* the dial */
@@ -756,7 +785,7 @@ $('rSkip').onclick=()=>{clearInterval(rTick);rTick=null;hideRest()};
 /* ---------- shared set list ---------- */
 function setRows(rows,opt){
  const nx=rows.findIndex(r=>!r.k);
- return `<div class="sets"><div class="sr h"${opt.ev?' style="grid-template-columns:22px minmax(0,1fr) 46px"':''}><span>set</span>${opt.ev?'':`<span>${opt.kg?'kg':''}</span>`}<span>${opt.sec?'saniye':'tekrar'}</span><span></span></div>
+ return `<div class="sets${opt.ev?' evs':''}"><div class="sr h"${opt.ev?' style="grid-template-columns:22px minmax(0,1fr) 46px"':''}><span>set</span>${opt.ev?'':`<span>${opt.kg?'kg':''}</span>`}<span>${opt.sec?'saniye':'tekrar'}</span><span></span></div>
  ${rows.map((r,i)=>`<div class="sr${r.k?' on':''}${opt.cur&&i===nx?' nx':''}" data-i="${i}"${opt.ev?' style="grid-template-columns:22px minmax(0,1fr) 46px"':''}><span class="i">${i+1}</span>${opt.ev?'':opt.kg?`<input inputmode="decimal" data-f="w" value="${esc(r.w)}" aria-label="Set ${i+1} kg">`:'<span class="bw">vücut ağırlığı</span>'}<input inputmode="numeric" data-f="r" value="${esc(r.r)}" placeholder="${opt.tg}" aria-label="Set ${i+1} ${opt.sec?'saniye':'tekrar'}"><button class="ck" data-ck aria-pressed="${!!r.k}" aria-label="Set ${i+1} tamam">${CK}</button></div>`).join('')}</div>`}
 const estMin=(sets,rest)=>Math.round(sets*(rest+40)/60);
 
@@ -842,7 +871,7 @@ function renderEv(){
   const all=rows.every(r=>r.k),cur=!all&&curJ<0;if(cur)curJ=j;
   const last=c.L?`Geçen: <em>K${c.L.e.lvl} · ${c.L.e.sets.map(s=>num(s.r)).join('  ')}</em>${c.up?' · <em class="up">bir kademe yukarı</em>':''}`:esc(m.t);
   return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
-   <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${svg(twFig(x[0]))}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
+   <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${tsvg(twFig(x[0]))}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="kd"><div class="kdt"><span><b>Kademe</b><small>${band(lv)[2]}</small></span><div class="stp"><button data-lv="-1" aria-label="Kademe azalt">−</button><div class="n">${lv}</div><button data-lv="1" aria-label="Kademe artır">+</button></div></div>
     <div class="seg15" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i class="${i+1<lv?'on':i+1===lv?'cur':''}"></i>`).join('')}</div></div>
    <div class="last"><span>${last}</span></div>
@@ -883,7 +912,7 @@ let lbK='s',lbJ=0,lbFrom=null;
 function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||libD(e)||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!libD(e)&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:sQ(e),mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
 function fillLb(){const L=lbList(lbK),it=L[lbJ];if(!it)return;
  $('lbM').className='lbm'+(it.g?'':' tw');
- $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:svg(twFig(it.k));
+ $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:tsvg(twFig(it.k));
  $('lbE').textContent=(lbK==='s'?'Salon':'Ev · Power Twister')+` · ${lbJ+1}/${L.length}`;
  $('lbT').textContent=it.n;$('lbG').textContent=it.tg;$('lbC').textContent=it.cue;$('lbTr').hidden=!(it.en&&aiOn());
  $('lbY').href=yt(it.q);$('lbP').disabled=lbJ===0;$('lbN').disabled=lbJ===L.length-1;
@@ -964,7 +993,7 @@ function renderKT(){
  if(KT.i>=KTM.length){const r=KT.res,set={gs:r.gs,ug:Math.max(1,r.gs-1),ag:Math.max(1,r.gs-1),om:r.om,sr:r.om,bk:r.bk,ab:r.ab};
   openSheet(`<div class="eyb">Kademe testi tamam</div><h2>Kademelerin hazır</h2><div class="kres">${Object.entries(set).map(([k,v])=>`<div><span>${esc(TW[k].n)}</span><b>K${v}</b></div>`).join('')}</div><button class="btn" data-ktok>Kaydet ve kullan</button><button class="add" data-shx style="justify-self:center">Vazgeç</button>`,e=>{if(e.target.closest('[data-ktok]')){Object.assign(D.lvl,set);D.lvlT=Date.now();save();Object.keys(live.e).forEach(k=>{const st=live.e[k];if(!Object.keys(st).some(j=>Array.isArray(st[j])&&st[j].some(x=>x.k)))delete live.e[k]});saveLive();closeSheet();renderEv();toast('Kademelerin güncellendi')}});return}
  const k=KTM[KT.i];
- openSheet(`<div class="eyb">Kademe testi · ${KT.i+1}/${KTM.length}</div><h2>${esc(TW[k].n)}</h2><div class="ktf">${svg(twFig(k))}</div><div class="ktl">K${KT.lv}</div><p class="sm mut" style="text-align:center">Aleti kademe ${KT.lv}'e ayarla, 12 tekrar yap. Nasıl geldi?</p>
+ openSheet(`<div class="eyb">Kademe testi · ${KT.i+1}/${KTM.length}</div><h2>${esc(TW[k].n)}</h2><div class="ktf">${tsvg(twFig(k))}</div><div class="ktl">K${KT.lv}</div><p class="sm mut" style="text-align:center">Aleti kademe ${KT.lv}'e ayarla, 12 tekrar yap. Nasıl geldi?</p>
   <div class="opts"><button data-kv="3">Çok kolay</button><button data-kv="1">Kolay</button><button data-kv="0">Tam kıvamında</button><button data-kv="-2">Zor</button></div><button class="add" data-shx style="justify-self:center">Testi bırak</button>`,e=>{const b=e.target.closest('[data-kv]');if(!b)return;const v=+b.dataset.kv;KT.n++;
    if(v===0||KT.n>=4){KT.res[k]=Math.max(1,Math.min(15,KT.lv+(v===0?0:v>0?1:-1)));KT.i++;KT.lv=3;KT.n=0}else KT.lv=Math.max(1,Math.min(15,KT.lv+v));renderKT()})}
 
@@ -1112,7 +1141,7 @@ function renderEEd(){const p=evpCur(),isDef=EVP.some(x=>x.id===p.id);
  if(p.tab){$('eEd').innerHTML=`<div class="hero" style="padding:8px 0 0"><div class="eyb">Programı düzenle</div><h1>${esc(p.n)}</h1></div><div class="card"><p class="sm mut" style="margin:0">Tabata sabit bir zamanlamayla çalışır (8 tur, 20 sn / 10 sn). Hareketlerini değiştirmek için başka bir program seç ya da yeni program oluştur.</p></div><button class="btn" data-eedone>Bitti</button>`;return}
  $('eEd').innerHTML=`<div class="hero" style="padding:8px 0 0"><div class="eyb">Power Twister · Programı düzenle</div><h1>${esc(p.n)}</h1></div>
  <div class="card edh"><label class="f">Program adı<input class="t" data-pf="n" value="${esc(p.n)}" maxlength="24"></label></div>
- ${p.x.map((x,j)=>`<div class="edr" data-j="${j}"><span class="th">${svg(twFig(x[0]))}</span><div><b>${esc(TW[x[0]].n)}</b><div class="edf"><label>Set<input type="number" inputmode="numeric" min="1" max="10" data-yf="2" value="${x[2]}" aria-label="Set sayısı"></label><label>Tekrar<input type="number" inputmode="numeric" min="1" max="60" data-yf="3" value="${x[3]}" aria-label="Tekrar"></label><label>Kademe<input type="number" inputmode="numeric" min="1" max="15" data-yf="1" value="${x[1]}" aria-label="Başlangıç kademesi"></label></div></div><div class="edb"><button data-ymv="-1" aria-label="Yukarı taşı"${j?'':' disabled'}>${UPI}</button><button data-ymv="1" aria-label="Aşağı taşı"${j<p.x.length-1?'':' disabled'}>${DNI}</button><button class="del" data-yrm aria-label="${esc(TW[x[0]].n)} kaldır">${XI}</button></div></div>`).join('')}
+ ${p.x.map((x,j)=>`<div class="edr" data-j="${j}"><span class="th">${tsvg(twFig(x[0]))}</span><div><b>${esc(TW[x[0]].n)}</b><div class="edf"><label>Set<input type="number" inputmode="numeric" min="1" max="10" data-yf="2" value="${x[2]}" aria-label="Set sayısı"></label><label>Tekrar<input type="number" inputmode="numeric" min="1" max="60" data-yf="3" value="${x[3]}" aria-label="Tekrar"></label><label>Kademe<input type="number" inputmode="numeric" min="1" max="15" data-yf="1" value="${x[1]}" aria-label="Başlangıç kademesi"></label></div></div><div class="edb"><button data-ymv="-1" aria-label="Yukarı taşı"${j?'':' disabled'}>${UPI}</button><button data-ymv="1" aria-label="Aşağı taşı"${j<p.x.length-1?'':' disabled'}>${DNI}</button><button class="del" data-yrm aria-label="${esc(TW[x[0]].n)} kaldır">${XI}</button></div></div>`).join('')}
  ${p.x.length?'':'<p class="empty">Bu programda hareket yok.</p>'}
  <p class="sm mut" style="margin:0">Kademe, geçmişin yoksa başlangıç kademesidir. Antrenman yaptıkça koç kademeni kendisi ayarlar.</p>
  <button class="btn g" data-yadd>+ Hareket ekle</button>
@@ -1125,7 +1154,7 @@ $('eEd').addEventListener('change',e=>{const f=e.target.closest('[data-pf]');if(
 $('eEd').addEventListener('click',e=>{const p=evpCur();
  const mv=e.target.closest('[data-ymv]');if(mv){const j=+mv.closest('[data-j]').dataset.j,k=j+(+mv.dataset.ymv);if(k<0||k>=p.x.length)return;eOp(()=>{[p.x[j],p.x[k]]=[p.x[k],p.x[j]]});renderEEd();return}
  const rm=e.target.closest('[data-yrm]');if(rm){const j=+rm.closest('[data-j]').dataset.j,old=JSON.parse(JSON.stringify(p.x));let g;eOp(()=>{g=p.x.splice(j,1)[0]});renderEEd();toast(TW[g[0]].n+' kaldırıldı',()=>{eOp(()=>{p.x.splice(0,p.x.length,...old)});renderEEd()});return}
- if(e.target.closest('[data-yadd]')){openSheet(`<div class="eyb">Power Twister · ${esc(p.n)}</div><h2>Hareket ekle</h2><div class="twp">${Object.keys(TW).map(k=>`<button data-ya="${k}">${svg(twFig(k))}<b>${esc(TW[k].n)}</b><small>${TW[k].c}</small></button>`).join('')}</div><button class="btn g" data-shx>Kapat</button>`,ev=>{const b=ev.target.closest('[data-ya]');if(!b)return;const k=b.dataset.ya,lv=D.lvl[k]||(evpCur().x.find(x=>x[0]===k)||[k,5])[1];eOp(()=>{evpCur().x.push([k,lv,3,12])});closeSheet();renderEEd();toast(TW[k].n+' eklendi')});return}
+ if(e.target.closest('[data-yadd]')){openSheet(`<div class="eyb">Power Twister · ${esc(p.n)}</div><h2>Hareket ekle</h2><div class="twp">${Object.keys(TW).map(k=>`<button data-ya="${k}">${tsvg(twFig(k))}<b>${esc(TW[k].n)}</b><small>${TW[k].c}</small></button>`).join('')}</div><button class="btn g" data-shx>Kapat</button>`,ev=>{const b=ev.target.closest('[data-ya]');if(!b)return;const k=b.dataset.ya,lv=D.lvl[k]||(evpCur().x.find(x=>x[0]===k)||[k,5])[1];eOp(()=>{evpCur().x.push([k,lv,3,12])});closeSheet();renderEEd();toast(TW[k].n+' eklendi')});return}
  if(e.target.closest('[data-eedone]')){eEdit=false;renderEv();renderBugunIf();scrollTo({top:0});toast('Program kaydedildi');return}
  if(e.target.closest('[data-pcopy]')){const id='u'+Date.now();D.evps.push({id,n:(p.n+' (kopya)').slice(0,24),x:JSON.parse(JSON.stringify(p.x))});D.evp=id;save();renderEv();toast('Kopya oluşturuldu');return}
  if(e.target.closest('[data-preset]')){const def=EVP.find(x=>x.id===p.id),old=JSON.parse(JSON.stringify(p));eOp(()=>{p.n=def.n;p.x=JSON.parse(JSON.stringify(def.x))});renderEv();toast('Varsayılana döndü',()=>{eOp(()=>{p.n=old.n;p.x=old.x});renderEv()});return}
