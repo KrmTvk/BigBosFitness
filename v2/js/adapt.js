@@ -36,8 +36,6 @@ export function noteCard(readiness){const s=S();if(!s.plan)return'';const N=[],t
   else if(rd!=null&&rd>=4)N.push(['Bugün güçlüsün','Uyku ve enerjin iyi. Hedef tekrarlara ulaşırsan ağırlığı artırmak için doğru gün.']);
   if(need>0&&need<=left)N.push([need+' antrenman kaldı','Haftalık hedefin '+g.wg+' gün, '+ws.days+' yaptın. Haftada '+left+' gün var, '+(need<left?'rahat yetişir':'her gün gerekecek')+'. Tek gün kaçırmak bir şeyi bozmaz.']);
   else if(need===0)N.push(['Haftalık hedef tamam','Bu hafta '+ws.days+' gün antrenman yaptın. Fazlası bonus; dinlenmek de programın parçası.']);
-  const F=(s.food[t]||[]),pr=F.reduce((a,x)=>a+x.p,0),hr=new Date().getHours();
-  if(F.length&&hr>=17&&g.prot-pr>40)N.push(['Protein geride','Hedefinin '+Math.round(g.prot-pr)+' g altındasın. Akşam öğününe tavuk, yumurta veya yoğurt eklersen kas onarımı için yeterli olur.']);
   if(!N.length)return'';
   return `<div class="card"><h2>🧠 Koç notu</h2>${N.slice(0,3).map(n=>`<div class="row" style="display:block"><div class="b">${esc(n[0])}</div><div class="xs mu" style="margin-top:3px">${esc(n[1])}</div></div>`).join('')}</div>`}
 

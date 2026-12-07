@@ -8,7 +8,7 @@ import {ring} from './ui.js';
 import {figure} from './fig.js';
 import {suggest,wellCard,blockCard,readiness} from './coach.js';
 import {reportBanner} from './report.js';
-import {body as foodBody} from './nutrition.js';
+import {waterCard} from './nutrition.js';
 import {beep,unlock} from './extra.js';
 import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard,autoBlock,newBlockCard} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
@@ -33,7 +33,7 @@ export function view(){
   h+=cardioCard();
   const ws=weekStats(),g=s.goals.wg,gw=goalWeeks();
   h+=`<div class="card"><h2>Bu hafta</h2><div class="rings">${ring(Math.min(ws.days,g),g,'var(--ac)',ws.days+'/'+g,'Antrenman')}${ring(ws.sets,g*18,'var(--ac2)',ws.sets,'Set')}${ring(gw,8,'var(--ac3)',gw+'/8','Hedef haftası')}</div></div>`;
-  h+=`<div class="kick" style="margin:22px 0 10px;color:var(--mu)">🍽️ Beslenme</div>`+foodBody();
+  h+=waterCard();
   return h}
 export function fitView(){
   const s=S(),p=s.plan,day=dayPlan(),t=td();
