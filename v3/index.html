@@ -657,6 +657,7 @@ const fmtL=d=>d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const sQ=e=>e[0]+(e[4]&&!/dumbbell|dambıl/i.test(e[0])?' dumbbell':'')+' nasıl yapılır';
 const YTI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>';
 const CK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -805,7 +806,7 @@ function renderSalon(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${e[1]} × ${e[2]} ${esc(e[5])}${e[4]?` · ${esc(e[4])} kg`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}</span></div>
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button></div></article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div></article>`}).join('');
  $('sEx').innerHTML=cards;
  $('sRing').innerHTML=ring(dn,tot);$('sRing').classList.toggle('full',tot>0&&dn===tot);
  $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span><span>~${estMin(tot,+D.set.rS)} dk</span>`;
@@ -879,7 +880,7 @@ setsHandler($('sEx'),'s');setsHandler($('eEx'),'e');
 
 /* ---------- full-screen move viewer ---------- */
 let lbK='s',lbJ=0,lbFrom=null;
-function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||libD(e)||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!libD(e)&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:e[0]+' dumbbell nasıl yapılır',mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
+function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||libD(e)||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!libD(e)&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:sQ(e),mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
 function fillLb(){const L=lbList(lbK),it=L[lbJ];if(!it)return;
  $('lbM').className='lbm'+(it.g?'':' tw');
  $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:svg(twFig(it.k));
@@ -1084,7 +1085,7 @@ function addFromLib(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;ensureP
 function openLibDet(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;const tr=x.d||D.tr[x.n],have=inP(x);
  openSheet(`<button class="add" data-lback style="justify-self:start">‹ Listeye dön</button><div class="ldet"><img src="g/${x.i}.webp" alt="${esc(x.t||x.n)} hareketi"></div><div class="eyb">${esc(topM(x))} · ${x.e==='d'?'Dambıl':'Vücut ağırlığı'} · ${LVN[x.l]}</div><h2>${esc(x.t||x.n)}</h2>${x.t?`<div class="sm mut" style="margin-top:-6px">${esc(x.n)}</div>`:''}
   ${tr?`<p style="color:#d3d7d5;line-height:1.55;margin:0" id="ldT"></p>`:''}${x.s.length?`<details class="ldet"><summary class="sm mut" style="cursor:pointer">Adım adım (İngilizce)</summary><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}
-  <button class="btn"${have?' disabled':''} data-la="${x.i}">${have?'Programda':'Programa ekle'}</button>`,libClick);if(tr)$('ldT').textContent=tr;LDET=x}
+  <div class="bts"><a class="btn g" style="text-decoration:none" href="${yt((x.t||x.n)+(x.e==='d'&&!/dumbbell|dambıl/i.test(x.t||x.n)?' dumbbell':'')+' nasıl yapılır')}" target="_blank" rel="noopener">YouTube'da izle</a><button class="btn"${have?' disabled':''} data-la="${x.i}">${have?'Programda':'Programa ekle'}</button></div>`,libClick);if(tr)$('ldT').textContent=tr;LDET=x}
 let LDET=null;
 async function trText(t){if(!aiOn())return '';const r=await ai([{role:'user',content:'Aşağıdaki egzersiz talimatını Türkçeye çevir. En fazla 3 kısa cümle, sade ve anlaşılır bir dil kullan. Sadece çeviriyi yaz.\n\n'+t}],{});return String(r&&r.text||'').trim()}
 function libClick(e){
