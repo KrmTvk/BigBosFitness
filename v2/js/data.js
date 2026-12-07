@@ -26,10 +26,10 @@ r:['🛞 Power Twister',[['Göğüs Sıkıştırma',3,'12 tekrar','Cihazı göğ
 s:['☀️ Sabah Rutini',[['Ayakta Diz Çekme',3,'20 tekrar','Dizi karnına doğru çek, dik dur, dengeni koru.','','f'],['Kol Başın Arkasında Yan Esneme',3,'20 tekrar','Bir kolu başın arkasına al, gövdeyi yana ger, nefes ver.','','f'],['Squat',3,'20 tekrar','Kollar önde, topuklar yerde, göğüs dik.','','f']]]};
 export const HML=[['k','Kolay',-1,.7],['o','Orta',0,1],['z','Zor',0,1.3],['d','Daha Zor',1,1.6]];
 // v2.3: ek dambıl hareketleri
-LIB.push(['goğ','Eğimli Dumbbell Press','8-12 kg',1],['goğ','Dumbbell Squeeze Fly','4-8 kg',0],['goğ','Tek Kol Floor Press','8-12 kg',1],
-['sır','Renegade Row','6-10 kg / el',1],['sır','Yüzüstü Dumbbell Row','6-10 kg / el',1],['sır','Dumbbell Deadlift','10-16 kg / el',1],
-['omz','Arnold Press','6-10 kg',1],['omz','Dumbbell Push Press','8-12 kg',1],['omz','Tek Kol Yana Açış','3-5 kg',0],
-['bic','Incline Curl','4-8 kg',0],['bic','Çapraz Hammer Curl','6-8 kg',0],['tri','Tek Kol Başüstü Extension','6-10 kg',0],['tri','Tate Press','6-10 kg',0],
-['bac','Bulgarian Split Squat','4-8 kg / el',1],['bac','Dumbbell Thruster','6-10 kg',1],['bac','Walking Lunge','4-6 kg / el',1],['bac','Curtsy Lunge','4-6 kg / el',1],
-['kal','Dumbbell Sumo Deadlift','10-16 kg',1],['kal','Tek Bacak Romanian Deadlift','4-8 kg',1],['bal','Ayakta Dumbbell Calf Raise','10-16 kg',0],
-['kar','Dumbbell Crunch','4-8 kg',0],['yan','Woodchop','4-6 kg',0],['yan','Valiz Yürüyüşü','10-16 kg',0],['krk','Dumbbell Y Raise','2-4 kg',0]);
+LIB.push(['goğ','Eğimli Dumbbell Press','7,5-12,5 kg',1],['goğ','Dumbbell Squeeze Fly','5-7,5 kg',0],['goğ','Tek Kol Floor Press','7,5-12,5 kg',1],
+['sır','Renegade Row','5-10 kg / el',1],['sır','Yüzüstü Dumbbell Row','5-10 kg / el',1],['sır','Dumbbell Deadlift','10-15 kg / el',1],
+['omz','Arnold Press','5-10 kg',1],['omz','Dumbbell Push Press','7,5-12,5 kg',1],['omz','Tek Kol Yana Açış','2,5-5 kg',0],
+['bic','Incline Curl','5-7,5 kg',0],['bic','Çapraz Hammer Curl','5-7,5 kg',0],['tri','Tek Kol Başüstü Extension','5-10 kg',0],['tri','Tate Press','5-10 kg',0],
+['bac','Bulgarian Split Squat','5-7,5 kg / el',1],['bac','Dumbbell Thruster','5-10 kg',1],['bac','Walking Lunge','5 kg / el',1],['bac','Curtsy Lunge','5 kg / el',1],
+['kal','Dumbbell Sumo Deadlift','10-15 kg',1],['kal','Tek Bacak Romanian Deadlift','5-7,5 kg',1],['bal','Ayakta Dumbbell Calf Raise','10-15 kg',0],
+['kar','Dumbbell Crunch','5-7,5 kg',0],['yan','Woodchop','5 kg',0],['yan','Valiz Yürüyüşü','10-15 kg',0],['krk','Dumbbell Y Raise','2,5-5 kg',0]);
