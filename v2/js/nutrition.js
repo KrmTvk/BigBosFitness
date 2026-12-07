@@ -1,7 +1,9 @@
 import {S,save} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {td,esc,ico,I} from './util.js';
-import {FD,FC} from './data.js';
+import {FD as FD0,FC as FC0} from './data.js';
+import {TR,PRE} from './tr.js';
+const FD=TR.concat(FD0),FC=Object.assign({t:'Türk yemekleri'},FC0);
 import {ring} from './ui.js';
 let q='',cat='',sel=-1,gram=0,cfo=false;
 const MEALS=[['k','Kahvaltı'],['o','Öğle'],['a','Akşam'],['s','Atıştırma']];
@@ -10,6 +12,11 @@ const ALL=()=>FD.concat(S().cf.map(c=>[c.n,'ozel',c.k,c.p,c.c,c.f,c.g||100]));
 const recent=()=>{const F=S().food,seen=new Set(),out=[];Object.keys(F).sort().reverse().forEach(d=>F[d].slice().reverse().forEach(x=>{if(out.length<6&&!seen.has(x.n)){seen.add(x.n);out.push(x)}}));return out};
 const fx=(f,g)=>({k:Math.round(f[2]*g/100),p:Math.round(f[3]*g/100*10)/10,c:Math.round(f[4]*g/100*10)/10,f:Math.round(f[5]*g/100*10)/10});
 const day=()=>S().food[td()]||[];
+const find=nm=>FD.find(f=>f[0]===nm);
+const mtItems=it=>it.map(([nm,g])=>{const f=find(nm);if(!f)return null;const v=fx(f,g);return{n:f[0],g,k:v.k,p:v.p,c:v.c,f:v.f}}).filter(Boolean);
+let pm='',mt=0;
+function preCard(){const s=S(),all=PRE.map((p,i)=>({n:p[0],m:p[1],it:p[2],i,u:0})).concat((s.mt||[]).map((t,i)=>({n:t.n,m:t.m,it:t.items,i,u:1,raw:1}))),sh=all.filter(x=>x.m===meal);
+  return `<div class="card"><h2>🍽️ Hazır öğünler</h2><div class="xs mu" style="margin:-6px 0 10px">${MEALS.find(m=>m[0]===meal)[1]} için. Dokununca günlüğe eklenir.</div>${sh.map(x=>{const items=x.raw?x.it:mtItems(x.it),k=items.reduce((a,y)=>a+y.k,0),p=Math.round(items.reduce((a,y)=>a+y.p,0));return `<div class="row"><div class="g" data-a="food.pre" data-u="${x.u}" data-i="${x.i}" style="cursor:pointer"><div class="b">${esc(x.n)}</div><div class="xs mu">${items.length} besin · ${k} kcal · P ${p} g</div></div><button class="btn s g" data-a="food.pre" data-u="${x.u}" data-i="${x.i}">+ Ekle</button>${x.u?`<button class="x" data-a="food.mtd" data-i="${x.i}">${ico(I.x,15)}</button>`:''}</div>`}).join('')}<button class="btn g s" style="margin-top:12px" data-a="food.mts">Bugünkü ${MEALS.find(m=>m[0]===meal)[1].toLowerCase()} öğünümü şablon yap</button></div>`}
 export const view=()=>`<div class="top"><h1>Beslenme</h1></div>`+body();
 export function body(){
   const s=S(),t=td(),L=day(),T=L.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0}),w=s.water[t]||0,g=s.goals;
@@ -21,10 +28,14 @@ export function body(){
   const rc=recent();
   h+=`<div class="card"><h2>Besin ekle</h2><div class="pills" style="margin-bottom:10px">${MEALS.map(m=>`<button class="pill ${meal===m[0]?'on':''}" data-a="food.meal" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${rc.length?`<div class="xs mu" style="margin-bottom:6px">Son yediklerin</div><div class="scroll" style="margin-bottom:12px">${rc.map((x,i)=>`<button class="pill" data-a="food.rec" data-i="${i}">+ ${esc(x.n)} · ${x.g} g</button>`).join('')}</div>`:''}<input class="in" id="fq" placeholder="Besin ara…" value="${esc(q)}" data-i="food.q"><div class="scroll" style="margin-top:10px"><button class="pill ${cat?'':'on'}" data-a="food.cat" data-v="">Hepsi</button>${(S().cf.length?['ozel']:[]).concat(Object.keys(FC)).map(k=>`<button class="pill ${cat===k?'on':''}" data-a="food.cat" data-v="${k}">${k==='ozel'?'Benim besinlerim':FC[k]}</button>`).join('')}</div><div id="fl">${list()}</div>
 <button class="btn g s" style="margin-top:12px" data-a="food.cfo">${ico(I.plus,16)} Kendi besinini ekle</button>${cfo?`<div style="margin-top:12px"><input class="in" id="cfn" placeholder="Besin adı"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['cfk','Kalori'],['cfp','Protein'],['cfc','Karb.'],['cff','Yağ']].map(x=>`<input class="in" id="${x[0]}" type="text" inputmode="decimal" placeholder="${x[1]} (100 g)">`).join('')}</div><button class="btn" style="margin-top:10px" data-a="food.cfs">Kaydet</button></div>`:''}<div class="xs mu" style="margin-top:10px">Değerler 100 g için yaklaşık değerlerdir; pişirme ve markaya göre değişir.</div></div>`;
+  h+=preCard();
   return h}
 export function list(){const a=ALL().map((f,i)=>({f,i})).filter(x=>(!cat||x.f[1]===cat)&&(!q||x.f[0].toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))));if(!a.length)return '<div class="empty sm">Besin bulunamadı.</div>';
   return a.slice(0,30).map(({f,i})=>{const o=sel===i,g=o?(gram||f[6]):f[6],v=fx(f,g);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;cursor:pointer" data-a="food.sel" data-i="${i}"><b>${esc(f[0])}</b><span class="xs mu">100 g: ${f[2]} kcal · P ${f[3]}</span></div>${o?`<div style="margin-top:10px"><div class="step"><button data-a="food.g" data-d="-10">${ico(I.minus)}</button><div class="v"><b>${g}</b><span>gram</span></div><button data-a="food.g" data-d="10">${ico(I.plus)}</button></div><div class="sm" style="margin:10px 0">${v.k} kcal · Protein ${v.p} g · Karb ${v.c} g · Yağ ${v.f} g</div><button class="btn" data-a="food.add" data-i="${i}">Günlüğe ekle</button></div>`:''}</div>`}).join('')}
 export const actions={
+ pre(d){const s=S(),t=td(),F=s.food;F[t]=F[t]||[];const it=+d.u?(s.mt[+d.i]||{items:[]}).items:mtItems(PRE[+d.i][2]);it.forEach(x=>F[t].push(Object.assign({},x,{m:meal})));save();toast(it.length+' besin eklendi');B.render()},
+ mts(){const L=day().filter(x=>(x.m||'s')===meal);if(!L.length)return toast('Önce bu öğüne besin ekle');const nm=prompt('Şablon adı?',MEALS.find(m=>m[0]===meal)[1]+' şablonum');if(!nm)return;const s=S();s.mt=s.mt||[];s.mt.push({n:nm,m:meal,items:L.map(x=>({n:x.n,g:x.g,k:x.k,p:x.p,c:x.c,f:x.f}))});save();toast('Şablon kaydedildi');B.render()},
+ mtd(d){S().mt.splice(+d.i,1);save();B.render()},
  water(d){const t=td(),w=S().water,n=+d.i+1;w[t]=(w[t]||0)===n?n-1:n;save();B.render()},
  del(d){day().splice(+d.i,1);save();B.render()},
  cat(d){cat=d.v;B.render()},

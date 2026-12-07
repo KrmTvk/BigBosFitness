@@ -27,3 +27,14 @@ export function missedCard(ex){const m=missed().filter(i=>i!==ex);if(!m.length)r
   return `<div class="card" style="border-color:rgba(255,180,60,.35)"><div class="kick" style="color:var(--ac3)">Sorun değil 👍</div><div class="b" style="margin:4px 0">${DAYS[i]} günkü "${esc(d.t)}" kaldı</div><div class="xs mu" style="margin-bottom:12px">Hafta bitmedi. Bugün onu yapabilir ya da haftadan çıkarabilirsin.</div><div style="display:flex;gap:10px"><button class="btn" style="padding:12px" data-a="today.shift" data-i="${i}">Bugün yap</button><button class="btn g" style="padding:12px" data-a="today.skp" data-i="${i}">Çıkar</button></div></div>`}
 export function modeCard(){const s=S();if(!s.plan||s.log.some(x=>x.d===td()))return'';const m=mode();
   return `<div class="card"><h2>Antrenman modu</h2><div class="pills">${MODES.map(x=>`<button class="pill ${m===x[0]?'on':''}" data-a="today.mode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${m!=='n'?`<div class="xs mu" style="margin-top:8px">${m==='t'?'Ana hareketler korundu, set sayısı 30 dakikaya göre kısaltıldı.':m==='e'?'Ekipman gerektirenler vücut ağırlığı hareketleriyle değiştirildi.':'Set sayısı azaltıldı, ağırlıklar %10 düşürüldü. Yine de gelmen önemli.'}</div>`:''}</div>`}
+
+// Günlük koç notu: her notun nedeni açık yazılır
+export function noteCard(readiness){const s=S();if(!s.plan)return'';const N=[],t=td(),g=s.goals,ws=weekStats(),left=7-dIdx(),need=Math.max(0,g.wg-ws.days),rd=readiness&&readiness();
+  if(rd!=null&&rd<=2.5)N.push(['Bugün hafif git','Uyku ve enerjin düşük göründü. Ağırlıkları artırma, formu koru. Toparlanma, kasın büyüdüğü yerdir.']);
+  else if(rd!=null&&rd>=4)N.push(['Bugün güçlüsün','Uyku ve enerjin iyi. Hedef tekrarlara ulaşırsan ağırlığı artırmak için doğru gün.']);
+  if(need>0&&need<=left)N.push([need+' antrenman kaldı','Haftalık hedefin '+g.wg+' gün, '+ws.days+' yaptın. Haftada '+left+' gün var, '+(need<left?'rahat yetişir':'her gün gerekecek')+'. Tek gün kaçırmak bir şeyi bozmaz.']);
+  else if(need===0)N.push(['Haftalık hedef tamam','Bu hafta '+ws.days+' gün antrenman yaptın. Fazlası bonus; dinlenmek de programın parçası.']);
+  const F=(s.food[t]||[]),pr=F.reduce((a,x)=>a+x.p,0),hr=new Date().getHours();
+  if(F.length&&hr>=17&&g.prot-pr>40)N.push(['Protein geride','Hedefinin '+Math.round(g.prot-pr)+' g altındasın. Akşam öğününe tavuk, yumurta veya yoğurt eklersen kas onarımı için yeterli olur.']);
+  if(!N.length)return'';
+  return `<div class="card"><h2>🧠 Koç notu</h2>${N.slice(0,3).map(n=>`<div class="row" style="display:block"><div class="b">${esc(n[0])}</div><div class="xs mu" style="margin-top:3px">${esc(n[1])}</div></div>`).join('')}</div>`}

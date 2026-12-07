@@ -6,10 +6,10 @@ import {groupOf} from './gen.js';
 import {trained,weekDays,lastSets,best1rm,streak,weekStats} from './stats.js';
 import {ring} from './ui.js';
 import {figure} from './fig.js';
-import {suggest,wellCard,blockCard} from './coach.js';
+import {suggest,wellCard,blockCard,readiness} from './coach.js';
 import {reportBanner} from './report.js';
 import {body as foodBody} from './nutrition.js';
-import {adapt,mode,missedCard,modeCard,goalWeeks} from './adapt.js';
+import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
 const dayPlan=()=>{const p=S().plan;return p?adapt(p[di()],mode()):null};
@@ -25,6 +25,7 @@ export function view(){
   else{const sets=day.ex.reduce((a,e)=>a+e.s,0),dn=s.log.filter(x=>x.d===t&&x.t!=='w'&&day.ex.some(e=>e.n===x.n)).length,pct=Math.min(100,Math.round(dn/sets*100));
    h+=`<div class="card" data-a="nav.go" data-t="fit" style="cursor:pointer;border-color:rgba(198,255,58,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div class="kick">Bugünün antrenmanı</div><span class="mu">›</span></div><div class="b" style="font-size:18px;margin:4px 0 10px">${esc(day.t)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="xs mu" style="margin-top:6px">${dn?dn+' / '+sets+' set tamamlandı':day.ex.length+' hareket · '+sets+' set'}</div></div>`}
   h+=(ovd&&ovd.d===t&&ovd.i!==dIdx()?'':missedCard())+modeCard();
+  h+=noteCard(readiness);
   h+=p?wellCard():'';
   h+=(p?blockCard():'')+reportBanner()+backupBanner();
   h+=cardioCard();
