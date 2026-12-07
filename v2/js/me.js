@@ -2,7 +2,7 @@ import {S,save,replace,defaults,flush,P,setPhotos,snapList} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {importCsv} from './imp.js';
 import {td,esc,ico,I,fmt,dlabel} from './util.js';
-const VER='v2.35 · 7 Ara 2026';
+const VER='v2.36 · 7 Ara 2026';
 export function view(){
   const s=S(),p=s.prof,g=s.goals,d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):null,old=!!localStorage.getItem('kf2');
   let h=`<div class="top"><h1>Ben</h1></div>
@@ -18,6 +18,7 @@ export function view(){
   ${old?`<button class="btn o" style="margin-top:10px" data-a="me.old">Eski uygulamadan verileri aktar</button>`:''}
   </div>
   <div class="card"><h2>🔁 Cihaza aktar (kod)</h2><div class="sm mu" style="margin:-4px 0 12px">Yeni telefona geçerken kodu kopyala, diğer cihazda yapıştır. Fotoğraflar dahil değildir, onları yedek dosyasıyla taşı.</div><button class="btn g" data-a="x.code">Aktarma kodu oluştur</button><textarea id="tcode" class="in" rows="3" readonly style="display:none;margin-top:10px;font-size:11px"></textarea><button class="btn o s" style="margin-top:8px" data-a="x.cshare">Paylaş</button><label class="l">Başka cihazdan gelen kodu yapıştır</label><textarea id="tin" class="in" rows="3" placeholder="BBF1:…" style="font-size:11px"></textarea><button class="btn" style="margin-top:10px" data-a="x.cimp">İçe aktar</button></div>
+  <div class="card"><h2>🖼️ Hareket görselleri</h2><div class="sm mu" style="margin:-4px 0 10px">Hangi hareketlerde fotoğraf olduğunu kontrol et.</div><button class="btn g" data-a="x.exm">Eksikleri bul</button><div id="exm" class="xs mu" style="margin-top:10px"></div></div>
   <div class="card"><h2>🛟 Otomatik yedekler</h2><div class="sm mu" style="margin:-4px 0 8px">Son 7 günün anlık görüntüsü bu cihazda saklanır. Yanlışlıkla bir şey silersen buradan dön.</div><div id="snl" class="xs mu">Yükleniyor…</div></div>
   <div class="card"><div class="row" style="border:0;padding:0"><div class="g">Eski uygulama</div><a href="../">Aç ›</a></div><div class="row"><div class="g">Sürüm</div><span class="mu">${VER}</span></div><button class="btn bad" style="margin-top:12px" data-a="me.reset">Tüm verileri sil</button></div>`;
   snapList().then(l=>{const el=document.getElementById('snl');if(el)el.innerHTML=l.length?l.slice().reverse().map(d=>`<div class="row"><div class="g b" style="color:var(--tx)">${dlabel(d)}</div><button class="btn s g" data-a="x.snap" data-d="${d}">Geri yükle</button></div>`).join(''):'Henüz yedek yok. Uygulamayı kullandıkça oluşur.'});

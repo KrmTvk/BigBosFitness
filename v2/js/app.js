@@ -10,6 +10,7 @@ import * as more from './more.js';
 import * as coach from './coach.js';
 import * as report from './report.js';
 import * as extra from './extra.js';
+import {zoom,missing} from './exdb.js';
 const TABS=[['today','Bugün',I.today,today],['fit','Fitness',I.dumb,{view:today.fitView}],['home','Ev',I.home,{view:prog.homeView}],['prog','Program',I.prog,prog],['chart','Gelişim',I.chart,chart],['me','Ben',I.me,me]];
 const ACT={today:today.actions,prog:prog.actions,home:prog.home,prog2:chart.actions,food:food.actions,me:me.actions,x:Object.assign({},more.actions,extra.actions),c:coach.actions,r:report.actions,nav:{go(d){B.tab=d.t;if(d.home)window.scrollTo(0,0);B.render();window.scrollTo(0,0)}}};
 const INP={food:food.inputs,me:me.inputs,x:more.inputs};
@@ -23,6 +24,7 @@ function fold(){const s=S();if(!s.cl)s.cl={};document.querySelectorAll('#main .c
 document.addEventListener('click',e=>{const h=e.target.closest('#main .card > .fh');if(!h||e.target.closest('[data-a],button,a,input,label'))return;const c=h.parentNode,s=S();if(!s.cl)s.cl={};const k=clk(c,h);c.classList.toggle('cl');if(c.classList.contains('cl'))s.cl[k]=1;else delete s.cl[k];save()});
 B.render=function(){render();fold()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [m,f]=t.dataset.a.split('.'),fn=ACT[m]&&ACT[m][f];if(fn){e.preventDefault();fn(t.dataset,t,e)}});
+document.addEventListener('click',e=>{const g=e.target.closest('.exg');if(g&&!g.classList.contains('big'))zoom(g)});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-i]');if(!t||!t.dataset.i.includes('.'))return;const [m,f]=t.dataset.i.split('.'),fn=INP[m]&&INP[m][f];if(fn)fn(t)});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-i]');if(!t||t.type!=='file')return;const [m,f]=t.dataset.i.split('.'),fn=INP[m]&&INP[m][f];if(fn)fn(t)});
 await load();await loadPhotos();me.applyTheme();
