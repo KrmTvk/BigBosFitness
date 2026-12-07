@@ -533,16 +533,18 @@ summary.fold{padding:16px 20px}
 </main>
 
 <style>
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:min(calc(100% - 20px),470px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(24,24,27,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:6px;box-shadow:0 20px 40px -12px rgba(0,0,0,.8)}
+.nav{position:fixed;left:0;right:0;margin:0 auto;transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;width:min(calc(100% - 20px),470px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(24,24,27,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:6px;box-shadow:0 20px 40px -12px rgba(0,0,0,.8)}
 .nav a{position:relative;display:grid;justify-items:center;gap:3px;padding:8px 0 7px;border-radius:20px;color:var(--dim);text-decoration:none;font-size:11px;font-weight:600;transition:color .2s,background .2s}
 .nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav a[aria-current=page]{color:var(--ac);background:rgba(var(--acr),.13)}
-.rest{position:fixed;left:50%;transform:translate(-50%,calc(100% + 120px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:19;width:min(calc(100% - 24px),440px);background:var(--ink);color:var(--bg);border-radius:24px;padding:14px 14px 14px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;visibility:hidden;overflow:hidden;box-shadow:0 24px 50px -16px rgba(0,0,0,.9)}
+.rest{position:fixed;left:50%;transform:translate(-50%,calc(100% + 120px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:19;width:min(calc(100% - 24px),440px);background:var(--ink);color:var(--bg);border-radius:24px;padding:14px 14px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'n b1 b2 b3' 'l b1 b2 b3';column-gap:8px;row-gap:4px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;visibility:hidden;overflow:hidden;box-shadow:0 24px 50px -16px rgba(0,0,0,.9)}
 .rest.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1)}
 .rest .pb{position:absolute;left:0;bottom:0;height:3px;background:var(--ac);width:100%;transform-origin:left;transition:transform .25s linear}
-.rest .n{font-size:38px;font-variant-numeric:tabular-nums;min-width:3ch;line-height:.9}
+.rest .n{grid-area:n;font-size:38px;font-variant-numeric:tabular-nums;min-width:3ch;line-height:.9}
+.rest #rL{grid-area:l;font-size:12.5px}
+.rest #rSub{grid-area:b1}.rest #rAdd{grid-area:b2}.rest #rSkip{grid-area:b3}
 .rest span{font-size:14px;font-weight:600;line-height:1.3;color:#3a3a40}
-.rest button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(0,0,0,.18);font-weight:700;font-size:14px;color:var(--bg)}
+.rest button{min-height:46px;min-width:54px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(0,0,0,.18);font-weight:700;font-size:14px;color:var(--bg)}
 .rest.end{background:var(--ac);color:var(--on)}.rest.end span{color:var(--on)}.rest.end button{color:var(--on);border-color:rgba(0,0,0,.25)}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);visibility:hidden;z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px;display:flex;gap:14px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.3,1);max-width:92vw;box-shadow:0 14px 30px -10px rgba(0,0,0,.8)}
 .toast.on{transform:translate(-50%,0);visibility:visible}.toast button{font-weight:800;color:var(--ac)}
@@ -568,7 +570,7 @@ summary.fold{padding:16px 20px}
   <div class="lbn"><button id="lbP" aria-label="Önceki hareket">‹</button><a class="btn w" id="lbY" target="_blank" rel="noopener">YouTube'da izle</a><button id="lbN" aria-label="Sonraki hareket">›</button></div>
   <div class="lbc" id="lbS"></div></div>
 </div>
-<div class="rest" id="rest" role="timer" aria-live="polite"><div class="n" id="rT">1:30</div><span id="rL">Dinlen</span><button id="rAdd">+15</button><button id="rSkip">Geç</button><i class="pb" id="rPb"></i></div>
+<div class="rest" id="rest" role="timer" aria-live="polite"><div class="n" id="rT">1:30</div><span id="rL">Dinlen</span><button id="rSub" aria-label="15 saniye azalt">−15</button><button id="rAdd" aria-label="15 saniye ekle">+15</button><button id="rSkip">Geç</button><i class="pb" id="rPb"></i></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Geri al</button></div>
 <nav class="nav" aria-label="Bölümler">
  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Bugün</a>
@@ -694,36 +696,65 @@ const aC=(c0,c1,r,at)=>`<circle ${at} cx="${c0[0]}" cy="${c0[1]}" r="${r}">${an(
 const LM='stroke="var(--mut)" stroke-width="3.2" stroke-linecap="round"',DV='stroke="var(--ink)" stroke-width="4" stroke-linecap="round"',SHP=[28,20];
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 const TWD={gs:[[14,27],[42,27],[20,27],[36,27]],ug:[[15,14],[41,14],[21,12],[35,12]],ag:[[17,36],[39,36],[22,38],[34,38]],om:[[18,3],[38,3],[23,2],[33,2]],sr:[[16,37],[40,37],[21,37],[35,37]]};
-const TSPL='calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" dur="2.4s" repeatCount="indefinite"';
+/* Power Twister figures v2: shaped, shaded mannequin with the working muscle lit up */
+const TSPL='calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" dur="2.6s" repeatCount="indefinite"';
 const tA=(at,a,b)=>a===b?'':`<animate attributeName="${at}" values="${a};${b};${a}" ${TSPL}/>`;
-const tSeg=(a0,b0,a1,b1,st)=>`<line x1="${a0[0]}" y1="${a0[1]}" x2="${b0[0]}" y2="${b0[1]}" ${st}>${tA('x1',a0[0],a1[0])}${tA('y1',a0[1],a1[1])}${tA('x2',b0[0],b1[0])}${tA('y2',b0[1],b1[1])}</line>`;
-const tDot=(c0,c1,r,st)=>`<circle cx="${c0[0]}" cy="${c0[1]}" r="${r}" ${st}>${tA('cx',c0[0],c1[0])}${tA('cy',c0[1],c1[1])}</circle>`;
-const tQd=(a,c,b)=>`M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}`,tQm=(a,c,b)=>[(a[0]+2*c[0]+b[0])/4,(a[1]+2*c[1]+b[1])/4];
-const AR='stroke="#e8ebee" stroke-width="7.5" stroke-linecap="round"',LG='stroke="#6f7680" stroke-width="9" stroke-linecap="round"',GR='fill="#15191e" stroke="var(--ac)" stroke-width="2.2"';
-function twDev(A,B){const d0=tQd(...A),d1=tQd(...B),m0=tQm(...A),m1=tQm(...B);
- return `<path d="${d0}" fill="none" stroke="#0a0c10" stroke-width="9" stroke-linecap="round" opacity=".55">${tA('d',d0,d1)}</path><path d="${d0}" fill="none" stroke="var(--ac)" stroke-width="5.5" stroke-linecap="round">${tA('d',d0,d1)}</path>`
-  +`<g><rect x="-6" y="-4.5" width="12" height="9" rx="3" fill="#0a0c10" stroke="var(--ac)" stroke-width="2"/><path d="M-3 -4.5v9M0 -4.5v9M3 -4.5v9" stroke="var(--ac)" stroke-width="1.3"/><animateTransform attributeName="transform" type="translate" values="${m0};${m1};${m0}" ${TSPL}/></g>`
-  +tDot(A[0],B[0],4.2,GR)+tDot(A[2],B[2],4.2,GR)}
-const twBody=()=>`<ellipse cx="60" cy="113" rx="28" ry="3.5" fill="#fff" opacity=".06"/><line x1="51" y1="72" x2="48" y2="109" ${LG}/><line x1="69" y1="72" x2="72" y2="109" ${LG}/><path d="M46 34Q60 29 74 34L70 75Q60 79 50 75Z" fill="#9aa1aa"/><path d="M53 50Q60 53 67 50" stroke="#828993" stroke-width="1.5" fill="none"/><line x1="60" y1="27" x2="60" y2="32" stroke="#c9ced3" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="20" r="9" fill="#e8ebee"/>`;
-const twArm=(sh,e0,h0,e1,h1)=>tSeg(sh,e0,sh,e1,AR)+tSeg(e0,h0,e1,h1,AR);
-const TWP={ // [left elbow open, left hand open, left elbow closed, left hand closed, device ctrl open, ctrl closed]
- gs:[[30,48],[28,56],[38,50],[48,56],[60,60],[60,76]],
- ug:[[30,44],[30,30],[36,42],[47,26],[60,34],[60,46]],
- ag:[[36,56],[32,74],[40,58],[48,78],[60,78],[60,94]],
- om:[[34,26],[34,8],[40,24],[48,5],[60,12],[60,22]],
- sr:[[38,54],[36,76],[42,56],[48,79],[60,80],[60,94]]};
+const f1=n=>Math.round(n*10)/10;
+function cap(P,Q,r1,r2){const dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ const a=[P[0]+nx*r1,P[1]+ny*r1],b=[Q[0]+nx*r2,Q[1]+ny*r2],c=[Q[0]-nx*r2,Q[1]-ny*r2],d=[P[0]-nx*r1,P[1]-ny*r1];
+ return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}A${r2} ${r2} 0 0 0 ${f1(c[0])} ${f1(c[1])}L${f1(d[0])} ${f1(d[1])}A${r1} ${r1} 0 0 0 ${f1(a[0])} ${f1(a[1])}Z`}
+const mp=(d0,d1,st)=>`<path d="${d0}" ${st}>${tA('d',d0,d1)}</path>`;
+const limb=(P0,Q0,P1,Q1,r1,r2,st)=>mp(cap(P0,Q0,r1,r2),cap(P1,Q1,r1,r2),st);
+const tDot=(c0,c1,r,st)=>`<circle cx="${f1(c0[0])}" cy="${f1(c0[1])}" r="${r}" ${st}>${tA('cx',f1(c0[0]),f1(c1[0]))}${tA('cy',f1(c0[1]),f1(c1[1]))}</circle>`;
+const TSK='fill="#c5cbd2"',SH='fill="#a7afb8"',DK='fill="#252a30"',LIT='fill="var(--ac)" opacity=".92"';
 const mir=p=>[120-p[0],p[1]];
+/* the device: steel bar, foam grips at both ends, heavy spring in the middle */
+function twBar(A,B){const ext=(h,c,k)=>{const dx=h[0]-c[0],dy=h[1]-c[1],L=Math.hypot(dx,dy)||1;return [h[0]+dx/L*k,h[1]+dy/L*k]};
+ const pd=(h0,c,h1)=>{const a=ext(h0,c,5),b=ext(h1,c,5);return `M${f1(a[0])} ${f1(a[1])}Q${f1(c[0])} ${f1(c[1])} ${f1(b[0])} ${f1(b[1])}`};
+ const d0=pd(...A),d1=pd(...B);let st='0 41';for(let i=0;i<9;i++)st+=' 1.1 1.0';st+=' 0 100';
+ const P=(w,col,extra,lc)=>`<path d="${d0}" pathLength="100" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${lc||'round'}" ${extra||''}>${tA('d',d0,d1)}</path>`;
+ return P(7,'#0a0c10','opacity=".5"')+P(3.6,'#dfe4e8')+P(6.2,'#15191e','stroke-dasharray="15 70 15"')+P(9,'var(--ac)','stroke-dasharray="0 40 20 40"','butt')+P(9,'#0a0c10','stroke-dasharray="'+st+'" opacity=".55"','butt')}
+function twStand(lit){const L=k=>lit===k?LIT:SH;
+ let s=`<ellipse cx="60" cy="114" rx="24" ry="3" fill="#fff" opacity=".07"/>`;
+ [[53,83],[67,83]].forEach((h,i)=>{const k=[i?68:52,98],a=[i?69:51,110];s+=`<path d="${cap(h,k,6.2,5)}" ${TSK}/><path d="${cap(k,a,5,3.8)}" ${TSK}/><ellipse cx="${a[0]+(i?1:-1)}" cy="112.5" rx="5.2" ry="2.6" ${DK}/>`});
+ s+=`<path d="M48 70L72 70L74 87L62 87L60 81L58 87L46 87Z" ${DK}/>`;
+ s+=`<path d="M43 33Q60 27 77 33L79 41Q77 55 71.5 66L70.5 72L49.5 72L48.5 66Q43 55 41 41Z" ${TSK}/>`;
+ s+=`<path d="M45.5 38.5Q52 35.5 59 38V47.5Q52 51.5 45 46.5Z" ${L('p')}/><path d="M74.5 38.5Q68 35.5 61 38V47.5Q68 51.5 75 46.5Z" ${L('p')}/>`;
+ if(lit==='pu')s+=`<path d="M45.5 38.5Q52 35.5 59 38V42.5Q52 43 45.2 42.5Z" ${LIT}/><path d="M74.5 38.5Q68 35.5 61 38V42.5Q68 43 74.8 42.5Z" ${LIT}/>`;
+ if(lit==='pl')s+=`<path d="M45.2 43.5Q52 45 59 44V47.5Q52 51.5 45 46.5Z" ${LIT}/><path d="M74.8 43.5Q68 45 61 44V47.5Q68 51.5 75 46.5Z" ${LIT}/>`;
+ for(const y of [52,58.5,65])s+=`<rect x="54" y="${y}" width="5.4" height="5" rx="2" ${L('a')}/><rect x="60.6" y="${y}" width="5.4" height="5" rx="2" ${L('a')}/>`;
+ s+=`<path d="${cap([60,23],[60,31],3.8,4.2)}" ${TSK}/><circle cx="60" cy="16.5" r="8.2" ${TSK}/><path d="M51.9 15.6Q52.5 7.6 60 7.8Q67.5 7.6 68.1 15.6Q64 11.6 60 12Q56 11.6 51.9 15.6Z" ${DK}/>`;
+ return s}
+function twArms(e0,h0,e1,h1,lit){const S=[[45,36.5],[75,36.5]];let s='';
+ [[e0,h0,e1,h1],[mir(e0),mir(h0),mir(e1),mir(h1)]].forEach((p,i)=>{
+  s+=limb(S[i],p[0],S[i],p[2],5.6,4.4,lit==='t'||lit==='b'&&i?LIT:TSK)+limb(p[0],p[1],p[2],p[3],4.4,3.3,TSK)+tDot(p[1],p[3],3.7,TSK)+`<circle cx="${S[i][0]}" cy="${S[i][1]}" r="6" ${lit==='d'?LIT:SH}/>`});
+ return s}
+const TWP={ // left elbow, left hand (open) / left elbow, left hand (closed) / bar bend (open, closed) / lit muscle
+ gs:[[30,48],[29,57],[37,51],[47,57],[60,61],[60,77],'p'],
+ ug:[[31,45],[31,31],[36,43],[47,27],[60,35],[60,47],'pu'],
+ ag:[[36,57],[33,75],[40,59],[48,79],[60,79],[60,95],'pl'],
+ om:[[34,26],[35,8],[40,24],[48,5],[60,12],[60,23],'d'],
+ sr:[[38,56],[37,77],[42,57],[48,80],[60,81],[60,95],'t']};
 function twFig(k){
- if(TWP[k]){const [e0,h0,e1,h1,c0,c1]=TWP[k],SL=[47,36],SR=[73,36];
-  const arms=twArm(SL,e0,h0,e1,h1)+twArm(SR,mir(e0),mir(h0),mir(e1),mir(h1)),dv=twDev([h0,c0,mir(h0)],[h1,c1,mir(h1)]);
-  return k==='om'||k==='sr'?`<g opacity="${k==='sr'?.75:1}">${dv}</g>`+twBody()+arms:twBody()+arms+dv}
- if(k==='bk'){const SL=[47,36],SR=[73,36],F=[50,82],E=[76,58];
-  return twBody()+twArm(SL,[44,58],F,[44,58],F)+twDev([F,[62,88],[74,84]],[F,[68,72],[68,45]])+tSeg(SR,E,SR,E,AR)+tSeg(E,[74,84],E,[68,45],AR)+tDot([74,84],[68,45],4.6,GR)}
- const K=[44,104],H0=[46,78],H1=[62,88],S0=[58,52],S1=[89,82],W0=[61,99],W1=[101,99];
- return `<rect x="10" y="106" width="104" height="5" rx="2.5" fill="#fff" opacity=".07"/><line x1="22" y1="104" x2="44" y2="104" ${LG}/>`
-  +tSeg(K,H0,K,H1,LG)+tSeg(H0,S0,H1,S1,'stroke="#9aa1aa" stroke-width="13" stroke-linecap="round"')+tDot([63,43],[97,75],8.5,'fill="#e8ebee"')
-  +tSeg(S0,W0,S1,W1,AR)+tDot(W0,W1,7,'fill="#15191e" stroke="var(--ac)" stroke-width="3"')+tDot(W0,W1,2,'fill="var(--ac)"')}
+ if(TWP[k]){const [e0,h0,e1,h1,c0,c1,lit]=TWP[k],bar=twBar([h0,c0,mir(h0)],[h1,c1,mir(h1)]),arms=twArms(e0,h0,e1,h1,lit);
+  return k==='om'||k==='sr'?`<g opacity="${k==='sr'?.8:1}">${bar}</g>`+twStand(lit)+arms:twStand(lit)+bar+arms}
+ if(k==='bk'){const SL=[45,36.5],SR=[75,36.5],EL=[43,59],HL=[50,82],ER=[77,59];let s=twStand('');
+  s+=limb(SL,EL,SL,EL,5.6,4.4,TSK)+limb(EL,HL,EL,HL,4.4,3.3,TSK)+`<circle cx="45" cy="36.5" r="6" ${SH}/>`;
+  s+=twBar([HL,[62,89],[74,84]],[HL,[70,72],[69,46]]);
+  s+=limb(SR,ER,SR,ER,5.6,4.4,LIT)+limb(ER,[74,84],ER,[69,46],4.4,3.3,TSK)+tDot([74,84],[69,46],3.7,TSK)+`<circle cx="75" cy="36.5" r="6" ${SH}/>`;
+  return s}
+ /* kneeling ab roller, side view */
+ const K=[44,103],H0=[46,77],H1=[62,88],S0=[57,51],S1=[89,81],N0=[59,44],N1=[96,77],W0=[61,99],W1=[102,99];
+ let s=`<rect x="10" y="106" width="104" height="5" rx="2.5" fill="#fff" opacity=".07"/>`;
+ s+=`<path d="${cap([20,104],K,3.8,5.2)}" ${TSK}/><ellipse cx="17" cy="104" rx="4" ry="2.6" ${DK}/>`;
+ s+=limb(K,H0,K,H1,5.4,7,DK);
+ s+=limb(H0,S0,H1,S1,7.5,8.5,TSK)+limb([H0[0]+2,H0[1]-6],[S0[0]+3,S0[1]+6],[H1[0]+3,H1[1]+1],[S1[0]-3,S1[1]+6],2.6,2.6,LIT);
+ s+=tDot(N0,N1,7.6,TSK);
+ s+=limb(S0,[60,76],S1,[97,90],4.8,3.8,TSK)+limb([60,76],W0,[97,90],W1,3.8,3.2,TSK);
+ s+=tDot(W0,W1,7.2,'fill="#15191e" stroke="var(--ac)" stroke-width="3"')+tDot(W0,W1,2,'fill="var(--ac)"');
+ return s}
 const tsvg=b=>`<svg viewBox="4 -2 112 120" aria-hidden="true">${b}</svg>`;
+const twSvg=(k,full)=>`<svg viewBox="${full?'4 -2 112 120':k==='ab'?'8 30 108 86':k==='ag'||k==='sr'||k==='bk'?'14 6 92 92':'16 0 88 88'}" aria-hidden="true">${twFig(k)}</svg>`;
 const svg=b=>`<svg viewBox="0 0 56 52" aria-hidden="true">${b}</svg>`;
 
 /* the dial */
@@ -779,6 +810,7 @@ function beep(){try{if(+D.set.vib&&navigator.vibrate)navigator.vibrate([200,80,2
 function startRest(sec,label){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rDur=sec;rEnd=Date.now()+sec*1000;$('rL').textContent=label||'Dinlen';$('rest').classList.remove('end');$('rest').classList.add('on');document.body.classList.add('resting');clearInterval(rTick);rTick=setInterval(tick,250);tick()}
 function hideRest(){$('rest').classList.remove('on');document.body.classList.remove('resting')}
 function tick(){const l=(rEnd-Date.now())/1000;$('rT').textContent=mmss(l);$('rPb').style.transform=`scaleX(${Math.max(0,Math.min(1,l/rDur))})`;if(l<=0){clearInterval(rTick);rTick=null;$('rest').classList.add('end');$('rL').textContent='Hazırsın. Sıradaki set.';beep();setTimeout(()=>{if(!rTick)hideRest()},4000)}}
+$('rSub').onclick=()=>{if(!rTick)return;rEnd-=15000;tick()};
 $('rAdd').onclick=()=>{if(!rTick){startRest(15);return}rEnd+=15000;rDur+=15;tick()};
 $('rSkip').onclick=()=>{clearInterval(rTick);rTick=null;hideRest()};
 
@@ -871,7 +903,7 @@ function renderEv(){
   const all=rows.every(r=>r.k),cur=!all&&curJ<0;if(cur)curJ=j;
   const last=c.L?`Geçen: <em>K${c.L.e.lvl} · ${c.L.e.sets.map(s=>num(s.r)).join('  ')}</em>${c.up?' · <em class="up">bir kademe yukarı</em>':''}`:esc(m.t);
   return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
-   <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${tsvg(twFig(x[0]))}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
+   <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${twSvg(x[0])}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="kd"><div class="kdt"><span><b>Kademe</b><small>${band(lv)[2]}</small></span><div class="stp"><button data-lv="-1" aria-label="Kademe azalt">−</button><div class="n">${lv}</div><button data-lv="1" aria-label="Kademe artır">+</button></div></div>
     <div class="seg15" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i class="${i+1<lv?'on':i+1===lv?'cur':''}"></i>`).join('')}</div></div>
    <div class="last"><span>${last}</span></div>
@@ -912,7 +944,7 @@ let lbK='s',lbJ=0,lbFrom=null;
 function lbList(k){return k==='s'?PROG()[sDay].ex.map(e=>({n:e[0],g:gifOf(e),cue:CUE[e[0]]||(D.tr||{})[e[0]]||libD(e)||e[8]||'',en:!CUE[e[0]]&&!(D.tr||{})[e[0]]&&!libD(e)&&!!e[8],tg:`${e[1]} × ${e[2]} ${e[5]}${e[4]?' · '+e[4]+' kg':''}`,q:sQ(e),mu:musNames('s',e[0])})):(evpCur()||EVP[1]).x.map(x=>({n:TW[x[0]].n,k:x[0],cue:TW[x[0]].t,tg:`${TW[x[0]].c} · ${x[2]} × ${x[3]} tekrar`,q:TWQ[x[0]],mu:musNames('e',x[0])}))}
 function fillLb(){const L=lbList(lbK),it=L[lbJ];if(!it)return;
  $('lbM').className='lbm'+(it.g?'':' tw');
- $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:tsvg(twFig(it.k));
+ $('lbM').innerHTML=it.g?`<img src="g/${it.g}.webp" alt="${esc(it.n)} hareketi">`:twSvg(it.k,1);
  $('lbE').textContent=(lbK==='s'?'Salon':'Ev · Power Twister')+` · ${lbJ+1}/${L.length}`;
  $('lbT').textContent=it.n;$('lbG').textContent=it.tg;$('lbC').textContent=it.cue;$('lbTr').hidden=!(it.en&&aiOn());
  $('lbY').href=yt(it.q);$('lbP').disabled=lbJ===0;$('lbN').disabled=lbJ===L.length-1;
@@ -993,7 +1025,7 @@ function renderKT(){
  if(KT.i>=KTM.length){const r=KT.res,set={gs:r.gs,ug:Math.max(1,r.gs-1),ag:Math.max(1,r.gs-1),om:r.om,sr:r.om,bk:r.bk,ab:r.ab};
   openSheet(`<div class="eyb">Kademe testi tamam</div><h2>Kademelerin hazır</h2><div class="kres">${Object.entries(set).map(([k,v])=>`<div><span>${esc(TW[k].n)}</span><b>K${v}</b></div>`).join('')}</div><button class="btn" data-ktok>Kaydet ve kullan</button><button class="add" data-shx style="justify-self:center">Vazgeç</button>`,e=>{if(e.target.closest('[data-ktok]')){Object.assign(D.lvl,set);D.lvlT=Date.now();save();Object.keys(live.e).forEach(k=>{const st=live.e[k];if(!Object.keys(st).some(j=>Array.isArray(st[j])&&st[j].some(x=>x.k)))delete live.e[k]});saveLive();closeSheet();renderEv();toast('Kademelerin güncellendi')}});return}
  const k=KTM[KT.i];
- openSheet(`<div class="eyb">Kademe testi · ${KT.i+1}/${KTM.length}</div><h2>${esc(TW[k].n)}</h2><div class="ktf">${tsvg(twFig(k))}</div><div class="ktl">K${KT.lv}</div><p class="sm mut" style="text-align:center">Aleti kademe ${KT.lv}'e ayarla, 12 tekrar yap. Nasıl geldi?</p>
+ openSheet(`<div class="eyb">Kademe testi · ${KT.i+1}/${KTM.length}</div><h2>${esc(TW[k].n)}</h2><div class="ktf">${twSvg(k,1)}</div><div class="ktl">K${KT.lv}</div><p class="sm mut" style="text-align:center">Aleti kademe ${KT.lv}'e ayarla, 12 tekrar yap. Nasıl geldi?</p>
   <div class="opts"><button data-kv="3">Çok kolay</button><button data-kv="1">Kolay</button><button data-kv="0">Tam kıvamında</button><button data-kv="-2">Zor</button></div><button class="add" data-shx style="justify-self:center">Testi bırak</button>`,e=>{const b=e.target.closest('[data-kv]');if(!b)return;const v=+b.dataset.kv;KT.n++;
    if(v===0||KT.n>=4){KT.res[k]=Math.max(1,Math.min(15,KT.lv+(v===0?0:v>0?1:-1)));KT.i++;KT.lv=3;KT.n=0}else KT.lv=Math.max(1,Math.min(15,KT.lv+v));renderKT()})}
 
@@ -1141,7 +1173,7 @@ function renderEEd(){const p=evpCur(),isDef=EVP.some(x=>x.id===p.id);
  if(p.tab){$('eEd').innerHTML=`<div class="hero" style="padding:8px 0 0"><div class="eyb">Programı düzenle</div><h1>${esc(p.n)}</h1></div><div class="card"><p class="sm mut" style="margin:0">Tabata sabit bir zamanlamayla çalışır (8 tur, 20 sn / 10 sn). Hareketlerini değiştirmek için başka bir program seç ya da yeni program oluştur.</p></div><button class="btn" data-eedone>Bitti</button>`;return}
  $('eEd').innerHTML=`<div class="hero" style="padding:8px 0 0"><div class="eyb">Power Twister · Programı düzenle</div><h1>${esc(p.n)}</h1></div>
  <div class="card edh"><label class="f">Program adı<input class="t" data-pf="n" value="${esc(p.n)}" maxlength="24"></label></div>
- ${p.x.map((x,j)=>`<div class="edr" data-j="${j}"><span class="th">${tsvg(twFig(x[0]))}</span><div><b>${esc(TW[x[0]].n)}</b><div class="edf"><label>Set<input type="number" inputmode="numeric" min="1" max="10" data-yf="2" value="${x[2]}" aria-label="Set sayısı"></label><label>Tekrar<input type="number" inputmode="numeric" min="1" max="60" data-yf="3" value="${x[3]}" aria-label="Tekrar"></label><label>Kademe<input type="number" inputmode="numeric" min="1" max="15" data-yf="1" value="${x[1]}" aria-label="Başlangıç kademesi"></label></div></div><div class="edb"><button data-ymv="-1" aria-label="Yukarı taşı"${j?'':' disabled'}>${UPI}</button><button data-ymv="1" aria-label="Aşağı taşı"${j<p.x.length-1?'':' disabled'}>${DNI}</button><button class="del" data-yrm aria-label="${esc(TW[x[0]].n)} kaldır">${XI}</button></div></div>`).join('')}
+ ${p.x.map((x,j)=>`<div class="edr" data-j="${j}"><span class="th">${twSvg(x[0])}</span><div><b>${esc(TW[x[0]].n)}</b><div class="edf"><label>Set<input type="number" inputmode="numeric" min="1" max="10" data-yf="2" value="${x[2]}" aria-label="Set sayısı"></label><label>Tekrar<input type="number" inputmode="numeric" min="1" max="60" data-yf="3" value="${x[3]}" aria-label="Tekrar"></label><label>Kademe<input type="number" inputmode="numeric" min="1" max="15" data-yf="1" value="${x[1]}" aria-label="Başlangıç kademesi"></label></div></div><div class="edb"><button data-ymv="-1" aria-label="Yukarı taşı"${j?'':' disabled'}>${UPI}</button><button data-ymv="1" aria-label="Aşağı taşı"${j<p.x.length-1?'':' disabled'}>${DNI}</button><button class="del" data-yrm aria-label="${esc(TW[x[0]].n)} kaldır">${XI}</button></div></div>`).join('')}
  ${p.x.length?'':'<p class="empty">Bu programda hareket yok.</p>'}
  <p class="sm mut" style="margin:0">Kademe, geçmişin yoksa başlangıç kademesidir. Antrenman yaptıkça koç kademeni kendisi ayarlar.</p>
  <button class="btn g" data-yadd>+ Hareket ekle</button>
@@ -1154,7 +1186,7 @@ $('eEd').addEventListener('change',e=>{const f=e.target.closest('[data-pf]');if(
 $('eEd').addEventListener('click',e=>{const p=evpCur();
  const mv=e.target.closest('[data-ymv]');if(mv){const j=+mv.closest('[data-j]').dataset.j,k=j+(+mv.dataset.ymv);if(k<0||k>=p.x.length)return;eOp(()=>{[p.x[j],p.x[k]]=[p.x[k],p.x[j]]});renderEEd();return}
  const rm=e.target.closest('[data-yrm]');if(rm){const j=+rm.closest('[data-j]').dataset.j,old=JSON.parse(JSON.stringify(p.x));let g;eOp(()=>{g=p.x.splice(j,1)[0]});renderEEd();toast(TW[g[0]].n+' kaldırıldı',()=>{eOp(()=>{p.x.splice(0,p.x.length,...old)});renderEEd()});return}
- if(e.target.closest('[data-yadd]')){openSheet(`<div class="eyb">Power Twister · ${esc(p.n)}</div><h2>Hareket ekle</h2><div class="twp">${Object.keys(TW).map(k=>`<button data-ya="${k}">${tsvg(twFig(k))}<b>${esc(TW[k].n)}</b><small>${TW[k].c}</small></button>`).join('')}</div><button class="btn g" data-shx>Kapat</button>`,ev=>{const b=ev.target.closest('[data-ya]');if(!b)return;const k=b.dataset.ya,lv=D.lvl[k]||(evpCur().x.find(x=>x[0]===k)||[k,5])[1];eOp(()=>{evpCur().x.push([k,lv,3,12])});closeSheet();renderEEd();toast(TW[k].n+' eklendi')});return}
+ if(e.target.closest('[data-yadd]')){openSheet(`<div class="eyb">Power Twister · ${esc(p.n)}</div><h2>Hareket ekle</h2><div class="twp">${Object.keys(TW).map(k=>`<button data-ya="${k}">${twSvg(k)}<b>${esc(TW[k].n)}</b><small>${TW[k].c}</small></button>`).join('')}</div><button class="btn g" data-shx>Kapat</button>`,ev=>{const b=ev.target.closest('[data-ya]');if(!b)return;const k=b.dataset.ya,lv=D.lvl[k]||(evpCur().x.find(x=>x[0]===k)||[k,5])[1];eOp(()=>{evpCur().x.push([k,lv,3,12])});closeSheet();renderEEd();toast(TW[k].n+' eklendi')});return}
  if(e.target.closest('[data-eedone]')){eEdit=false;renderEv();renderBugunIf();scrollTo({top:0});toast('Program kaydedildi');return}
  if(e.target.closest('[data-pcopy]')){const id='u'+Date.now();D.evps.push({id,n:(p.n+' (kopya)').slice(0,24),x:JSON.parse(JSON.stringify(p.x))});D.evp=id;save();renderEv();toast('Kopya oluşturuldu');return}
  if(e.target.closest('[data-preset]')){const def=EVP.find(x=>x.id===p.id),old=JSON.parse(JSON.stringify(p));eOp(()=>{p.n=def.n;p.x=JSON.parse(JSON.stringify(def.x))});renderEv();toast('Varsayılana döndü',()=>{eOp(()=>{p.n=old.n;p.x=old.x});renderEv()});return}
@@ -1363,7 +1395,11 @@ function show(v){if(v==='koc')v='bugun';if(!VIEWS.includes(v))v='bugun';
  if(v==='ilerleme')renderProgress();
  if(v==='bugun')renderBugun();
 }
-document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('[data-v]');if(!a)return;e.preventDefault();show(a.dataset.v);try{history.replaceState(null,'','#'+a.dataset.v)}catch(err){location.hash=a.dataset.v}scrollTo({top:0})});
+function navFix(){const n=document.querySelector('.nav');if(!n)return;n.style.bottom='calc(12.5px + env(safe-area-inset-bottom,0px))';requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.bottom=''}))}
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('[data-v]');if(!a)return;e.preventDefault();window.scrollTo(0,0);show(a.dataset.v);try{history.replaceState(null,'','#'+a.dataset.v)}catch(err){location.hash=a.dataset.v}window.scrollTo(0,0);navFix()});
+if(window.visualViewport){let vh=visualViewport.height;visualViewport.addEventListener('resize',()=>{if(visualViewport.height>vh+80)navFix();vh=visualViewport.height})}
+document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(navFix,120)});
+let navST=null;window.addEventListener('scroll',()=>{clearTimeout(navST);navST=setTimeout(navFix,180)},{passive:true});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 function renderAll(){applyLook();renderTop();renderSalon();renderEv();renderKoc();renderAyar();renderBugunIf();if(!$('v-ilerleme').hidden)renderProgress()}
