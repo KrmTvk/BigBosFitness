@@ -345,6 +345,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
    <div class="chips" id="quick"></div>
    <div class="chat" id="chat"></div>
    <form class="ask" id="askF"><input class="t" id="askI" placeholder="Bugün omzum ağrıyor, ne yapayım?" autocomplete="off" aria-label="Soru"><button class="btn" id="askB">Sor</button></form>
+   <div class="pastebar"><button class="add" id="pPaste" type="button">📋 Claude'dan gelen programı yapıştır</button></div>
    <p class="sm mut" id="askNa" hidden>Sorun Claude'da açılır; programın ve son antrenmanların da eklenir. Cevabı burada görmek için Ayarlar'dan yapay zekâ anahtarı ekleyebilirsin.</p></details>
  </section>
  <section class="view" id="v-salon" hidden>
@@ -443,6 +444,14 @@ summary.fold{padding:16px 20px}
 .msg{padding:12px 15px;border-radius:18px;max-width:88%;white-space:pre-wrap;font-size:15px;line-height:1.5}
 .msg.u{background:var(--ink);color:var(--bg);justify-self:end;border-bottom-right-radius:6px}
 .msg.a{background:var(--s2);border-bottom-left-radius:6px}
+.pc{display:grid;gap:10px;white-space:normal;border:1px solid rgba(var(--acr),.45)}
+.pc .pt{font-weight:700;font-size:16px;color:var(--ink)}
+.pc .pd{font-size:13.5px;line-height:1.45;color:var(--mut)}
+.pc .pd b{color:var(--ink);font-weight:600;display:inline;font-size:inherit}
+.pc{max-width:100%!important;width:100%;box-sizing:border-box}
+.pc .pt{display:block}
+.pc .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pastebar{display:flex;justify-content:flex-start;margin-top:10px}
 .ask{display:flex;gap:8px}.ask .btn{width:auto;min-height:50px;padding:0 22px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}.row select{width:auto;padding:10px 12px}
@@ -868,7 +877,7 @@ function renderSalon(){
    <div class="last"><span>${last}</span></div>
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
    <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div></article>`}).join('');
- $('sEx').innerHTML=cards;
+ $('sEx').innerHTML=day.ex.length?cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  $('sRing').innerHTML=ring(dn,tot);$('sRing').classList.toggle('full',tot>0&&dn===tot);
  $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span><span>~${estMin(tot,+D.set.rS)} dk</span>`;
  $('sTip').innerHTML=doneCard('s')||(dayNote('s')+feelLine());$('sQa').innerHTML=qaHtml('s');
@@ -1334,7 +1343,7 @@ $('clrLive').onclick=()=>{const old=JSON.parse(JSON.stringify(live));live={d:T0,
 let wipeT=null;$('wipe').onclick=()=>{const b=$('wipe');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Emin misin? Silmek için tekrar dokun';clearTimeout(wipeT);wipeT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Tüm kayıtları sil'},4000);return}
  clearTimeout(wipeT);b.classList.remove('arm');b.textContent='Tüm kayıtları sil';const old=JSON.parse(JSON.stringify(D));D.ses=[];D.meas=[];D.lvl={};D.wipe=Date.now();save();renderAll();toast('Tüm kayıtlar silindi',()=>{D=norm(old);save();renderAll()})};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();show(a.dataset.go);try{history.replaceState(null,'','#'+a.dataset.go)}catch(err){}scrollTo({top:0})});
-const QUICK=['Bu haftamı değerlendir','Ağırlığı ne zaman artırayım?','Kademem doğru mu?','Bugün yorgunum, ne yapayım?'];
+const QUICK=['Bana yeni bir salon programı yaz','Power Twister programımı yenile','Bu haftamı değerlendir','Ağırlığı ne zaman artırayım?','Kademem doğru mu?','Bugün yorgunum, ne yapayım?'];
 $('quick').innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join('');
 let smp=null,msgs=[],busy=false;
 function ctx(){
@@ -1351,17 +1360,76 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}
 Son antrenmanlar:
 ${last}`}
 function bubble(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('chat').appendChild(d);return d}
-function handoff(q){const p=ctx()+'\n\n---\nKullanıcı: '+q;try{navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{})}catch(e){}
- bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder.');
+function handoff(q){const p=ctx()+'\n\n'+PSPEC+' Hareket adlarını yaygın salon adlarıyla yaz; id alanı gerekmez. Kullanıcı bu bloğu kopyalayıp BigBos uygulamasındaki "Programı yapıştır" düğmesiyle uygulayacak.\n\n'+progNow()+'\n\n---\nKullanıcı: '+q;try{navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{})}catch(e){}
+ bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder. Claude program yazarsa cevabını kopyala, sonra aşağıdaki “Claude\'dan gelen programı yapıştır”a dokun.');
  try{window.open('https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000)),'_blank','noopener')}catch(e){location.href='https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000))}}
 async function ask(q){q=q.trim();if(!q||busy)return;if(!aiOn()){handoff(q);return}busy=true;$('askB').disabled=true;
- msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');
- const input=msgs.map((m,i)=>i===0?{role:'user',content:ctx()+'\n\n---\nKullanıcı: '+m.content}:m);
- try{const r=await ai(input,{onText:({text})=>{a.textContent=text}});a.textContent=r.text;msgs.push({role:'assistant',content:r.text})}
+ msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');await loadLib();
+ const sys=ctx()+'\n\n'+PSPEC+'\n\n'+progNow()+'\n\nKullanabileceğin salon hareketleri (id | ad | ekipman | ana kas). Programda bunları kullan ve id alanını doldur:\n'+libCat();
+ const input=msgs.map((m,i)=>i===0?{role:'user',content:sys+'\n\n---\nKullanıcı: '+m.content}:m);
+ try{const r=await ai(input,{max:3500,onText:({text})=>{a.textContent=shownText(text)}});a.textContent=shownText(r.text);msgs.push({role:'assistant',content:r.text});
+  const P=buildProg(getBlock(r.text));if(P)progCard(P,a);else if(/```\s*bigbos/i.test(r.text))a.textContent+='\n\n(Program okunamadı; “programı tekrar yaz” de.)'}
  catch(e){msgs.pop();a.textContent=aiErr(e)}
  busy=false;$('askB').disabled=false;a.scrollIntoView({block:'nearest'})}
 $('askF').onsubmit=e=>{e.preventDefault();const v=$('askI').value;$('askI').value='';ask(v)};
 $('quick').onclick=e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)};
+
+
+/* ---------- coach writes programs ---------- */
+const PSPEC=`PROGRAM YAZMA: Kullanıcı yeni program isterse ya da programında değişiklik isterse önce 2-3 kısa cümleyle ne yaptığını anlat, sonra cevabın EN SONUNA tek bir kod bloğu koy. Blok \`\`\`bigbos satırıyla başlasın, içinde yalnızca şu yapıda JSON olsun:
+{"ad":"Program adı","hafta":[{"gun":"Pazartesi","tip":"salon","baslik":"Göğüs ve arka kol","hareketler":[{"id":"Dumbbell_Bench_Press","ad":"Dumbbell Bench Press","set":3,"tekrar":10,"kg":10,"birim":"tekrar"}]},{"gun":"Salı","tip":"dinlenme"},{"gun":"Cumartesi","tip":"ev"}],"ev":{"ad":"Ev programı","hareketler":[{"k":"gs","kademe":6,"set":3,"tekrar":12}]}}
+Kurallar: "hafta" yedi günün hepsini Pazartesi'den Pazar'a sırayla içersin; tip salon, ev ya da dinlenme. Bir salon günü 5-8 hareket. birim: "tekrar", "sn" (süreli hareket, tekrar yerine saniye), "tekrar / kol" ya da "tekrar / bacak". Vücut ağırlığıyla yapılan harekette kg "". Kullanıcının dambıl ağırlıklarına ve sakatlığına uy. Ev (Power Twister) hareket anahtarları: gs Göğüs önü sıkıştırma, ug Üst göğüs, ag Alt göğüs, om Baş üstü (omuz), bk Tek kol bükme (pazı), sr Bel arkası (arka kol), ab Diz üstü ab roller; kademe 1-15. Yalnızca salonu değiştiriyorsan "ev" yazma, yalnızca ev programını değiştiriyorsan "hafta" yazma. Program istenmiyorsa blok koyma. Kod bloğu cevap uzunluğu sınırına dahil değil.`;
+function progNow(){return 'Şu anki salon programı:\n'+PROG().map((d,i)=>`${d.n} (${d.t}): `+(d.ex.length?d.ex.map(e=>`${e[0]} ${e[1]}×${e[2]}${String(e[5]).startsWith('sn')?' sn':''}${e[4]?' '+e[4]+' kg':''}`).join('; '):'—')).join('\n')
+ +'\nŞu anki ev programı ('+evpCur().n+'): '+evpCur().x.map(x=>`${TW[x[0]]?TW[x[0]].n:x[0]} K${x[1]} ${x[2]}×${x[3]}`).join('; ')}
+function libCat(){return (LIB||[]).filter(x=>x.c!=='s').map(x=>`${x.i} | ${x.t||x.n} | ${x.e==='d'?'dambıl':'vücut ağırlığı'} | ${topM(x)}`).join('\n')}
+const nrm=t=>String(t||'').toLocaleLowerCase('tr-TR').replace(/[ıi̇]/g,'i').replace(/[şs]/g,'s').replace(/[ğg]/g,'g').replace(/[üu]/g,'u').replace(/[öo]/g,'o').replace(/[çc]/g,'c').replace(/[^a-z0-9]+/g,' ').trim();
+function findLib(id,name){const L=LIB||[];if(id){const x=L.find(z=>z.i===id);if(x)return x}
+ const n=nrm(name);if(!n)return null;let x=L.find(z=>nrm(z.t)===n||nrm(z.n)===n||nrm(z.i)===n);if(x)return x;
+ const w=new Set(n.split(' ').filter(t=>t.length>2));if(!w.size)return null;let best=null,bs=0;
+ for(const z of L){const zw=new Set((nrm(z.t)+' '+nrm(z.n)).split(' ').filter(t=>t.length>2));let hit=0;w.forEach(t=>{if(zw.has(t))hit++});const sc=hit/Math.max(w.size,2);if(sc>bs){bs=sc;best=z}}
+ return bs>=.67?best:null}
+const icoFor=m=>{if(!m)return 'press';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return k==='kar'?'core':['qua','ham','glu','cal'].includes(k)?'squat':['sir','trp','bel'].includes(k)?'row':k==='omz'?'ohp':k==='bic'?'curl':'press'};
+const clampI=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+function mkEx(h){if(!h||typeof h!=='object')return null;const name=String(h.ad||h.name||'').trim().slice(0,50),b=nrm(h.birim||'');
+ const unit=b.startsWith('sn')||b.includes('saniye')?'sn':b.includes('kol')?'tekrar / kol':b.includes('bacak')?'tekrar / bacak':'tekrar';
+ const sets=clampI(h.set,1,8,3),reps=clampI(h.tekrar,1,300,unit==='sn'?30:12),kg=h.kg===''||h.kg==null||!isFinite(+h.kg)||+h.kg<=0?'':String(+h.kg);
+ if(name&&GIF[name])return [name,sets,reps,icoFor(null),kg,unit,GIF[name]];
+ const x=findLib(h.id,name);if(!x&&!name)return null;
+ return x?[x.t||x.n,sets,reps,icoFor(x.m),kg,unit,x.i,x.m,x.d||'']:[name,sets,reps,'press',kg,unit,'']}
+function dayIx(g,i){const n=nrm(g);if(n){const k=DF.findIndex(d=>nrm(d)===n);if(k>=0)return k;const j=DF.findIndex(d=>nrm(d).slice(0,3)===n.slice(0,3));if(j>=0)return j}return i}
+function getBlock(t){t=String(t||'');let m=t.match(/```\s*bigbos\s*([\s\S]*?)```/i);let raw=m?m[1]:null;
+ if(!raw){const all=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(x=>x[1]).filter(x=>/"(hafta|ev)"/.test(x));raw=all.length?all[all.length-1]:null}
+ if(!raw){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a&&/"(hafta|ev)"/.test(t))raw=t.slice(a,b+1)}
+ if(!raw)return null;try{return JSON.parse(raw.trim())}catch(e){try{return JSON.parse(raw.trim().replace(/,\s*([}\]])/g,'$1'))}catch(e2){return null}}}
+function buildProg(o){if(!o||typeof o!=='object')return null;const out={ad:String(o.ad||'Koçun programı').slice(0,40)};
+ if(Array.isArray(o.hafta)&&o.hafta.length){const plan=D.plan.slice(),days=[];let any=false;
+  o.hafta.slice(0,7).forEach((d,i)=>{if(!d)return;const ix=dayIx(d.gun,i);if(ix<0||ix>6)return;const t=nrm(d.tip);plan[ix]=t.startsWith('sal')?'s':t.startsWith('ev')?'e':'r';
+   if(plan[ix]==='s'){const ex=(Array.isArray(d.hareketler)?d.hareketler:[]).slice(0,12).map(mkEx).filter(Boolean);if(ex.length){any=true;days[ix]={n:DF[ix],k:DN[ix],t:String(d.baslik||'Salon').slice(0,40),ex}}else plan[ix]='r'}});
+  out.plan=plan;if(any){const last=days.length-1,prog=[];for(let i=0;i<=last;i++)prog.push(days[i]||{n:DF[i],k:DN[i],t:'Dinlenme ya da ev günü',ex:[]});out.prog=prog}}
+ if(o.ev&&Array.isArray(o.ev.hareketler)){const x=o.ev.hareketler.map(h=>h&&TW[h.k]?[h.k,clampI(h.kademe,1,15,5),clampI(h.set,1,6,3),clampI(h.tekrar,1,60,12)]:null).filter(Boolean).slice(0,10);
+  if(x.length)out.ev={id:'k'+Date.now().toString(36),n:String(o.ev.ad||'Koçun ev programı').slice(0,30),x}}
+ return out.plan||out.prog||out.ev?out:null}
+function progCard(P,after){const c=document.createElement('div');c.className='msg a pc';
+ let h=`<div class="pt">📋 ${esc(P.ad)}</div>`;
+ if(P.plan)h+=`<div class="pd">${P.plan.map((t,i)=>{const d=P.prog&&P.prog[i];return `<b>${DN[i]}</b> · ${t==='s'?(d&&d.ex.length?esc(d.t)+' ('+d.ex.length+' hareket)':'Salon'):t==='e'?'Ev · Power Twister':'Dinlenme'}`}).join('<br>')}</div>`;
+ if(P.prog)h+=`<div class="pd">${P.prog.filter(d=>d.ex.length).map(d=>`<b>${esc(d.k)}:</b> `+d.ex.map(e=>esc(e[0])+' '+e[1]+'×'+e[2]+(String(e[5]).startsWith('sn')?' sn':'')+(e[4]?' · '+esc(e[4])+' kg':'')).join(', ')).join('<br>')}</div>`;
+ if(P.ev)h+=`<div class="pd"><b>Ev · ${esc(P.ev.n)}:</b> ${P.ev.x.map(x=>esc(TW[x[0]].n)+' K'+x[1]+' '+x[2]+'×'+x[3]).join(', ')}</div>`;
+ h+=`<div class="bts"><button class="btn sm" data-pap>Programı uygula</button><button class="btn g sm" data-pno>Vazgeç</button></div>`;
+ c.innerHTML=h;c._p=P;if(after&&after.parentNode)after.after(c);else $('chat').appendChild(c);c.scrollIntoView({block:'nearest'});return c}
+function applyProg(P){const old={plan:D.plan.slice(),prog:D.prog?JSON.parse(JSON.stringify(D.prog)):null,evps:D.evps?JSON.parse(JSON.stringify(D.evps)):null,evp:D.evp};
+ if(P.plan)D.plan=P.plan.slice();if(P.prog)D.prog=JSON.parse(JSON.stringify(P.prog));
+ if(P.ev){ensureEvps();D.evps.push(JSON.parse(JSON.stringify(P.ev)));D.evp=P.ev.id}
+ live.s={};if(P.ev)live.e={};saveLive();sDay=todayIdx();if(!(PROG()[sDay]&&PROG()[sDay].ex.length)){const n=PROG().findIndex((d,i)=>i>=sDay&&d.ex.length);sDay=n>=0?n:Math.max(0,PROG().findIndex(d=>d.ex.length))}save();renderAll();
+ toast('Yeni program uygulandı',()=>{D.plan=old.plan;D.prog=old.prog;D.evps=old.evps;D.evp=old.evp;live.s={};saveLive();sDay=todayIdx();save();renderAll()})}
+$('chat').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;
+ if(e.target.closest('[data-pap]')){applyProg(c._p);c.querySelector('.bts').innerHTML='<span class="pd">✓ Uygulandı. Salon ve Ev sekmelerinde görebilirsin.</span>'}
+ else if(e.target.closest('[data-pno]')){c.querySelector('.bts').innerHTML='<span class="pd">Uygulanmadı.</span>'}});
+const shownText=t=>{const i=t.search(/```\s*bigbos/i);if(i<0)return t;const done=/```\s*bigbos[\s\S]*?```/i.test(t);return (t.slice(0,i).trim()+'\n\n'+(done?'📋 Program hazır, aşağıda.':'📋 Program yazılıyor…')).trim()};
+async function pasteProg(txt){await loadLib();const P=buildProg(getBlock(txt));if(!P){toast('Metinde program bulamadım');return false}closeSheet();progCard(P);$('askC').open=true;return true}
+$('pPaste').onclick=async()=>{let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+ if(t&&getBlock(t)){pasteProg(t);return}
+ openSheet(`<h2 style="margin:0 0 6px">Programı yapıştır</h2><p class="sm mut" style="margin:0 0 12px">Claude'un cevabını kopyala (içinde <b>bigbos</b> yazan kod bloğu olan) ve buraya yapıştır.</p><textarea class="t" id="pTx" rows="7" style="width:100%;resize:vertical" placeholder="Cevabı buraya yapıştır"></textarea><div class="bts" style="margin-top:12px"><button class="btn" id="pGo">Önizle</button><button class="btn g" data-shx>Vazgeç</button></div>`);
+ $('pGo').onclick=()=>pasteProg($('pTx').value)};
 
 /* ---------- backup / import ---------- */
 const bk=()=>JSON.stringify({app:'BBF2',t:Date.now(),d:D});
@@ -1417,7 +1485,7 @@ setTimeout(()=>loadLib(),1200);
 const AIM='claude-haiku-5-5';
 function aiOn(){return !!(smp||aiCfg.k)}
 function aiErr(e){const c=e&&e.code;return c==='rate_limited'?'Biraz yoğunluk var, birkaç dakika sonra tekrar dene.':c==='not_granted'?'Koç sohbeti için izin verilmedi.':c==='bad_key'?'API anahtarı geçersiz. Ayarlar\'dan kontrol et.':c==='credit'?'API hesabında kredi bitmiş görünüyor.':!navigator.onLine?'İnternet yok; bağlanınca tekrar dene.':'Cevap alınamadı, tekrar dene.'}
-async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o);if(!aiCfg.k){const e=new Error('nokey');e.code='nokey';throw e}
+async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o.onText?{onText:o.onText}:{});if(!aiCfg.k){const e=new Error('nokey');e.code='nokey';throw e}
  const stream=!!(o.onText&&window.ReadableStream&&window.TextDecoder);
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiCfg.k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:aiCfg.m||AIM,max_tokens:o.max||800,messages:msgs,stream})});
  if(!r.ok){let j={};try{j=await r.json()}catch(x){}const msg=(j.error&&j.error.message)||'http '+r.status,e=new Error(msg);e.code=r.status===401||r.status===403?'bad_key':r.status===429||r.status===529?'rate_limited':/credit|billing/i.test(msg)?'credit':'err';throw e}
