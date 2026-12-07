@@ -2,13 +2,13 @@ import {S,save,replace,defaults,flush,P,setPhotos,snapList} from './store.js';
 import {B,toast,ov} from './bus.js';
 import {importCsv} from './imp.js';
 import {td,esc,ico,I,fmt,dlabel} from './util.js';
-const VER='v2.28 · 7 Ara 2026';
+const VER='v2.29 · 7 Ara 2026';
 export function view(){
   const s=S(),p=s.prof,g=s.goals,d=s.lbk?Math.floor((Date.now()-s.lbk)/864e5):null,old=!!localStorage.getItem('kf2');
   let h=`<div class="top"><h1>Ben</h1></div>
   <div class="card"><h2>Profil</h2><label class="l" style="margin-top:0">Adın</label><input class="in" data-i="me.name" value="${esc(p.name)}" placeholder="Adın">
   <label class="l">Hedefin</label><div class="pills">${[['kas','Kas yap'],['yag','Yağ yak'],['form','Formda kal']].map(x=>`<button class="pill ${p.goal===x[0]?'on':''}" data-a="me.goal" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
-  <div class="card"><h2>Ses</h2><div class="pills"><button class="pill ${s.snd!==0?'on':''}" data-a="x.snd">${s.snd!==0?'🔔 Dinlenme sesi açık':'🔕 Dinlenme sesi kapalı'}</button></div></div>
+  <div class="card"><h2>Ses ve koç</h2><div class="pills"><button class="pill ${s.snd!==0?'on':''}" data-a="x.snd">${s.snd!==0?'🔔 Dinlenme sesi açık':'🔕 Dinlenme sesi kapalı'}</button><button class="pill ${s.vc!==0?'on':''}" data-a="x.vc">${s.vc!==0?'🗣️ Sesli koç açık':'🤐 Sesli koç kapalı'}</button></div></div>
   <div class="card"><h2>Görünüm</h2><div class="pills">${[['d','Koyu'],['l','Açık'],['a','Otomatik']].map(x=>`<button class="pill ${(s.th||'d')===x[0]?'on':''}" data-a="me.th" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
   <div class="card"><h2>Günlük hedefler</h2>${[['wg','Haftalık antrenman günü',1,7,1],['water','Su (bardak)',4,16,1],['rest','Set arası dinlenme (sn)',30,300,15],['bar','Bar ağırlığı (kg)',5,30,2.5]].map(r=>`<div class="row"><div class="g">${r[1]}</div><div style="display:flex;align-items:center;gap:10px"><button class="x" data-a="me.goalv" data-k="${r[0]}" data-d="-${r[4]}" data-mn="${r[2]}" data-mx="${r[3]}">${ico(I.minus,16)}</button><b style="min-width:44px;text-align:center">${g[r[0]]}</b><button class="x" data-a="me.goalv" data-k="${r[0]}" data-d="${r[4]}" data-mn="${r[2]}" data-mx="${r[3]}">${ico(I.plus,16)}</button></div></div>`).join('')}</div>
   <div class="card"><h2>${ico(I.dl,18)} Veri ve yedek</h2><div class="sm mu" style="margin:-4px 0 12px">Son yedek: ${d===null?'hiç alınmadı':d===0?'bugün':d+' gün önce'}. Veriler bu cihazda saklanır, yedek almayı unutma.</div>

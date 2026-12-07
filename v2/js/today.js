@@ -9,7 +9,7 @@ import {figure} from './fig.js';
 import {suggest,wellCard,blockCard,readiness} from './coach.js';
 import {reportBanner} from './report.js';
 import {waterCard} from './nutrition.js';
-import {beep,unlock} from './extra.js';
+import {beep,unlock,say} from './extra.js';
 import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard,autoBlock,newBlockCard} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
@@ -76,11 +76,12 @@ export const actions={
  undo(){const l=S().log;for(let i=l.length-1;i>=0;i--)if(l[i].d===td()){l.splice(i,1);break}save();prime();draw()}
 };
 const rel=()=>{try{wo&&wo.wl&&wo.wl.release()}catch(e){}};
-function rest(sec){wo.restEnd=Date.now()+sec*1000;wo.rest=sec;wo.restMax=sec;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest=Math.ceil((wo.restEnd-Date.now())/1000);if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep(3);wo.rest=0;skip();return}draw()},500);draw()}
+function sayNext(){const day=dayPlan(),e=day&&day.ex[wo.next!=null?wo.next:wo.ei];if(!e)return;const dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null,sg=suggest(e),w=prev?prev.w:sg.w,r=prev?prev.r:sg.r;say('Sıradaki: '+e.n+'. '+(w?w+' kilo, ':'')+r+' tekrar. Hazır ol.')}
+function rest(sec){say('Set tamam. '+sec+' saniye dinlen.');wo.restEnd=Date.now()+sec*1000;wo.rest=sec;wo.restMax=sec;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest=Math.ceil((wo.restEnd-Date.now())/1000);if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep(3);sayNext();wo.rest=0;skip();return}draw()},500);draw()}
 function skip(){clearInterval(wo.iv);wo.rest=0;if(wo.next!=null)wo.ei=wo.next;wo.next=null;prime();draw()}
 function prime(){const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null,sg=suggest(e);
   wo.w=prev?prev.w:sg.w;wo.r=prev?prev.r:sg.r;wo.hint=prev?null:sg.why}
-function finish(){rel();clearInterval(wo.iv);const t=td(),L=S().log.filter(x=>x.d===t&&x.t!=='w'),names=[...new Set(L.map(x=>x.n))],prs=names.filter(n=>{const b=best1rm(n,t),m=Math.max(...L.filter(x=>x.n===n&&x.w>0).map(x=>e1(x.w,x.r)),0);return m>0&&m>b&&b>0});
+function finish(){say('Antrenman tamam. Harika iş çıkardın.');rel();clearInterval(wo.iv);const t=td(),L=S().log.filter(x=>x.d===t&&x.t!=='w'),names=[...new Set(L.map(x=>x.n))],prs=names.filter(n=>{const b=best1rm(n,t),m=Math.max(...L.filter(x=>x.n===n&&x.w>0).map(x=>e1(x.w,x.r)),0);return m>0&&m>b&&b>0});
   const vol=L.reduce((a,x)=>a+x.w*x.r,0),mn=Math.max(1,Math.round((Date.now()-wo.t0)/60000));S().done[t]=true;if(ovd&&ovd.d===t&&ovd.i!==dIdx())S().cov[t]=ovd.i;S().dur[t]=Math.max(S().dur[t]||0,mn);save();const nb=newBadges();
   ov(`<div class="rest"><div style="font-size:64px">🎉</div><h1>Antrenman tamam!</h1><p class="mu">Harika iş çıkardın.</p><div class="stats" style="margin-top:24px"><div><b>${L.length}</b><span>Set</span></div><div><b>${fmt(vol)}</b><span>Hacim (kg)</span></div><div><b>${mn}</b><span>Dakika</span></div></div>${prs.length?`<div class="card" style="text-align:left"><h2>🏆 Yeni rekorlar</h2>${prs.map(n=>`<div class="row"><div class="g b">${esc(n)}</div></div>`).join('')}</div>`:''}${nb.length?`<div class="card" style="text-align:left"><h2>🎖️ Yeni rozetler</h2>${nb.map(b=>`<div class="row"><div style="font-size:24px">${b.ic}</div><div class="g"><div class="b">${b.n}</div><div class="xs mu">${b.d}</div></div></div>`).join('')}</div>`:''}<textarea class="in" data-i="x.note" rows="2" placeholder="Antrenman notu (isteğe bağlı)" style="margin-bottom:10px;resize:none">${esc(S().notes[t]||'')}</textarea><button class="btn g" data-a="today.cool" style="margin-bottom:10px">🧘 Soğuma esnemeleri</button><button class="btn" data-a="today.close">Kapat</button></div>`);wo=null}
 function draw(){if(wo.phase==='warm'){ov(checkList('Isınma','Önce ısın',WARM,wo.wm,'today.wt',`<button class="btn" style="margin-top:6px" data-a="today.go">${ico(I.play,18)} Antrenmana başla</button><button class="btn o" style="margin-top:10px" data-a="today.go">Isınmayı geç</button><button class="btn o" style="margin-top:10px;border:0" data-a="today.close">Vazgeç</button>`));return}
