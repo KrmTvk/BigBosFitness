@@ -9,6 +9,7 @@ import {figure} from './fig.js';
 import {suggest,wellCard,blockCard,readiness} from './coach.js';
 import {reportBanner} from './report.js';
 import {body as foodBody} from './nutrition.js';
+import {beep,unlock} from './extra.js';
 import {adapt,mode,missedCard,modeCard,goalWeeks,noteCard,autoBlock,newBlockCard} from './adapt.js';
 import {WARM,checkList,coolOpen,cardioCard,backupBanner,newBadges,miniAnat,plates,deloadCard} from './more.js';
 let ovd=null;const di=()=>ovd&&ovd.d===td()?ovd.i:dIdx();
@@ -63,7 +64,7 @@ export const actions={
  w(d,el){wo.w=Math.max(0,Math.round((wo.w+ +d.d)*10)/10);draw()},
  r(d){wo.r=Math.max(1,wo.r+ +d.d);draw()},
  ex(d){wo.ei=+d.i;wo.rest=0;clearInterval(wo.iv);prime();draw()},
- done(){const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length,st=wo.st||'n',row={d:td(),n:e.n,i:have,w:wo.w,r:wo.r};if(st!=='n')row.t=st;
+ done(){unlock();const day=dayPlan(),e=day.ex[wo.ei],have=doneToday(e.n).length,st=wo.st||'n',row={d:td(),n:e.n,i:have,w:wo.w,r:wo.r};if(st!=='n')row.t=st;
    S().log.push(row);save();wo.st='n';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
    if(st==='w'){wo.next=wo.ei;rest(45);return}
    const nowN=have+1;if(nowN>=e.s){const nx=day.ex.findIndex((x,i)=>i>wo.ei&&doneToday(x.n).length<x.s),any=day.ex.findIndex(x=>doneToday(x.n).length<x.s);
@@ -75,7 +76,7 @@ export const actions={
  undo(){const l=S().log;for(let i=l.length-1;i>=0;i--)if(l[i].d===td()){l.splice(i,1);break}save();prime();draw()}
 };
 const rel=()=>{try{wo&&wo.wl&&wo.wl.release()}catch(e){}};
-function rest(sec){wo.restEnd=Date.now()+sec*1000;wo.rest=sec;wo.restMax=sec;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest=Math.ceil((wo.restEnd-Date.now())/1000);if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}wo.rest=0;skip();return}draw()},500);draw()}
+function rest(sec){wo.restEnd=Date.now()+sec*1000;wo.rest=sec;wo.restMax=sec;clearInterval(wo.iv);wo.iv=setInterval(()=>{wo.rest=Math.ceil((wo.restEnd-Date.now())/1000);if(wo.rest<=0){clearInterval(wo.iv);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep(3);wo.rest=0;skip();return}draw()},500);draw()}
 function skip(){clearInterval(wo.iv);wo.rest=0;if(wo.next!=null)wo.ei=wo.next;wo.next=null;prime();draw()}
 function prime(){const day=dayPlan(),e=day.ex[wo.ei],dn=doneToday(e.n),prev=dn.length?dn[dn.length-1]:null,sg=suggest(e);
   wo.w=prev?prev.w:sg.w;wo.r=prev?prev.r:sg.r;wo.hint=prev?null:sg.why}
@@ -89,7 +90,7 @@ function draw(){if(wo.phase==='warm'){ov(checkList('Isınma','Önce ısın',WARM
  ov(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button class="x" data-a="today.close">${ico(I.x,18)}</button><div class="sm mu">Hareket ${wo.ei+1} / ${day.ex.length}</div><button class="pill" data-a="today.finish">Bitir</button></div>
  <div class="bar" style="margin-bottom:18px"><i style="width:${Math.round(dnAll/total*100)}%"></i></div>
  <div class="scroll" style="margin-bottom:12px">${day.ex.map((x,i)=>`<button class="pill ${i===wo.ei?'on':''}" data-a="today.ex" data-i="${i}">${doneToday(x.n).length>=x.s?'✓ ':''}${esc(x.n)}</button>`).join('')}</div>
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1 style="font-size:26px">${esc(e.n)}</h1><div class="mu sm">${e.s} set × ${e.r} tekrar · <a href="${yt(e.n)}" target="_blank" rel="noopener">▶ Videosunu izle</a></div></div>${figure(e.n,g,118)||miniAnat(g)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1 style="font-size:26px">${esc(e.n)}</h1><div class="mu sm">${e.s} set × ${e.r} tekrar · <a href="${yt(e.n)}" target="_blank" rel="noopener">▶ Videosunu izle</a> <a href="#" data-a="x.vl" data-n="${esc(e.n)}">✎</a></div></div>${figure(e.n,g,118)||miniAnat(g)}</div>
  <div class="setp">${Array.from({length:e.s},(_,i)=>`<button class="${i<dn.length?'dn':i===dn.length?'cur':''}">${i<dn.length?ico(I.check,18):i+1}</button>`).join('')}</div>
  ${wo.hint?`<div class="tip" style="margin:0 0 12px;border-color:rgba(198,255,58,.3)">💡 ${wo.hint}</div>`:''}
  <div class="pills" style="margin-top:4px">${[['n','Normal set'],['w','Isınma'],['f','Zor / başarısız']].map(x=>`<button class="pill ${(wo.st||'n')===x[0]?'on':''}" data-a="today.st" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>

@@ -34,7 +34,7 @@ export function reportCard(){
   <div class="stats" style="margin-bottom:8px"><div><b>${a.days}</b><span>Gün ${dv(a.days,p.days)}</span></div><div><b>${a.sets}</b><span>Set ${dv(a.sets,p.sets)}</span></div></div>
   <div class="stats" style="margin-bottom:10px"><div><b>${fmt(a.vol)}</b><span>Hacim (kg) ${dv(a.vol,p.vol)}</span></div><div><b>${a.cmin}</b><span>Kardio (dk)</span></div></div>
   ${ks.length?`<div class="xs mu" style="margin-bottom:10px">En çok: <b style="color:var(--tx)">${GG[ks[0]]?GG[ks[0]][0]:ks[0]}</b> (${a.g[ks[0]]} set)${a.prot?' · Protein ort. '+a.prot+' g':''}${a.wat?' · Su ort. '+a.wat+' bardak':''}</div>`:''}
-  ${a.sets||a.cmin?insights(a,p).map(x=>`<div class="row" style="padding:9px 0"><div>${ic[x[0]]}</div><div class="g sm">${esc(x[1])}</div></div>`).join(''):'<div class="empty sm">Bu hafta için kayıt yok.</div>'}</div>`}
+  ${a.sets||a.cmin?insights(a,p).map(x=>`<div class="row" style="padding:9px 0"><div>${ic[x[0]]}</div><div class="g sm">${esc(x[1])}</div></div>`).join(''):'<div class="empty sm">Bu hafta için kayıt yok.</div>'}${a.sets||a.cmin?'<button class="btn g" style="margin-top:12px" data-a="r.img">🖼️ Görsel olarak paylaş</button>':''}</div>`}
 export function reportBanner(){const d=new Date().getDay();if(d!==0&&d!==1)return '';const a=sumWeek(addD(wkStart(td()),d===0?0:-7));if(!a.sets&&!a.cmin)return '';
   return `<div class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="sm"><b>📊 ${d===0?'Bu haftanın':'Geçen haftanın'} özeti hazır</b><div class="xs mu" style="margin-top:3px">${a.days} gün · ${a.sets} set${a.pr.length?' · '+a.pr.length+' rekor':''}</div></div><button class="btn s g" data-a="r.go">Gör</button></div></div>`}
 
@@ -64,6 +64,19 @@ const gDraw=()=>{const names=[...new Set(LIB.map(x=>x[1]))].sort((a,b)=>a.locale
   <button class="btn" style="margin-top:18px" data-a="r.gs">Hedefi kaydet</button>`)};
 
 export const actions={
+ async img(){const ref=refOf(),a=sumWeek(ref),ks=Object.keys(a.g).sort((x,y)=>a.g[y]-a.g[x]),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b0d12');g.addColorStop(1,'#14181f');x.fillStyle=g;x.fillRect(0,0,W,H);
+  let rg=x.createRadialGradient(W,0,0,W,0,800);rg.addColorStop(0,'rgba(200,255,60,.32)');rg.addColorStop(1,'rgba(200,255,60,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  rg=x.createRadialGradient(0,H,0,0,H,700);rg.addColorStop(0,'rgba(74,168,255,.25)');rg.addColorStop(1,'rgba(74,168,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  const F='-apple-system,Helvetica,Arial,sans-serif';x.fillStyle='#c8ff3c';x.font='700 34px '+F;x.fillText('BIGBOS FITNESS',80,130);
+  x.fillStyle='#fff';x.font='800 88px '+F;x.fillText('Haftalık özet',80,240);x.fillStyle='#8b90a0';x.font='500 36px '+F;x.fillText(dlabel(ref)+' – '+dlabel(addD(ref,6)),80,300);
+  const cells=[[a.days,'Antrenman günü'],[a.sets,'Set'],[fmt(a.vol),'Hacim (kg)'],[a.cmin,'Kardio (dk)']];
+  cells.forEach((v,i)=>{const cx=80+(i%2)*470,cy=380+Math.floor(i/2)*270;x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.roundRect?x.roundRect(cx,cy,450,240,36):x.rect(cx,cy,450,240);x.fill();x.fillStyle='#fff';x.font='800 110px '+F;x.fillText(String(v[0]),cx+36,cy+135);x.fillStyle='#8b90a0';x.font='500 34px '+F;x.fillText(v[1],cx+36,cy+195)});
+  x.fillStyle='#fff';x.font='700 44px '+F;let y=990;if(ks.length){x.fillText('En çok çalışan: '+(GG[ks[0]]?GG[ks[0]][0]:ks[0]),80,y);y+=70}
+  if(a.pr.length){x.fillStyle='#c8ff3c';x.fillText('🏆 '+a.pr.length+' yeni rekor',80,y);y+=70}
+  if(a.prot){x.fillStyle='#8b90a0';x.font='500 38px '+F;x.fillText('Protein ort. '+a.prot+' g',80,y)}
+  x.fillStyle='#8b90a0';x.font='500 30px '+F;x.fillText('Türkçe konuşan kişisel antrenörüm',80,H-80);
+  c.toBlob(async b=>{if(!b)return toast('Görsel oluşturulamadı');const f=new File([b],'haftalik-ozet.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Haftalık özet'});return}}catch(e){if(e&&e.name==='AbortError')return}const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='haftalik-ozet.png';document.body.appendChild(l);l.click();l.remove();toast('Görsel indirildi')})},
  rw(d){rw=d.v;B.render()},
  go(){B.tab='chart';B.render();window.scrollTo(0,0)},
  gnew(){gd={k:'kg',n:'Floor Press',d:addD(td(),84)};gDraw()},
