@@ -252,9 +252,9 @@ main{padding-top:14px}
 .atc button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .atc button i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
 .atc button i.z{background:var(--s3)}
-.atc button i.r{background:var(--ac)}
+.atc button i.b{background:linear-gradient(160deg,#b8323a,#560a13)}.atc button i.k{background:linear-gradient(160deg,#ffb7a9,#ec4249)}
 .atsw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-.atsw.b{background:linear-gradient(160deg,#b8323a,#560a13)}.atsw.k{background:linear-gradient(160deg,#ffb7a9,#ec4249)}.atsw.g{background:none;border:2px solid var(--ac)}
+.atsw.b{background:linear-gradient(160deg,#b8323a,#560a13)}.atsw.k{background:linear-gradient(160deg,#ffb7a9,#ec4249)}
 .atsz{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:3px}
 .atsz.b{background:#7a1119;color:#ffd9d4}.atsz.k{background:#ff8a7e;color:#3a0508}
 .atm .skf{opacity:.42}
@@ -768,16 +768,16 @@ const BIGM=new Set(['gog','sir','trp','bel','glu','qua','ham','add']);
 function comboSvg(side,V,sel,bsel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#171c23" stroke="#232a33" stroke-width="2"/>`).join('');
  const gr=(id,a,b,c)=>`<linearGradient id="${id}${side}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
  const defs=`<defs>${gr('mB','#b8323a','#8a1420','#560a13')}${gr('mK','#ffb7a9','#ff7468','#ec4249')}<pattern id="mF${side}" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(78)"><rect width="2.2" height="9" fill="#2a0408" fill-opacity=".14"/></pattern></defs>`;
- let base='',m='',fib='',ring='';
- for(const slug in BHP[side]){const k=BHM[slug];if(!k)continue;const v=V[k]||0,on=sel===k,fade=sel&&!on;
+ let base='',m='',fib='';
+ for(const slug in BHP[side]){const k=BHM[slug];if(!k)continue;const on=sel===k,fade=sel&&!on;
   const fill=`fill="url(#m${BIGM.has(k)?'B':'K'}${side})"${fade?' fill-opacity=".35"':''}`;
   const st=on?'stroke="#fff" stroke-width="7"':'stroke="#2c0408" stroke-width="2"';
   for(const d of BHP[side][slug]){
    base+=`<path data-atl="${k}" d="${d}" fill="#33060b" stroke="#33060b" stroke-width="20" stroke-linejoin="round"/>`;
    m+=`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`;
    fib+=`<path data-atl="${k}" fill="url(#mF${side})" d="${d}"/>`;
-   if(v>0&&!on)ring+=`<path data-atl="${k}" fill="none" stroke="var(--ac)" stroke-opacity="${fade?.3:atS.mode==='t'?.9:.3+.6*v}" stroke-width="3.5" stroke-linejoin="round" d="${d}"/>`}}
- return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${CVB[side]}"$1>${defs}${sil}<g class="skf">`).replace('</svg>',`</g>${base}${m}${fib}${ring}</svg>`)}
+}}
+ return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${CVB[side]}"$1>${defs}${sil}<g class="skf">`).replace('</svg>',`</g>${base}${m}${fib}</svg>`)}
 const CVB={f:'40 82 648 1272',b:'760 82 648 1274'};
 function boneSvg(side,sel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#1a2028" stroke="#262e38" stroke-width="2"/>`).join('');
  return skelSvg(side,sel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`)}
@@ -856,11 +856,10 @@ function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)r
   <div class="atg">${groups.map(gr=>`<h4>${gr}</h4><div class="atc">${BON.filter(b=>b[3]===gr).map(b=>`<button data-bone="${b[0]}" aria-pressed="${sel===b[0]}"><i class="z"></i>${esc(b[1])}</button>`).join('')}</div>`).join('')}</div>`;
   if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  const V=atVals(),sel=atS.sel,groups=['Üst','Kol','Gövde','Bacak'];
- box.innerHTML=lay+`<div class="atabs sm2" role="group" aria-label="Görünüm"><button data-atm="t" aria-pressed="${atS.mode==='t'}">Bugün çalışanlar</button><button data-atm="a" aria-pressed="${atS.mode==='a'}">Tüm kaslar</button></div>
- <div class="atm"><div>${comboSvg('f',V,sel,atS.bone)}Önden</div><div>${comboSvg('b',V,sel,atS.bone)}Arkadan</div></div>
- <p class="atleg"><span class="atsw b"></span>Koyu kırmızı: büyük kaslar · <span class="atsw k"></span>Açık kırmızı: küçük kaslar<br><span class="atsw g"></span>${atS.mode==='t'?'Yeşil çerçeve: bugünkü programın çalıştırdığı kaslar.':'Yeşil çerçeve ne kadar belirginse, bu hafta o kasa o kadar çok set yaptın.'} Kaslara ya da görünen kemiklere (kafatası, eller, dizler, ayaklar) dokun.</p>
+ box.innerHTML=lay+`<div class="atm"><div>${comboSvg('f',V,sel,atS.bone)}Önden</div><div>${comboSvg('b',V,sel,atS.bone)}Arkadan</div></div>
+ <p class="atleg"><span class="atsw b"></span>Koyu kırmızı: büyük kaslar · <span class="atsw k"></span>Açık kırmızı: küçük kaslar<br>Kaslara ya da görünen kemiklere (kafatası, eller, dizler, ayaklar) dokun.</p>
  ${sel?atDetail(sel):atS.bone?boneDetail(atS.bone):''}
- <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${V[a[0]]?'r':'z'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
+ <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${BIGM.has(a[0])?'b':'k'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
  if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function openAtlas(kind,mode){atS.kind=kind||'s';atS.mode=mode||'t';atS.sel=null;atS.lay='m';atS.bone=null;loadLib().then(()=>{if(atS.sel)renderAn()});
  openSheet(`<div class="eyb">Anatomi</div><h2>İnsan anatomisi</h2><p class="sm mut" style="margin:0">Kasların ve kemiklerin adları, yerleri, görevleri; kasların ne kadar sürede geliştiği.</p><div data-at></div><button class="btn g" data-shx style="margin-top:14px">Kapat</button>`);renderAn()}
