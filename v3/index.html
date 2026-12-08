@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="bbf-v" content="20261208202734">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -1113,7 +1114,7 @@ async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();if(!dbDoc)return;if(s
 
 /* ---------- toast ---------- */
 let tt,undoFn=null;
-function toast(m,undo){$('tMsg').textContent=m;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},undo?5000:2400)}
+function toast(m,undo,lab){$('tMsg').textContent=m;undoFn=undo||null;$('tUndo').hidden=!undo;$('tUndo').textContent=lab||'Geri al';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},undo?5000:2400)}
 $('tUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')};
 
 const sesOn=(d,t)=>D.ses.filter(s=>s.d===d&&(!t||s.t===t));
@@ -2056,6 +2057,13 @@ function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
 /* a new day while the app sat in the background: reload so dates and today's plan are right */
 const dayCheck=()=>{if(document.visibilityState==='visible'&&today()!==T0)location.reload()};
 document.addEventListener('visibilitychange',dayCheck);addEventListener('pageshow',dayCheck);addEventListener('focus',dayCheck);
+/* home-screen (GitHub) copy: notice a new release by itself and load it */
+(function(){const mine=(document.querySelector('meta[name="bbf-v"]')||{}).content;if(!mine||mine==='dev'||window.claude||!/^https?:$/.test(location.protocol))return;let busy=false,last=0;
+ const check=async()=>{if(busy||document.visibilityState!=='visible'||Date.now()-last<15000)return;busy=true;last=Date.now();
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/<meta name="bbf-v" content="([^"]+)"/);
+   if(m&&m[1]!=='dev'&&m[1]!==mine){const working=!!rTick||Object.values(live.s||{}).some(anyTick)||Object.values(live.e||{}).some(anyTick);
+    if(!working)location.reload();else toast('Uygulamanın yeni sürümü hazır',()=>location.reload(),'Yenile')}}catch(e){}finally{busy=false}};
+ document.addEventListener('visibilitychange',check);addEventListener('focus',check);setTimeout(check,3000)})();
 window.__bbfOK=1;
 }
 </script>
