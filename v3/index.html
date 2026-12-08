@@ -452,6 +452,26 @@ summary.fold{padding:16px 20px}
 .pc .pt{display:block}
 .pc .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .pastebar{display:flex;justify-content:flex-start;margin-top:10px}
+
+/* the coach character */
+button.cbub{width:64px;height:64px;background:#1b222b;border:3px solid var(--ac);overflow:hidden;box-sizing:border-box}
+.cbub .cch,.cp-av .cch{width:100%;height:100%;display:block}
+.cp-h .cp-av{background:#1b222b;overflow:hidden;padding:0}
+.cch .c-head{transform-box:fill-box;transform-origin:50% 100%;animation:cHead 3.6s ease-in-out infinite}
+@keyframes cHead{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-2deg)}}
+.cch .c-eye{transform-box:fill-box;transform-origin:center;animation:cBlink 4.4s infinite}
+@keyframes cBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.cch .c-wave{transform-box:fill-box;transform-origin:50% 100%;transform:translateY(46px);animation:cWave 10s ease-in-out 1.8s infinite}
+@keyframes cWave{0%,60%,100%{transform:translateY(46px) rotate(0)}66%{transform:translateY(0) rotate(-14deg)}70%{transform:translateY(0) rotate(12deg)}74%{transform:translateY(0) rotate(-14deg)}78%{transform:translateY(0) rotate(12deg)}84%{transform:translateY(0) rotate(0)}92%{transform:translateY(46px)}}
+.cch.talk .c-mouth{transform-box:fill-box;transform-origin:50% 0;animation:cTalk .24s ease-in-out infinite alternate}
+@keyframes cTalk{from{transform:scaleY(1)}to{transform:scaleY(2.6)}}
+@media (prefers-reduced-motion:reduce){.cch *{animation:none!important}.cch .c-wave{transform:translateY(46px)}}
+.cp-b .msg.a{position:relative;margin-left:36px;max-width:calc(88% - 36px)}
+.cp-b .msg.a::before{content:"";position:absolute;left:-36px;bottom:0;width:28px;height:28px;border-radius:50%;background:#1b222b var(--cimg) center/cover no-repeat}
+.cp-b .msg.a.pc{max-width:calc(100% - 36px)!important;width:auto}
+.cb-say{position:fixed;z-index:24;max-width:210px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;line-height:1.35;padding:10px 14px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .3s,transform .3s;pointer-events:none}
+.cb-say.on{opacity:1;transform:none;pointer-events:auto}
+
 /* floating coach bubble + chat panel */
 .cbub{position:fixed;top:55%;left:calc(100% - 68px);width:58px;height:58px;border-radius:50%;border:0;padding:0;background:var(--ac);color:var(--on);z-index:25;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 0 rgba(var(--acr),.5);transition:left .45s cubic-bezier(.2,.9,.25,1.15),top .45s cubic-bezier(.2,.9,.25,1.15),transform .2s,opacity .2s;animation:cbIn .7s cubic-bezier(.2,.9,.25,1.2) both,cbP 2.8s ease-out 1s infinite}
 .cbub svg{width:28px;height:28px}
@@ -601,10 +621,11 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
 </div>
 <div class="rest" id="rest" role="timer" aria-live="polite"><div class="n" id="rT">1:30</div><span id="rL">Dinlen</span><button id="rSub" aria-label="15 saniye azalt">−15</button><button id="rAdd" aria-label="15 saniye ekle">+15</button><button id="rSkip">Geç</button><i class="pb" id="rPb"></i></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Geri al</button></div>
-<button class="cbub" id="cbub" type="button" aria-label="Koçla sohbet et"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5Z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01" stroke-width="3"/></svg><span class="cb-dot" id="cbDot" hidden></span></button>
+<button class="cbub" id="cbub" type="button" aria-label="Koçla sohbet et"><span class="cb-dot" id="cbDot" hidden></span></button>
+<div class="cb-say" id="cbSay" role="status"></div>
 <div class="cpan" id="cpan" hidden role="dialog" aria-modal="true" aria-label="Koç sohbeti">
- <div class="cp-h"><div class="cp-av" aria-hidden="true">BBF</div><div class="cp-t"><b>Koç</b><small id="cpSub">Programını ve antrenmanlarını biliyor</small></div><button class="cp-x" id="cpX" type="button" aria-label="Sohbeti kapat">×</button></div>
- <div class="cp-b" id="cpB"><p class="cp-hi">Merhaba! Antrenmanın, programın ya da beslenmen hakkında ne istersen sor. İstersen sana yeni bir program da yazarım.</p></div>
+ <div class="cp-h"><div class="cp-av" id="cpAv" aria-hidden="true"></div><div class="cp-t"><b>Koç</b><small id="cpSub">Programını ve antrenmanlarını biliyor</small></div><button class="cp-x" id="cpX" type="button" aria-label="Sohbeti kapat">×</button></div>
+ <div class="cp-b" id="cpB"><p class="cp-hi">Merhaba, ben koçun! Antrenmanın, programın ya da beslenmen hakkında ne istersen sor. İstersen sana yeni bir program da yazarım.</p></div>
  <div class="cp-f" id="cpF"></div>
 </div>
 <nav class="nav" aria-label="Bölümler">
@@ -1390,13 +1411,13 @@ function handoff(q){const p=ctx()+'\n\n'+PSPEC+' Hareket adlarını yaygın salo
  bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder. Claude program yazarsa cevabını kopyala, sonra aşağıdaki “Claude\'dan gelen programı yapıştır”a dokun.');
  try{window.open('https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000)),'_blank','noopener')}catch(e){location.href='https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000))}}
 async function ask(q){q=q.trim();if(!q||busy)return;if(!aiOn()){handoff(q);return}busy=true;$('askB').disabled=true;
- msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');await loadLib();
+ msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');coachTalk(true);await loadLib();
  const sys=ctx()+'\n\n'+PSPEC+'\n\n'+progNow()+'\n\nKullanabileceğin salon hareketleri (id | ad | ekipman | ana kas). Programda bunları kullan ve id alanını doldur:\n'+libCat();
  const input=msgs.map((m,i)=>i===0?{role:'user',content:sys+'\n\n---\nKullanıcı: '+m.content}:m);
  try{const r=await ai(input,{max:3500,onText:({text})=>{a.textContent=shownText(text)}});a.textContent=shownText(r.text);msgs.push({role:'assistant',content:r.text});
   const P=buildProg(getBlock(r.text));if(P)progCard(P,a);else if(/```\s*bigbos/i.test(r.text))a.textContent+='\n\n(Program okunamadı; “programı tekrar yaz” de.)'}
  catch(e){msgs.pop();a.textContent=aiErr(e)}
- busy=false;$('askB').disabled=false;a.scrollIntoView({block:'nearest'})}
+ busy=false;coachTalk(false);$('askB').disabled=false;a.scrollIntoView({block:'nearest'})}
 $('askF').onsubmit=e=>{e.preventDefault();const v=$('askI').value;$('askI').value='';ask(v)};
 $('quick').onclick=e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)};
 
@@ -1458,21 +1479,54 @@ $('pPaste').onclick=async()=>{let t='';try{if(navigator.clipboard&&navigator.cli
  $('pGo').onclick=()=>pasteProg($('pTx').value)};
 
 
+/* the coach: an original, friendly trainer drawn in SVG */
+function coachSVG(crop){const SK='#d29a72',SD='#b57a55',HR='#2a1f17';
+ return `<svg class="cch" viewBox="${crop?'13 10 74 74':'0 0 100 100'}" aria-hidden="true">
+ <g class="c-body"><path d="M12 101C14 81 29 72 50 72s36 9 38 29Z" fill="var(--ac)"/><path d="M12 101C14 81 29 72 50 72c-14 2-24 12-26 29Z" fill="#000" opacity=".1"/>
+ <path d="M42 61h16l1 14q-9 7-18 0Z" fill="${SD}"/><path d="M40.5 73.5Q50 82 59.5 73.5" fill="none" stroke="#0b0e08" stroke-width="2.4" opacity=".35"/>
+ <path d="M41 75 48 89M59 75 52 89" stroke="#1b222b" stroke-width="2.2" stroke-linecap="round"/><rect x="45" y="87.5" width="10" height="6.5" rx="3" fill="#dfe4e8"/><circle cx="52.5" cy="90.7" r="1.4" fill="#8d959e"/></g>
+ <g class="c-head">
+ <circle cx="31" cy="47" r="4.6" fill="${SK}"/><circle cx="69" cy="47" r="4.6" fill="${SK}"/><circle cx="31" cy="47" r="2.2" fill="${SD}"/><circle cx="69" cy="47" r="2.2" fill="${SD}"/>
+ <ellipse cx="50" cy="45" rx="19" ry="21.5" fill="${SK}"/>
+ <path d="M33 51c1 11 8.5 16.5 17 16.5S66 62 67 51c-3 7-9 10-17 10s-14-3-17-10Z" fill="#3a2a20" opacity=".55"/>
+ <path d="M31 41c-1-15 8-22.5 19-22.5S70 26 69 41c-3-6.5-9-10.5-19-10.5S34 34.5 31 41Z" fill="${HR}"/>
+ <path d="M31.4 35.5C38 30.5 62 30.5 68.6 35.5l-.4 4.6C62 35.6 38 35.6 31.8 40.1Z" fill="var(--ac)"/>
+ <path d="M38.5 42.2q4-2.4 7.5 0M54 42.2q3.5-2.4 7.5 0" fill="none" stroke="${HR}" stroke-width="2.3" stroke-linecap="round"/>
+ <g class="c-eye"><ellipse cx="42.5" cy="47" rx="3.3" ry="3.1" fill="#fff"/><circle cx="43" cy="47.3" r="1.9" fill="#1b1410"/><circle cx="43.6" cy="46.6" r=".6" fill="#fff"/></g>
+ <g class="c-eye"><ellipse cx="57.5" cy="47" rx="3.3" ry="3.1" fill="#fff"/><circle cx="58" cy="47.3" r="1.9" fill="#1b1410"/><circle cx="58.6" cy="46.6" r=".6" fill="#fff"/></g>
+ <path d="M50 48.5q-1.8 4.5.6 5.3" fill="none" stroke="${SD}" stroke-width="1.5" stroke-linecap="round"/>
+ <path class="c-mouth" d="M43.8 56.2Q50 61.4 56.2 56.2Q50 58.6 43.8 56.2Z" fill="#6b2a20"/>
+ <circle cx="38" cy="54" r="2.6" fill="#e07a5f" opacity=".22"/><circle cx="62" cy="54" r="2.6" fill="#e07a5f" opacity=".22"/>
+ </g>
+ <g class="c-wave"><path d="M77 106 79.5 84" stroke="var(--ac)" stroke-width="10" stroke-linecap="round"/><path d="M79.5 86 80 76" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>
+ <rect x="74" y="64" width="12" height="13" rx="5.5" fill="${SK}"/><rect x="74.3" y="57.5" width="2.6" height="9" rx="1.3" fill="${SK}"/><rect x="77.4" y="56" width="2.6" height="10" rx="1.3" fill="${SK}"/><rect x="80.5" y="56.5" width="2.6" height="9.5" rx="1.3" fill="${SK}"/><rect x="83.5" y="58.5" width="2.5" height="8" rx="1.25" fill="${SK}"/><rect x="69.5" y="66" width="7" height="3" rx="1.5" fill="${SK}" transform="rotate(-35 73 67.5)"/></g>
+ </svg>`}
+
+function coachPaint(){$('cbub').insertAdjacentHTML('afterbegin',coachSVG(true));$('cpAv').innerHTML=coachSVG(true);coachImg()}
+function coachImg(){const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#c6f432';
+ document.documentElement.style.setProperty('--cimg','url("data:image/svg+xml,'+encodeURIComponent(coachSVG(true).replace(/var\(--ac\)/g,ac).replace(' class="cch"',' xmlns="http://www.w3.org/2000/svg"'))+'")')}
+const coachTalk=on=>document.querySelectorAll('.cch').forEach(x=>x.classList.toggle('talk',on));
+function coachSay(){try{if(localStorage.getItem('bbf-say')===T0)return}catch(e){}
+ const t=todayPlan(),done=t.k!=='r'&&sesOn(T0,t.k).length,h=new Date().getHours();
+ const msg=done?'Bugün harika iş çıkardın! 💪':t.k==='s'?`${h<12?'Günaydın':'Selam'}! Bugün salon günü: ${t.title}. Hazır mısın?`:t.k==='e'?'Bugün evde Power Twister var. Başlayalım mı?':'Bugün dinlenme günü. Kaslar dinlenirken büyür 😉';
+ setTimeout(()=>{const S=$('cbSay'),B=$('cbub');if(!S||document.body.classList.contains('cpOpen'))return;S.textContent=msg;
+  const r=B.getBoundingClientRect();S.style.top=(r.top+6)+'px';if(r.left>innerWidth/2){S.style.right=(innerWidth-r.left+10)+'px';S.style.left='auto'}else{S.style.left=(r.right+10)+'px';S.style.right='auto'}
+  S.classList.add('on');S.onclick=()=>{S.classList.remove('on');openCoach()};setTimeout(()=>S.classList.remove('on'),6500);try{localStorage.setItem('bbf-say',T0)}catch(e){}},2600)}
 /* ---------- floating coach bubble ---------- */
 (function(){const B=$('cbub'),P=$('cpan');
  $('cpB').append($('quick'),$('chat'),$('pPaste').parentNode,$('askNa'));$('cpF').append($('askF'));$('askC').hidden=true;
  let pos=LS('bbf-bub')||{side:'r',y:.55};
- const place=()=>{const s=58,h=innerHeight,y=Math.min(h-s-120,Math.max(80,pos.y*h));B.style.top=y+'px';B.style.left=(pos.side==='l'?10:innerWidth-s-10)+'px'};
- place();addEventListener('resize',place);
+ const place=()=>{const s=64,h=innerHeight,y=Math.min(h-s-120,Math.max(80,pos.y*h));B.style.top=y+'px';B.style.left=(pos.side==='l'?10:innerWidth-s-10)+'px'};
+ coachPaint();place();addEventListener('resize',place);coachSay();
  let st=null;
  B.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,ox:B.offsetLeft,oy:B.offsetTop,m:false};try{B.setPointerCapture(e.pointerId)}catch(x){}});
  B.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<7)return;
-  if(!st.m){st.m=true;B.classList.add('drag')}B.style.left=Math.min(innerWidth-58,Math.max(0,st.ox+dx))+'px';B.style.top=Math.min(innerHeight-58,Math.max(0,st.oy+dy))+'px'});
+  if(!st.m){st.m=true;B.classList.add('drag')}B.style.left=Math.min(innerWidth-64,Math.max(0,st.ox+dx))+'px';B.style.top=Math.min(innerHeight-64,Math.max(0,st.oy+dy))+'px'});
  const end=e=>{if(!st)return;const m=st.m;st=null;B.classList.remove('drag');
-  if(m){pos={side:B.offsetLeft+29<innerWidth/2?'l':'r',y:B.offsetTop/innerHeight};LS('bbf-bub',pos);place()}else openCoach()};
+  if(m){pos={side:B.offsetLeft+32<innerWidth/2?'l':'r',y:B.offsetTop/innerHeight};LS('bbf-bub',pos);place()}else openCoach()};
  B.addEventListener('pointerup',end);B.addEventListener('pointercancel',()=>{if(st&&st.m){st.m=false;place()}st=null;B.classList.remove('drag')});
  B.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCoach()}});
- window.openCoach=()=>{P.hidden=false;document.body.classList.add('cpOpen');document.body.style.overflow='hidden';$('cbDot').hidden=true;
+ window.openCoach=()=>{P.hidden=false;$('cbSay').classList.remove('on');coachImg();document.body.classList.add('cpOpen');document.body.style.overflow='hidden';$('cbDot').hidden=true;
   $('cpSub').textContent=aiOn()?'Programını ve antrenmanlarını biliyor':'Sorduğun soru Claude\'da açılır';
   requestAnimationFrame(()=>{P.classList.add('on');$('cpB').scrollTop=$('cpB').scrollHeight})};
  window.closeCoach=()=>{P.classList.remove('on');document.body.classList.remove('cpOpen');document.body.style.overflow='';setTimeout(()=>{if(!P.classList.contains('on'))P.hidden=true},380)};
