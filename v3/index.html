@@ -238,6 +238,30 @@ main{padding-top:14px}
 .anl button[aria-pressed=true]{border-color:var(--ac)}
 .anp{margin:12px 0 0;font-size:14px;color:var(--mut);line-height:1.5}.anp b{color:var(--ink)}.anp small{display:block;margin-top:4px;font-size:13px;color:var(--dim)}
 .lbmu{font-size:14px;color:var(--ac)}
+.atabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--s2);border-radius:14px;padding:4px;margin:12px 0 4px}
+.atabs button{min-height:38px;border-radius:11px;font-size:14px;font-weight:600;color:var(--mut)}
+.atabs button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.atm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;text-align:center;font-size:12px;color:var(--dim)}
+.atm svg{width:100%;display:block}.atm [data-atl]{cursor:pointer;transition:fill-opacity .25s}
+.atleg{font-size:12.5px;color:var(--mut);margin:6px 0 0;text-align:center}
+.atg{margin-top:14px}.atg h4{margin:12px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.atc{display:flex;flex-wrap:wrap;gap:6px}
+.atc button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:600;border:1px solid transparent}
+.atc button i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
+.atc button i.z{background:var(--s3)}
+.atc button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.atd{margin-top:14px;background:var(--s2);border-radius:20px;padding:16px;display:grid;gap:12px;border:1px solid rgba(var(--acr),.25)}
+.atd h3{margin:0;font-size:22px}.atd .lat{font-size:13px;color:var(--mut);font-style:italic;margin-top:2px}
+.atd .atr{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.5;color:var(--mut)}
+.atd .atr b{color:var(--ink);display:block;font-size:13px;margin-bottom:1px}
+.atd .atr .ati{font-size:16px;line-height:1.3}
+.tl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.tl3 div{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.tl3 small{display:block;font-size:11px;color:var(--dim);line-height:1.3}.tl3 b{font-size:14px;color:var(--ac)!important;margin:2px 0 0!important}
+.atst{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(var(--acr),.15);color:var(--ac);margin-top:4px}
+.atst.w{background:rgba(255,170,60,.15);color:#ffb347}
+.atd .note{font-size:12.5px;color:var(--dim);line-height:1.5}
+
 
 .edl{margin-top:8px;font-size:13px;font-weight:600;color:var(--mut);min-height:36px;border-bottom:1px solid var(--s3)}
 .ed{display:grid;gap:12px}
@@ -411,7 +435,7 @@ details summary::-webkit-details-marker{display:none}
  <section class="view" id="v-ilerleme" hidden>
   <div class="hero" style="padding-bottom:6px"><div class="eyb">İlerleme</div><h1>Salon ve ev, tek yerde</h1></div>
   <div class="stats" id="stats"></div>
-  <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Açık yeşil alan önerilen aralık: kas başına haftada 10–20 set. Yardımcı kaslar yarım set sayılır.</p></div>
+  <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Açık yeşil alan önerilen aralık: kas başına haftada 10–20 set. Yardımcı kaslar yarım set sayılır.</p><button class="btn g" data-anat="s" data-atmode="a" style="margin-top:14px">Kas anatomisini aç</button></div>
   <div class="card"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
   <div class="card"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
   <div class="card"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
@@ -675,13 +699,97 @@ function bodySvg(I,sel){const fl=k=>I[k]?`data-mu="${k}" fill="var(--ac)" fill-o
  return `<div><svg viewBox="0 0 200 395" role="img" aria-label="Ön">${front}</svg>Ön</div><div><svg viewBox="0 0 200 395" role="img" aria-label="Arka">${back}</svg>Arka</div>`}
 const anSel={s:null,e:null};
 function anList(kind){if(kind==='s')return PROG()[sDay].ex.map(e=>e[0]);const p=evpCur();return [...new Set(p.x.map(x=>x[0]))]}
-function renderAn(kind){const list=anList(kind),m=musOf(kind,list),ks=Object.keys(m).sort((a,b)=>m[b]-m[a]),sel=anSel[kind]&&m[anSel[kind]]?anSel[kind]:null;
- const who=sel?list.filter(k=>musOne(kind,k)[sel]).map(k=>kind==='s'?k:TW[k].n):[];
- const box=document.querySelector(`#shb [data-an="${kind}"]`);if(!box)return;
- box.innerHTML=`<p class="sm mut" style="margin:0">${ks.length?'Bugün: '+ks.slice(0,5).map(k=>MN[k]).join(', '):'Bu programda hareket yok.'}</p>
-  <div class="anb"><div class="anf">${bodySvg(m,sel)}</div><div class="anl">${ks.map(k=>`<button data-mu="${k}" aria-pressed="${sel===k}"><i style="opacity:${m[k]}"></i>${MN[k]}</button>`).join('')}</div></div>
-  <p class="anp">${sel?`<b>${MN[sel]}:</b> ${RINFO[sel]}<small>Bugün çalıştıran: ${esc(who.join(', '))}</small>`:'Bir kasa dokun, ne işe yaradığını ve hangi hareketlerin çalıştırdığını gör.'}</p>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;const box=b.closest('[data-an]');if(!box)return;const k=box.dataset.an;anSel[k]=anSel[k]===b.dataset.mu?null:b.dataset.mu;renderAn(k)});
+/* muscle atlas: detailed front/back body map */
+const rrp=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r}-${r} ${r}h-${w-2*r}q-${r} 0-${r}-${r}v-${h-2*r}q0-${r} ${r}-${r}Z`;
+const ATP={
+ f:{trp:['M91 46Q85 52 75 56L91 58Z'],
+    omz:['M75 56Q62 57 57 71Q55 84 61 93Q65 79 75 69Q80 62 78 57Z'],
+    gog:['M99 62L80 59Q69 63 67 77Q68 91 83 95Q93 97 99 93Z'],
+    bic:['M61 95Q54 101 53 114Q54 126 60 131Q67 120 67 104Q66 98 61 95Z'],
+    onk:['M53 133Q47 148 45 167L52 169Q58 153 61 135Z'],
+    kar:[rrp(88.5,99,10,13,3),rrp(88.5,114,10,13,3),rrp(88.5,129,10,13,3),rrp(88.5,144,10,17,3)],
+    yan:['M86.5 100L75 96Q68 112 70 136Q74 152 86 162Z'],
+    qua:['M77 180Q67 204 69 240Q72 262 81 271L93 267Q97 232 93 192Z'],
+    add:['M95 188Q99 198 99 214L97 250Q92 232 92.5 202Z'],
+    tib:['M79 286Q76 308 80 340L86 342Q87 310 85 288Z'],
+    cal:['M87 288Q94 304 92 330L88.5 338Q90 310 86.5 290Z']},
+ b:{sir:['M99 104L89 87L77 71Q65 84 67 108Q71 133 88 149L99 151Z'],
+    trp:['M100 43L90 47Q80 53 74 57L86 66Q93 82 100 105Z'],
+    omz:['M75 56Q62 57 57 71Q55 84 61 93Q65 79 75 69Q80 62 78 57Z'],
+    tri:['M61 95Q54 101 53 114Q54 126 60 131Q67 120 67 104Q66 98 61 95Z'],
+    onk:['M53 133Q47 148 45 167L52 169Q58 153 61 135Z'],
+    bel:['M99 152L91 151Q88 167 90 181L99 183Z'],
+    glu:['M99 185L82 183Q70 195 72 215Q84 229 99 225Z'],
+    ham:['M76 228Q69 250 75 271L95 271Q98 250 96 230Z'],
+    cal:['M78 283Q69 300 75 325Q82 337 87 327Q93 302 89 283Z','M89.5 285Q97 302 92.5 326L88.5 330Q93 304 88.5 287Z']}};
+function atlasSvg(side,V,sel){const sil='fill="var(--s2)" stroke="var(--s3)" stroke-width="1"',mr=x=>`<g>${x}</g><g transform="translate(200 0) scale(-1 1)">${x}</g>`;
+ const body=mr(`<path ${sil} d="M100 49L86 50Q70 54 62 59Q55 66 55 77L65 97Q67 140 73 177L100 183Z"/><path ${sil} d="M58 61Q47 70 49 97L49 127Q51 133 57 133L63 133Q68 121 68 105L66 76Z"/><path ${sil} d="M49 131Q43 150 42 168Q42 173 47 173L53 173Q58 157 62 135Z"/><ellipse ${sil} cx="47" cy="181" rx="6" ry="9"/><path ${sil} d="M73 175L100 181L99 212Q97 252 94 274L77 276Q65 238 69 202Z"/><path ${sil} d="M77 278L94 278Q95 312 90 346L80 346Q73 312 77 278Z"/><ellipse ${sil} cx="85" cy="354" rx="10" ry="6"/>`)
+  +`<ellipse ${sil} cx="100" cy="25" rx="14" ry="17"/><rect ${sil} x="92" y="39" width="16" height="12" rx="3"/>`;
+ const P=ATP[side];let m='';
+ for(const k in P){const v=V[k]||0,on=sel===k,fade=sel&&!on;
+  const fill=v>0||on?`fill="var(--ac)" fill-opacity="${on?1:fade?Math.max(.12,(.25+.75*v)*.45):.25+.75*v}"`:`fill="var(--s3)" fill-opacity="${fade?.45:.95}"`;
+  const st=on?'stroke="var(--ink)" stroke-width="2"':'stroke="var(--bg)" stroke-width="1.2"';
+  m+=P[k].map(d=>`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`).join('')}
+ const lines=side==='f'?mr('<path d="M80 202Q84 236 88 262" fill="none" stroke="var(--bg)" stroke-width="1" opacity=".55"/>'):mr('<path d="M86 232Q86 252 85.5 270" fill="none" stroke="var(--bg)" stroke-width="1" opacity=".55"/>');
+ return `<svg viewBox="30 0 140 365" role="img" aria-label="${side==='f'?'Önden':'Arkadan'} kas haritası">${body}${mr(m)}${lines}</svg>`}
+
+const ATL=[
+ ['gog','gog','Göğüs','Pectoralis major','Üst','f','Göğsün önü; köprücük kemiği ve göğüs kemiğinden başlayıp üst kolun önüne bağlanır.','Kolu öne iter ve gövdenin önünde birleştirir: şınav, bench press, sarılma hareketi.','48–72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–20'],
+ ['omz','omz','Omuz','Deltoideus (ön, yan, arka)','Üst','fb','Omuz başını üç parça halinde saran yuvarlak kas.','Kolu öne, yana ve arkaya kaldırır. Yan omuz genişlik, arka omuz dik duruş sağlar.','48 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–20'],
+ ['trp','trp','Trapez','Trapezius','Üst','fb','Ensenin iki yanından omuzlara ve sırtın ortasına uzanan elmas biçimli kas.','Omuzları kaldırır, kürek kemiklerini toplar, boynu destekler.','48 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'8–16'],
+ ['sir','sir','Sırt (kanat)','Latissimus dorsi','Üst','b','Sırtın yanları; koltuk altından bele kadar uzanan geniş kas.','Kolu aşağı ve geriye çeker; V görünümünü verir, duruşu düzeltir.','48–72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–20'],
+ ['bic','bic','Pazı','Biceps brachii','Kol','f','Üst kolun önü, omuzdan dirseğe.','Dirseği büker ve avucu yukarı çevirir.','48 saat',['2–3 hafta','6–10 hafta','3–5 ay'],'8–16'],
+ ['tri','tri','Arka kol','Triceps brachii (3 başlı)','Kol','b','Üst kolun arkası; kol hacminin yaklaşık üçte ikisi.','Dirseği açar; itme hareketlerinde göğse ve omza yardım eder.','48 saat',['2–3 hafta','6–10 hafta','3–5 ay'],'8–16'],
+ ['onk',null,'Ön kol','Ön kol fleksör ve ekstansörleri','Kol','fb','Dirsekten bileğe uzanan kas grubu.','Kavrama gücü, bileği bükme ve çevirme; ağırlığı tutabilmenin anahtarı.','24–48 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'6–12','Tutma gücü her çekme hareketinde dolaylı çalışır.',['Avuç Yukarı Bilek Curl','Avuç Aşağı Bilek Curl','Hammer Curl']],
+ ['kar','kar','Karın','Rectus abdominis','Gövde','f','Göğüs kafesinin altından kasığa uzanan dikey kas; “altı kas” görüntüsü.','Gövdeyi öne büker, omurgayı korur, ağırlık kaldırırken gövdeyi sabitler.','24–48 saat',['2–4 hafta','6–10 hafta','Yağ oranına bağlı'],'10–16','Görünmesi kastan çok yağ oranına bağlıdır; erkeklerde genellikle düşük yağ oranında (yaklaşık %10–12) belirginleşir.'],
+ ['yan','kar','Yan karın','Obliquus externus ve internus','Gövde','f','Gövdenin iki yanı, kaburgalardan kalçaya.','Gövdeyi döndürür ve yana büker; belin sağlığını destekler.','24–48 saat',['2–4 hafta','6–10 hafta','Yağ oranına bağlı'],'6–12'],
+ ['bel','bel','Bel','Erector spinae','Gövde','b','Omurganın iki yanında, belden enseye uzanan kaslar.','Gövdeyi dik tutar ve geriye açar; kaldırırken omurgayı korur.','48–72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'6–12','Bel ağrısında hareketi bırak; ağırlık yerine formu öne al.'],
+ ['glu','glu','Kalça','Gluteus maximus ve medius','Bacak','b','Vücudun en büyük kası; kalçanın arkası ve yanı.','Kalçayı geriye açar: yerden kalkma, merdiven çıkma, koşma.','48–72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–20'],
+ ['qua','qua','Ön bacak','Quadriceps femoris (4 başlı)','Bacak','f','Uyluğun önü, kalçadan dize.','Dizi düzleştirir: squat, lunge, merdiven, zıplama.','72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–20'],
+ ['ham','ham','Arka bacak','Hamstringler (biceps femoris, semitendinosus, semimembranosus)','Bacak','b','Uyluğun arkası, kalçadan diz arkasına.','Dizi büker ve kalçayı açar; koşuda ve öne eğilmede çalışır.','48–72 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'10–16','Sakatlanmaya yatkındır; antrenman sonrası esnetmeyi atlama.'],
+ ['add',null,'İç bacak','Adduktorlar','Bacak','f','Uyluğun iç tarafı.','Bacağı içe çeker; dizleri ve kalçayı dengeler.','48 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'6–12','Geniş duruşlu squatlarda çalışır.',['Sumo Squat','Plie Dumbbell Squat']],
+ ['cal','cal','Baldır','Gastrocnemius ve soleus','Bacak','fb','Diz arkasından topuğa uzanan kas.','Parmak ucuna kalkmayı, yürümeyi ve zıplamayı sağlar.','24–48 saat',['2–4 hafta','12–16 hafta','6 ay ve üzeri'],'10–16','En yavaş gelişen kaslardandır, genetiğin etkisi büyüktür. Sık çalıştır, tam hareket açıklığı kullan.'],
+ ['tib',null,'Kaval (ön baldır)','Tibialis anterior','Bacak','f','Kaval kemiğinin önü, dizin altından ayak bileğine.','Ayak ucunu yukarı kaldırır; diz ve ayak bileği sağlığını destekler.','24 saat',['2–4 hafta','8–12 hafta','4–6 ay'],'4–8','Programında yok; ısınmada 2×20 ekleyebilirsin.',['Duvara yaslanıp ayak ucu kaldırma']]];
+const ATLK=Object.fromEntries(ATL.map(a=>[a[0],a]));
+const atS={kind:'s',mode:'t',sel:null};
+function weekMV(){const m=monday(new Date()),wk=iso(m),MV={};
+ D.ses.filter(s=>s.d>=wk&&(s.t==='s'||s.t==='e')&&!s.tab).forEach(s=>s.ex.forEach(x=>{const mm=s.t==='s'?musOne('s',x.n):(TWM[x.k]||{});for(const q in mm)MV[q]=(MV[q]||0)+x.sets.length*(mm[q]>=.7?1:.5)}));return MV}
+function lastHit(g){if(!g)return null;for(let i=D.ses.length-1;i>=0;i--){const s=D.ses[i];if(s.t!=='s'&&s.t!=='e')continue;if((s.ex||[]).some(x=>{const mm=s.t==='s'?musOne('s',x.n):(TWM[x.k]||{});return (mm[g]||0)>=.7}))return s.d}return null}
+function atVals(){const V={};if(atS.mode==='t'){const m=musOf(atS.kind,anList(atS.kind));ATL.forEach(a=>{if(a[1]&&m[a[1]])V[a[0]]=m[a[1]]})}
+ else{const MV=weekMV();ATL.forEach(a=>{if(a[1]&&MV[a[1]])V[a[0]]=Math.min(1,MV[a[1]]/16)})}return V}
+function atDetail(k){const a=ATLK[k];if(!a)return '';const [key,g,ad,lat,grp,side,yer,is,top,gel,set,note,sug]=a;
+ const MV=weekMV(),v=g?Math.round((MV[g]||0)*2)/2:0,last=lastHit(g);let st='';
+ if(last){const days=Math.round((pd(T0)-pd(last))/864e5),hrs=days*24,need=parseInt(String(top).split(/[–-]/)[0])||48;
+  st=`<span class="atst${hrs<need?' w':''}">${hrs<need?'Toparlanıyor':'Çalışmaya hazır'}</span> <span style="font-size:13px">Son çalıştırma: ${days===0?'bugün':days===1?'dün':days+' gün önce'}</span>`}
+ else st=g?'<span style="font-size:13px">Henüz bu kası çalıştıran bir antrenman kaydın yok.</span>':'';
+ const mine=[];if(g){PROG().forEach(d=>d.ex.forEach(e=>{if((musOne('s',e[0])[g]||0)>=.7&&!mine.includes(e[0]))mine.push(e[0])}));evpCur().x.forEach(x=>{if((TWM[x[0]]||{})[g]>=.7){const n=TW[x[0]].n;if(!mine.includes(n))mine.push(n)}})}
+ const lib=g&&LIB?LIB.filter(x=>x.c!=='s'&&x.m&&x.m[g]===1&&!mine.includes(x.t)).slice(0,4).map(x=>x.t||x.n):(sug||[]);
+ const today=atS.mode==='t'?anList(atS.kind).filter(n=>g&&(musOne(atS.kind,n)[g]||0)>0).map(n=>atS.kind==='s'?n:TW[n].n):[];
+ return `<div class="atd" id="atd"><div><h3>${esc(ad)}</h3><div class="lat">${esc(lat)} · ${side==='fb'?'önden ve arkadan':side==='f'?'önden':'arkadan'} görünür</div></div>
+ <div class="atr"><span class="ati">📍</span><div><b>Nerede</b>${esc(yer)}</div></div>
+ <div class="atr"><span class="ati">⚙️</span><div><b>Ne işe yarar</b>${esc(is)}</div></div>
+ <div class="atr"><span class="ati">📈</span><div><b>Ne kadar sürede gelişir</b>Düzenli antrenmanla yaklaşık:<div class="tl3"><div><small>Güç artışı</small><b>${esc(gel[0])}</b></div><div><small>Gözle görülür</small><b>${esc(gel[1])}</b></div><div><small>Belirgin değişim</small><b>${esc(gel[2])}</b></div></div></div></div>
+ <div class="atr"><span class="ati">⏱</span><div><b>Toparlanma süresi</b>${esc(top)}. Aynı kası bu süre dolmadan tekrar yükleme.</div></div>
+ <div class="atr"><span class="ati">🎯</span><div><b>Haftalık hedef</b>${esc(set)} set${g?` · bu hafta <span style="color:var(--ac);font-weight:700">${v.toLocaleString('tr-TR')} set</span>`:''}${st?'<br>'+st:''}</div></div>
+ ${today.length?`<div class="atr"><span class="ati">✅</span><div><b>Bugün çalıştıran</b>${esc(today.join(', '))}</div></div>`:''}
+ ${mine.length?`<div class="atr"><span class="ati">🏋️</span><div><b>Programında çalıştıran</b>${esc(mine.slice(0,6).join(', '))}</div></div>`:''}
+ ${lib.length?`<div class="atr"><span class="ati">➕</span><div><b>${mine.length?'Ekleyebileceğin':'Bu kas için öneriler'}</b>${esc(lib.join(', '))}</div></div>`:''}
+ ${g&&RINFO[g]?`<div class="atr"><span class="ati">💡</span><div><b>İpucu</b>${esc(RINFO[g])}</div></div>`:''}
+ ${note?`<p class="note">${esc(note)}</p>`:''}
+ <p class="note">Süreler yaklaşıktır; yaşa, beslenmeye, uykuya ve düzenli antrenmana göre değişir.</p></div>`}
+function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)return;const V=atVals(),sel=atS.sel;
+ const groups=['Üst','Kol','Gövde','Bacak'];
+ box.innerHTML=`<div class="atabs" role="group" aria-label="Görünüm"><button data-atm="t" aria-pressed="${atS.mode==='t'}">Bugün çalışanlar</button><button data-atm="a" aria-pressed="${atS.mode==='a'}">Tüm kaslar</button></div>
+ <div class="atm"><div>${atlasSvg('f',V,sel)}Önden</div><div>${atlasSvg('b',V,sel)}Arkadan</div></div>
+ <p class="atleg">${atS.mode==='t'?'Koyu yeşil: bugünkü programın en çok çalıştırdığı kaslar.':'Renk koyuluğu: bu hafta o kas için yaptığın set sayısı.'} Bir kasa dokun.</p>
+ ${sel?atDetail(sel):''}
+ <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${V[a[0]]?'':'z'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
+ if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function openAtlas(kind,mode){atS.kind=kind||'s';atS.mode=mode||'t';atS.sel=null;loadLib().then(()=>{if(atS.sel)renderAn()});
+ openSheet(`<div class="eyb">Anatomi</div><h2>Kas anatomisi</h2><p class="sm mut" style="margin:0">Kasların adları, yerleri, görevleri ve ne kadar sürede geliştikleri.</p><div data-at></div><button class="btn g" data-shx style="margin-top:14px">Kapat</button>`);renderAn()}
+document.addEventListener('click',e=>{const box=e.target.closest('#shb [data-at]');if(!box)return;
+ const m=e.target.closest('[data-atm]');if(m){atS.mode=m.dataset.atm;atS.sel=null;renderAn();return}
+ const t=e.target.closest('[data-atl]');if(t){atS.sel=atS.sel===t.dataset.atl?null:t.dataset.atl;renderAn()}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('an')){const v=e.target.open?1:0;if(+D.set.anO!==v){D.set.anO=v;save();['s','e'].forEach(k=>{const d=$(k+'An').querySelector('details');if(d&&d!==e.target)d.open=!!v})}}},true);
 const WARM={s:[['Yerinde tempolu yürüyüş',60],['Kolları ileri çevir',30],['Kolları geri çevir',30],['Kalça çevirme',30],['Vücut ağırlığıyla squat',45],['Kedi-deve esnemesi',30],['İlk hareketi hafif ağırlıkla 10 tekrar',45]],e:[['Kollarını ileri doğru çevir',30],['Kollarını geriye doğru çevir',30],['Omuzlarını kaldırıp bırak',30],['Kollarını yana açıp göğsünü aç',30],['Gövdeni sağa sola döndür',30],["Kademe 1'de hafif sıkıştırmalar",30]]};
 const COOL={s:[['Kapı kenarında göğüs esnetme',40],['Triceps esnetme · sağ kol',25],['Triceps esnetme · sol kol',25],['Ayakta arka bacak esnetme',40],['Kalça açma · sağ',30],['Kalça açma · sol',30],['Derin nefes, omuzları bırak',30]],e:[['Kapı kenarında göğüs esnetme',30],['Kol başın arkasında triceps esnetme',30],['Kolunu göğüs önünden çapraz çek',30],['Yüzüstü uzan, gövdeni kaldır',30]]};
@@ -901,7 +1009,7 @@ function qaHtml(k){const f=feelT(),w=live['wu'+k],c=live['cd'+k],p=k==='e'?evpCu
 function feelLine(){const f=feelT();return f==='a'?'<p class="fnote2"><b>Hafif gün:</b> ağırlıklar yaklaşık %15, kademeler 2 basamak düşürüldü. Keskin ağrı varsa bırak.</p>':f==='z'?'<p class="fnote2"><b>Formundasın:</b> son setlerde biraz daha zorla.</p>':''}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-feel]')){const f=feelT();openSheet(`<div class="eyb">Bugün</div><h2>Nasıl hissediyorsun?</h2><p class="sm mut">Ağrılı ya da yorgunsan koç ağırlıkları ve kademeleri bugün için düşürür.</p><div class="opts" style="grid-template-columns:1fr">${FEEL.map(([k,n])=>`<button data-fv="${k}"${f===k?' style="border-color:var(--ac);color:var(--ac)"':''}>${n}</button>`).join('')}</div><button class="add" data-shx style="justify-self:center">Kapat</button>`);return}
- const an=e.target.closest('[data-anat]');if(an){const k=an.dataset.anat;openSheet(`<div class="eyb">Anatomi · ${k==='s'?'Salon':'Ev'}</div><h2>Bugün çalışan kaslar</h2><div data-an="${k}"></div><button class="btn g" data-shx>Kapat</button>`);renderAn(k);return}
+ const an=e.target.closest('[data-anat]');if(an){openAtlas(an.dataset.anat,an.dataset.atmode||'t');return}
  if(e.target.closest('[data-sed]')){ensureProg();sEdit=true;renderSalon();scrollTo({top:0});return}
  if(e.target.closest('[data-eed]')){ensureEvps();eEdit=true;renderEv();scrollTo({top:0});return}});
 function toolsHtml(k){const w=live['wu'+k],c=live['cd'+k];
