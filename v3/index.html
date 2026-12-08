@@ -444,6 +444,8 @@ details summary::-webkit-details-marker{display:none}
 .pick button{display:grid;gap:4px;text-align:left;padding:18px 16px;border-radius:20px;background:var(--s2);color:var(--ink);border:1.5px solid rgba(var(--acr),.45);min-height:96px;align-content:end;transition:transform .15s,background .15s}
 .pick button:active{transform:scale(.97);background:rgba(var(--acr),.14)}.pick b{color:var(--ac)}
 .pick button b{font-size:24px;font-weight:800;font-stretch:75%;line-height:1}.pick small{font-size:12.5px;color:var(--mut);line-height:1.3}
+.pickw{font-size:13.5px;color:var(--mut);line-height:1.45;margin:8px 0 0}.pickw b{color:var(--ink);font-weight:600}
+.tired{display:block;font-size:12.5px;color:#ffb35c;margin-top:3px}
 .pickr,.pickc{display:block;margin:6px auto 0;padding:10px 14px;color:var(--mut);font-size:14px;font-weight:600}
 .pickc{margin-top:8px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .hi{font-size:min(var(--fs-hi),9vw)}
@@ -741,11 +743,27 @@ const TW={
  ab:{n:'Diz üstü ab roller',c:'Karın',t:'Tekerlek aparatını tak. Dizler matta, sırt düz; gidebildiğin kadar öne yuvarlan.'}
 };
 const PROG=()=>Array.isArray(D.prog)&&D.prog.length?D.prog:SALON;
-const todayIdx=()=>{const P=PROG(),n=P.length,td=today();if(!n)return 0;let last=null;
- for(const s of D.ses){if(s.t!=='s'||s.imp||s.d>td)continue;if(!last||s.d>last.d||(s.d===last.d&&(s.at||0)>=(last.at||0)))last=s}
- if(!last)return Math.min(wd(new Date()),n-1);
- let k=P.findIndex(d=>last.title===d.n+' · '+d.t);if(k<0)k=P.findIndex(d=>last.title.endsWith(' · '+d.t));if(k<0)return Math.min(wd(new Date()),n-1);
- return last.d===td?k:(k+1)%n};
+const pIdx=(P,t)=>{let k=P.findIndex(d=>t===d.n+' · '+d.t);if(k<0)k=P.findIndex(d=>String(t).endsWith(' · '+d.t));return k};
+/* muscles worked in the last two days (yesterday/today full, the day before half); core left out, it recovers fast and is in every day */
+function recentLoad(){const F={},now=pd(today());let src={};
+ for(const s of D.ses){if((s.t!=='s'&&s.t!=='e')||s.tab)continue;const ago=Math.round((now-pd(s.d))/864e5);if(ago<0||ago>2)continue;if(ago===0&&s.t==='s')continue;const w=ago<=1?1:.5;
+  let hit=0;s.ex.forEach(x=>{const mm=s.t==='s'?musOne('s',x.n):(TWM[x.k]||{});for(const q in mm)if(mm[q]>=.7&&q!=='kar'){F[q]=(F[q]||0)+w*Math.max(1,x.sets.length);hit=1}});if(hit)src[ago+s.t]=1}
+ return {F,src}}
+function dayOverlap(d,F){let tot=0,ov=0;d.ex.forEach(e=>{const mm=musOne('s',e[0]),n=+e[1]||3;let t=0;for(const q in mm)if(mm[q]>=.7)t=Math.max(t,Math.min(1,(F[q]||0)/4));tot+=n;ov+=n*t});return tot?ov/tot:0}
+function smartDay(){const P=PROG(),n=P.length,td=today();if(!n)return {i:0,base:0,ov:0};
+ const tdS=D.ses.filter(s=>s.t==='s'&&s.d===td&&!s.imp).pop();if(tdS){const k=pIdx(P,tdS.title);if(k>=0)return {i:k,base:k,ov:0,done:1}}
+ const L=P.map(()=>'');let last=null,lk=-1;
+ for(const s of D.ses){if(s.t!=='s'||s.imp||s.d>td)continue;const k=pIdx(P,s.title);if(k<0)continue;if(s.d>L[k])L[k]=s.d;if(!last||s.d>last.d||(s.d===last.d&&(s.at||0)>=(last.at||0))){last=s;lk=k}}
+ const base=lk<0?Math.min(wd(new Date()),n-1):(lk+1)%n,{F}=recentLoad();
+ const ord=P.map((_,k)=>k).sort((a,b)=>(L[a]<L[b]?-1:L[a]>L[b]?1:0)||((a-base+n)%n)-((b-base+n)%n)),ov=P.map(d=>dayOverlap(d,F));
+ let pick=ord.find(k=>ov[k]<=.25);if(pick==null)pick=ord.reduce((m,k)=>ov[k]<ov[m]-.05?k:m,ord[0]);
+ return {i:pick,base:ord[0],ov:ov[pick]}}
+const todayIdx=()=>smartDay().i;
+function recentWhy(){const {F,src}=recentLoad(),top=Object.keys(F).filter(q=>F[q]>=2&&MN[q]).sort((a,b)=>F[b]-F[a]).slice(0,3);if(!top.length)return '';
+ const names=top.map(q=>MN[q].toLocaleLowerCase('tr-TR')),nm=names.length>1?names.slice(0,-1).join(', ')+' ve '+names[names.length-1]:names[0];
+ const y=Object.keys(src),wh=y.every(k=>k==='1e'||k==='0e')?'evde ':y.every(k=>k==='1s')?'salonda ':'',when=y.some(k=>k[0]==='2')&&!y.some(k=>k[0]!=='2')?'Önceki gün':y.some(k=>k[0]==='0')&&!y.some(k=>k[0]==='1')?'Bugün':'Dün';
+ const sd=smartDay(),d=PROG()[sd.i];if(sd.done)return '';
+ return sd.ov<=.25?`${when} ${wh}${nm} çalıştın. Bugün salonda bu bölgeleri dinlendiren gün seçildi: <b>${esc(d.t)}</b>.`:`${when} ${wh}${nm} çalıştın; bugün bu bölgelerdeki hareketlerde ağırlığı hafif tut.`}
 const gifOf=e=>e[6]||GIF[e[0]]||'';
 const exByName=n=>{for(const d of PROG())for(const e of d.ex)if(e[0]===n)return e;return null};
 const MN={gog:'Göğüs',omz:'Omuz',bic:'Pazı',tri:'Arka kol',kar:'Karın',qua:'Ön bacak',ham:'Arka bacak',glu:'Kalça',cal:'Baldır',sir:'Sırt',trp:'Trapez',bel:'Bel'};
@@ -1179,19 +1197,21 @@ function renderSalon(){
  $('sEyb').textContent=(sDay===todayIdx()&&todayType()==='s'?'Bugün · ':'')+'Salon · '+day.n;
  $('sTitle').textContent=day.t;
  let tot=0,dn=0,curJ=-1;
- const cards=day.ex.map((e,j)=>{const t=sTarget(e),rows=st[j]||(st[j]=Array.from({length:e[1]},()=>({w:t.w,r:'',k:0})));
+ const RF=recentLoad().F;
+ const cards=day.ex.map((e,j)=>{const t=sTarget(e),rows=st[j]||(st[j]=Array.from({length:e[1]},()=>({w:t.w,r:'',k:0}))),mm=musOne('s',e[0]),tired=Object.keys(mm).filter(q=>mm[q]>=.7&&q!=='kar'&&(RF[q]||0)>=2);
   const kg=e[4]!==''||!!(t.L&&t.L.e.sets.some(x=>num(x.w)));rows.forEach(r=>{tot++;if(r.k)dn++});
   const all=rows.every(r=>r.k),cur=!all&&curJ<0;if(cur)curJ=j;
-  const last=t.L?`Geçen: <em>${t.L.e.sets.map(x=>(num(x.w)?num(x.w)+'×':'')+num(x.r)).join('  ')}</em>${t.up?' · <em class="up">+1–2 kg dene</em>':''}`:'İlk kez: önce formu otur.';
+  const last=t.L?`Geçen: <em>${t.L.e.sets.map(x=>(num(x.w)?num(x.w)+'×':'')+num(x.r)).join('  ')}</em>${t.up&&!tired.length?' · <em class="up">+1–2 kg dene</em>':''}`:'İlk kez: önce formu otur.';
+  const tiredTxt=tired.length?`<span class="tired">${tired.map(q=>MN[q]).join(', ')} yakın zamanda çalıştı · hafif tut</span>`:'';
   return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${e[1]} × ${e[2]} ${esc(e[5])}${e[4]?` · ${esc(e[4])} kg`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
-   <div class="last"><span>${last}</span></div>
+   <div class="last"><span>${last}${tiredTxt}</span></div>
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
    <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div></article>`}).join('');
  $('sEx').innerHTML=day.ex.length?cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  $('sRing').innerHTML=ring(dn,tot);$('sRing').classList.toggle('full',tot>0&&dn===tot);
  $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span><span>~${estMin(tot,+D.set.rS)} dk</span>`;
- $('sTip').innerHTML=doneCard('s')||(dayNote('s')+feelLine());$('sQa').innerHTML=qaHtml('s');
+ $('sTip').innerHTML=doneCard('s')||(dayNote('s')+(sDay===todayIdx()&&recentWhy()?`<p class="note pickw">${recentWhy()}</p>`:'')+feelLine());$('sQa').innerHTML=qaHtml('s');
  $('sFin').innerHTML=`<textarea id="sNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="sDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
  saveLive();
 }
@@ -1565,14 +1585,14 @@ async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await a
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
  return `<div class="eyb">Bugün · ${DF[wd(new Date())]}</div><h2>Bugün nerede çalışıyorsun?</h2>
-  <div class="pick"><button data-pick="s"><b>Salon</b><small>Sıradaki: ${esc(sd?sd.t:'')}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
-  <button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
+  <div class="pick"><button data-pick="s"><b>Salon</b><small>Önerilen: ${esc(sd?sd.t:'')}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
+  ${recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}<button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
 function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&!sesOn(T0).filter(s=>s.t!=='k').length?'<button class="pickc" data-pick="x">Değiştir</button>':'';
  if(t.k==='x')$('bTd').innerHTML=pickHtml();
  else if(t.k==='r')$('bTd').innerHTML=`<div class="eyb">Bugün · Dinlenme günü</div><h2>Toparlanma zamanı</h2><div class="sub">Kasların dinlenirken güçlenir. Hafif bir yürüyüş ya da esneme iyi gelir.</div><div class="bts"><button class="btn g sm" data-play="cds" style="width:100%">Esneme · ${durS(COOL.s)}</button><button class="btn g sm" data-kadd style="width:100%">Kardiyo ekle</button></div>${chg}`;
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
   const sub=S?`Tamamlandı · ${S.ex.reduce((a,x)=>a+x.sets.length,0)} set${S.min?' · '+S.min+' dk':''}`:t.tab?'8 tur · 4 dk':t.dn?`${t.dn} / ${t.tot} set tamamlandı`:`${t.tot} set · ~${estMin(t.tot,t.rest)} dk`;
-  $('bTd').innerHTML=`<div class="eyb">Bugün · ${t.k==='s'?'Salon':'Ev'}</div><h2>${esc(t.title)}</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${sub}</div>${t.th.length?`<div class="thr">${t.th.join('')}${t.more>0?`<span>+${t.more}</span>`:''}</div>`:''}<button class="btn" data-go="${t.k==='s'?'salon':'ev'}">${S?'Antrenmana bak':t.dn?'Devam et':'Antrenmana başla'}</button>${t.dn||S?'':chg}`}
+  $('bTd').innerHTML=`<div class="eyb">Bugün · ${t.k==='s'?'Salon':'Ev'}</div><h2>${esc(t.title)}</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${sub}</div>${t.k==='s'&&!S&&!t.dn&&recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}${t.th.length?`<div class="thr">${t.th.join('')}${t.more>0?`<span>+${t.more}</span>`:''}</div>`:''}<button class="btn" data-go="${t.k==='s'?'salon':'ev'}">${S?'Antrenmana bak':t.dn?'Devam et':'Antrenmana başla'}</button>${t.dn||S?'':chg}`}
  renderNote();
  const m=monday(now),wk=iso(m);let done=0;for(let i=0;i<7;i++){if(sesOn(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))).length)done++}
  const wkK=D.ses.filter(s=>s.t==='k'&&s.d>=wk).reduce((a,s)=>a+(s.min||0),0);
