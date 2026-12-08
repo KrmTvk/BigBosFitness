@@ -252,7 +252,8 @@ main{padding-top:14px}
 .atc button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .atc button i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
 .atc button i.z{background:var(--s3)}
-.atc button i.r{background:#e53935}
+.atc button i.r{background:linear-gradient(160deg,#ff8a7a,#e8323a 55%,#a3121e)}
+.atm .skf{opacity:.42}
 .atc button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
 .atd{margin-top:14px;background:var(--s2);border-radius:20px;padding:16px;display:grid;gap:12px;border:1px solid rgba(var(--acr),.25)}
 .atd h3{margin:0;font-size:22px}.atd .lat{font-size:13px;color:var(--mut);font-style:italic;margin-top:2px}
@@ -759,12 +760,19 @@ function skelSvg(side,sel){const B='#e9e3d3',O='#9c9482',K='#0b0d11';
   +g('pelv',mir(fill('M1076 640C1046 606 996 600 986 640C980 682 1006 712 1024 726C1038 742 1056 756 1078 762Z'),1086)+fill('M1068 636H1104L1098 712L1086 744L1074 712Z'))
   +mir(limbs(724),1086)+`</svg>`}
 
-function comboSvg(side,V,sel,bsel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#171c23" stroke="#232a33" stroke-width="2"/>`).join('');let m='';
+function comboSvg(side,V,sel,bsel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#171c23" stroke="#232a33" stroke-width="2"/>`).join('');
+ const gr=(id,a,b,c)=>`<linearGradient id="${id}${side}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+ const defs=`<defs>${gr('mA','#ff8a7a','#f0343c','#b3121e')}${gr('mD','#c4474a','#9a2229','#62101a')}${gr('mS','#ffc2ad','#ff5a50','#d41c26')}<pattern id="mF${side}" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(78)"><rect width="2.2" height="9" fill="#2a0408" fill-opacity=".16"/></pattern></defs>`;
+ let base='',m='',fib='';
  for(const slug in BHP[side]){const k=BHM[slug];if(!k)continue;const v=V[k]||0,on=sel===k,fade=sel&&!on;
-  const fill=on?'fill="#ff4d4d" fill-opacity=".96"':v>0?`fill="#e53935" fill-opacity="${fade?.45:.62+.33*v}"`:`fill="#7d1d22" fill-opacity="${fade?.4:.8}"`;
-  const st=on?'stroke="var(--ac)" stroke-width="6"':'stroke="#3a0d10" stroke-width="2.5"';
-  m+=BHP[side][slug].map(d=>`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`).join('')}
- return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`).replace('</svg>',m+'</svg>')}
+  const fill=on?`fill="url(#mS${side})"`:v>0?`fill="url(#mA${side})" fill-opacity="${fade?.4:.62+.38*v}"`:`fill="url(#mD${side})" fill-opacity="${fade?.4:.95}"`;
+  const st=on?'stroke="var(--ac)" stroke-width="6"':'stroke="#3d070d" stroke-width="2"';
+  for(const d of BHP[side][slug]){
+   base+=`<path data-atl="${k}" d="${d}" fill="#5e0e17" stroke="#5e0e17" stroke-width="20" stroke-linejoin="round"/>`;
+   m+=`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`;
+   fib+=`<path data-atl="${k}" fill="url(#mF${side})" d="${d}"/>`}}
+ return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${CVB[side]}"$1>${defs}${sil}<g class="skf">`).replace('</svg>',`</g>${base}${m}${fib}</svg>`)}
+const CVB={f:'40 82 648 1272',b:'760 82 648 1274'};
 function boneSvg(side,sel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#1a2028" stroke="#262e38" stroke-width="2"/>`).join('');
  return skelSvg(side,sel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`)}
 const BON=[
