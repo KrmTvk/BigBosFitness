@@ -252,6 +252,7 @@ main{padding-top:14px}
 .atc button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .atc button i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
 .atc button i.z{background:var(--s3)}
+.atc button i.r{background:#e53935}
 .atc button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
 .atd{margin-top:14px;background:var(--s2);border-radius:20px;padding:16px;display:grid;gap:12px;border:1px solid rgba(var(--acr),.25)}
 .atd h3{margin:0;font-size:22px}.atd .lat{font-size:13px;color:var(--mut);font-style:italic;margin-top:2px}
@@ -758,6 +759,12 @@ function skelSvg(side,sel){const B='#e9e3d3',O='#9c9482',K='#0b0d11';
   +g('pelv',mir(fill('M1076 640C1046 606 996 600 986 640C980 682 1006 712 1024 726C1038 742 1056 756 1078 762Z'),1086)+fill('M1068 636H1104L1098 712L1086 744L1074 712Z'))
   +mir(limbs(724),1086)+`</svg>`}
 
+function comboSvg(side,V,sel,bsel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#171c23" stroke="#232a33" stroke-width="2"/>`).join('');let m='';
+ for(const slug in BHP[side]){const k=BHM[slug];if(!k)continue;const v=V[k]||0,on=sel===k,fade=sel&&!on;
+  const fill=on?'fill="#ff4d4d" fill-opacity=".96"':v>0?`fill="#e53935" fill-opacity="${fade?.45:.62+.33*v}"`:`fill="#7d1d22" fill-opacity="${fade?.4:.8}"`;
+  const st=on?'stroke="var(--ac)" stroke-width="6"':'stroke="#3a0d10" stroke-width="2.5"';
+  m+=BHP[side][slug].map(d=>`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`).join('')}
+ return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`).replace('</svg>',m+'</svg>')}
 function boneSvg(side,sel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#1a2028" stroke="#262e38" stroke-width="2"/>`).join('');
  return skelSvg(side,sel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`)}
 const BON=[
@@ -828,7 +835,7 @@ function atDetail(k){const a=ATLK[k];if(!a)return '';const [key,g,ad,lat,grp,sid
  ${note?`<p class="note">${esc(note)}</p>`:''}
  <p class="note">Süreler yaklaşıktır; yaşa, beslenmeye, uykuya ve düzenli antrenmana göre değişir.</p></div>`}
 function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)return;const L=atS.lay;
- const lay=`<div class="atabs" role="group" aria-label="Katman"><button data-atlay="m" aria-pressed="${L==='m'}">💪 Kaslar</button><button data-atlay="s" aria-pressed="${L==='s'}">🦴 İskelet</button></div>`;
+ const lay=`<div class="atabs" role="group" aria-label="Katman"><button data-atlay="m" aria-pressed="${L==='m'}">💪 Kas + iskelet</button><button data-atlay="s" aria-pressed="${L==='s'}">🦴 Sadece iskelet</button></div>`;
  if(L==='s'){const sel=atS.bone,groups=['Baş','Gövde','Kol','Bacak'];
   box.innerHTML=lay+`<div class="atm"><div>${boneSvg('f',sel)}Önden</div><div>${boneSvg('b',sel)}Arkadan</div></div>
   <p class="atleg">Bir kemiğe dokun; adını, görevini ve hangi kasların bağlandığını gör.</p>${sel?boneDetail(sel):''}
@@ -836,10 +843,10 @@ function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)r
   if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
  const V=atVals(),sel=atS.sel,groups=['Üst','Kol','Gövde','Bacak'];
  box.innerHTML=lay+`<div class="atabs sm2" role="group" aria-label="Görünüm"><button data-atm="t" aria-pressed="${atS.mode==='t'}">Bugün çalışanlar</button><button data-atm="a" aria-pressed="${atS.mode==='a'}">Tüm kaslar</button></div>
- <div class="atm"><div>${atlasSvg('f',V,sel)}Önden</div><div>${atlasSvg('b',V,sel)}Arkadan</div></div>
- <p class="atleg">${atS.mode==='t'?'Parlak yeşil: bugünkü programın ana kasları; koyu yeşil: yardımcı kaslar; gri: bugün çalışmayanlar.':'Renk koyuluğu: bu hafta o kas için yaptığın set sayısı.'} Bir kasa dokun.</p>
- ${sel?atDetail(sel):''}
- <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${V[a[0]]?'':'z'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
+ <div class="atm"><div>${comboSvg('f',V,sel,atS.bone)}Önden</div><div>${comboSvg('b',V,sel,atS.bone)}Arkadan</div></div>
+ <p class="atleg">${atS.mode==='t'?'Parlak kırmızı: bugünkü programın çalıştırdığı kaslar; koyu kırmızı: bugün dinlenenler.':'Kırmızı ne kadar parlaksa, bu hafta o kas için o kadar çok set yaptın.'} Kaslara ya da görünen kemiklere (kafatası, eller, dizler, ayaklar) dokun.</p>
+ ${sel?atDetail(sel):atS.bone?boneDetail(atS.bone):''}
+ <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${V[a[0]]?'r':'z'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
  if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function openAtlas(kind,mode){atS.kind=kind||'s';atS.mode=mode||'t';atS.sel=null;atS.lay='m';atS.bone=null;loadLib().then(()=>{if(atS.sel)renderAn()});
  openSheet(`<div class="eyb">Anatomi</div><h2>İnsan anatomisi</h2><p class="sm mut" style="margin:0">Kasların ve kemiklerin adları, yerleri, görevleri; kasların ne kadar sürede geliştiği.</p><div data-at></div><button class="btn g" data-shx style="margin-top:14px">Kapat</button>`);renderAn()}
@@ -847,8 +854,8 @@ document.addEventListener('click',e=>{const box=e.target.closest('#shb [data-at]
  const ly=e.target.closest('[data-atlay]');if(ly){atS.lay=ly.dataset.atlay;renderAn();return}
  const m=e.target.closest('[data-atm]');if(m){atS.mode=m.dataset.atm;atS.sel=null;renderAn();return}
  const gm=e.target.closest('[data-gomu]');if(gm){atS.lay='m';atS.sel=gm.dataset.gomu;renderAn();return}
- const bn=e.target.closest('[data-bone]');if(bn){atS.bone=atS.bone===bn.dataset.bone?null:bn.dataset.bone;renderAn();return}
- const t=e.target.closest('[data-atl]');if(t){atS.sel=atS.sel===t.dataset.atl?null:t.dataset.atl;renderAn()}});
+ const bn=e.target.closest('[data-bone]');if(bn){atS.bone=atS.bone===bn.dataset.bone?null:bn.dataset.bone;if(atS.lay==='m')atS.sel=null;renderAn();return}
+ const t=e.target.closest('[data-atl]');if(t){atS.sel=atS.sel===t.dataset.atl?null:t.dataset.atl;atS.bone=null;renderAn()}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('an')){const v=e.target.open?1:0;if(+D.set.anO!==v){D.set.anO=v;save();['s','e'].forEach(k=>{const d=$(k+'An').querySelector('details');if(d&&d!==e.target)d.open=!!v})}}},true);
 const WARM={s:[['Yerinde tempolu yürüyüş',60],['Kolları ileri çevir',30],['Kolları geri çevir',30],['Kalça çevirme',30],['Vücut ağırlığıyla squat',45],['Kedi-deve esnemesi',30],['İlk hareketi hafif ağırlıkla 10 tekrar',45]],e:[['Kollarını ileri doğru çevir',30],['Kollarını geriye doğru çevir',30],['Omuzlarını kaldırıp bırak',30],['Kollarını yana açıp göğsünü aç',30],['Gövdeni sağa sola döndür',30],["Kademe 1'de hafif sıkıştırmalar",30]]};
 const COOL={s:[['Kapı kenarında göğüs esnetme',40],['Triceps esnetme · sağ kol',25],['Triceps esnetme · sol kol',25],['Ayakta arka bacak esnetme',40],['Kalça açma · sağ',30],['Kalça açma · sol',30],['Derin nefes, omuzları bırak',30]],e:[['Kapı kenarında göğüs esnetme',30],['Kol başın arkasında triceps esnetme',30],['Kolunu göğüs önünden çapraz çek',30],['Yüzüstü uzan, gövdeni kaldır',30]]};
