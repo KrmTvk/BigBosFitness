@@ -452,6 +452,26 @@ summary.fold{padding:16px 20px}
 .pc .pt{display:block}
 .pc .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .pastebar{display:flex;justify-content:flex-start;margin-top:10px}
+/* floating coach bubble + chat panel */
+.cbub{position:fixed;top:55%;left:calc(100% - 68px);width:58px;height:58px;border-radius:50%;border:0;padding:0;background:var(--ac);color:var(--on);z-index:25;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 0 rgba(var(--acr),.5);transition:left .45s cubic-bezier(.2,.9,.25,1.15),top .45s cubic-bezier(.2,.9,.25,1.15),transform .2s,opacity .2s;animation:cbIn .7s cubic-bezier(.2,.9,.25,1.2) both,cbP 2.8s ease-out 1s infinite}
+.cbub svg{width:28px;height:28px}
+.cbub.drag{transition:none;animation:none;transform:scale(1.1);cursor:grabbing;box-shadow:0 18px 36px rgba(0,0,0,.55),0 0 0 8px rgba(var(--acr),.18)}
+.cbub .cb-dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ff5a5f;border:2px solid var(--bg)}
+@keyframes cbIn{from{transform:translateX(90px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes cbP{0%{box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 0 rgba(var(--acr),.45)}70%{box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 16px rgba(var(--acr),0)}100%{box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 0 rgba(var(--acr),0)}}
+body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
+.cpan{position:fixed;inset:0;z-index:38;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);opacity:.6;transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .3s}
+.cpan.on{transform:none;opacity:1}
+.cp-h{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cp-av{width:42px;height:42px;border-radius:14px;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;flex:none}
+.cp-t{flex:1;min-width:0}.cp-t b{display:block;font-size:17px;color:var(--ink)}.cp-t small{display:block;font-size:12.5px;color:var(--mut);margin-top:1px}
+.cp-x{width:42px;height:42px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:24px;line-height:1;flex:none}
+.cp-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;display:flex;flex-direction:column}
+.cp-b .chat{margin-top:12px}
+.cp-b .cp-hi{font-size:14px;color:var(--mut);line-height:1.5;margin:4px 0 10px}
+.cp-f{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.07);background:var(--bg)}
+.cp-f .ask{margin:0}
+
 .ask{display:flex;gap:8px}.ask .btn{width:auto;min-height:50px;padding:0 22px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}.row select{width:auto;padding:10px 12px}
@@ -581,6 +601,12 @@ summary.fold{padding:16px 20px}
 </div>
 <div class="rest" id="rest" role="timer" aria-live="polite"><div class="n" id="rT">1:30</div><span id="rL">Dinlen</span><button id="rSub" aria-label="15 saniye azalt">−15</button><button id="rAdd" aria-label="15 saniye ekle">+15</button><button id="rSkip">Geç</button><i class="pb" id="rPb"></i></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Geri al</button></div>
+<button class="cbub" id="cbub" type="button" aria-label="Koçla sohbet et"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5Z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01" stroke-width="3"/></svg><span class="cb-dot" id="cbDot" hidden></span></button>
+<div class="cpan" id="cpan" hidden role="dialog" aria-modal="true" aria-label="Koç sohbeti">
+ <div class="cp-h"><div class="cp-av" aria-hidden="true">BBF</div><div class="cp-t"><b>Koç</b><small id="cpSub">Programını ve antrenmanlarını biliyor</small></div><button class="cp-x" id="cpX" type="button" aria-label="Sohbeti kapat">×</button></div>
+ <div class="cp-b" id="cpB"><p class="cp-hi">Merhaba! Antrenmanın, programın ya da beslenmen hakkında ne istersen sor. İstersen sana yeni bir program da yazarım.</p></div>
+ <div class="cp-f" id="cpF"></div>
+</div>
 <nav class="nav" aria-label="Bölümler">
  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Bugün</a>
  <a href="#salon" data-v="salon"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Salon</a>
@@ -1425,11 +1451,35 @@ $('chat').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)ret
  if(e.target.closest('[data-pap]')){applyProg(c._p);c.querySelector('.bts').innerHTML='<span class="pd">✓ Uygulandı. Salon ve Ev sekmelerinde görebilirsin.</span>'}
  else if(e.target.closest('[data-pno]')){c.querySelector('.bts').innerHTML='<span class="pd">Uygulanmadı.</span>'}});
 const shownText=t=>{const i=t.search(/```\s*bigbos/i);if(i<0)return t;const done=/```\s*bigbos[\s\S]*?```/i.test(t);return (t.slice(0,i).trim()+'\n\n'+(done?'📋 Program hazır, aşağıda.':'📋 Program yazılıyor…')).trim()};
-async function pasteProg(txt){await loadLib();const P=buildProg(getBlock(txt));if(!P){toast('Metinde program bulamadım');return false}closeSheet();progCard(P);$('askC').open=true;return true}
+async function pasteProg(txt){await loadLib();const P=buildProg(getBlock(txt));if(!P){toast('Metinde program bulamadım');return false}closeSheet();progCard(P);openCoach();return true}
 $('pPaste').onclick=async()=>{let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
  if(t&&getBlock(t)){pasteProg(t);return}
  openSheet(`<h2 style="margin:0 0 6px">Programı yapıştır</h2><p class="sm mut" style="margin:0 0 12px">Claude'un cevabını kopyala (içinde <b>bigbos</b> yazan kod bloğu olan) ve buraya yapıştır.</p><textarea class="t" id="pTx" rows="7" style="width:100%;resize:vertical" placeholder="Cevabı buraya yapıştır"></textarea><div class="bts" style="margin-top:12px"><button class="btn" id="pGo">Önizle</button><button class="btn g" data-shx>Vazgeç</button></div>`);
  $('pGo').onclick=()=>pasteProg($('pTx').value)};
+
+
+/* ---------- floating coach bubble ---------- */
+(function(){const B=$('cbub'),P=$('cpan');
+ $('cpB').append($('quick'),$('chat'),$('pPaste').parentNode,$('askNa'));$('cpF').append($('askF'));$('askC').hidden=true;
+ let pos=LS('bbf-bub')||{side:'r',y:.55};
+ const place=()=>{const s=58,h=innerHeight,y=Math.min(h-s-120,Math.max(80,pos.y*h));B.style.top=y+'px';B.style.left=(pos.side==='l'?10:innerWidth-s-10)+'px'};
+ place();addEventListener('resize',place);
+ let st=null;
+ B.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,ox:B.offsetLeft,oy:B.offsetTop,m:false};try{B.setPointerCapture(e.pointerId)}catch(x){}});
+ B.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<7)return;
+  if(!st.m){st.m=true;B.classList.add('drag')}B.style.left=Math.min(innerWidth-58,Math.max(0,st.ox+dx))+'px';B.style.top=Math.min(innerHeight-58,Math.max(0,st.oy+dy))+'px'});
+ const end=e=>{if(!st)return;const m=st.m;st=null;B.classList.remove('drag');
+  if(m){pos={side:B.offsetLeft+29<innerWidth/2?'l':'r',y:B.offsetTop/innerHeight};LS('bbf-bub',pos);place()}else openCoach()};
+ B.addEventListener('pointerup',end);B.addEventListener('pointercancel',()=>{if(st&&st.m){st.m=false;place()}st=null;B.classList.remove('drag')});
+ B.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCoach()}});
+ window.openCoach=()=>{P.hidden=false;document.body.classList.add('cpOpen');document.body.style.overflow='hidden';$('cbDot').hidden=true;
+  $('cpSub').textContent=aiOn()?'Programını ve antrenmanlarını biliyor':'Sorduğun soru Claude\'da açılır';
+  requestAnimationFrame(()=>{P.classList.add('on');$('cpB').scrollTop=$('cpB').scrollHeight})};
+ window.closeCoach=()=>{P.classList.remove('on');document.body.classList.remove('cpOpen');document.body.style.overflow='';setTimeout(()=>{if(!P.classList.contains('on'))P.hidden=true},380)};
+ $('cpX').onclick=closeCoach;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&$('sh').hidden)closeCoach()});
+ new MutationObserver(()=>{const c=$('cpB');c.scrollTop=c.scrollHeight;if(P.hidden&&$('chat').lastElementChild&&$('chat').lastElementChild.classList.contains('a'))$('cbDot').hidden=false}).observe($('chat'),{childList:true,subtree:true,characterData:true});
+})();
 
 /* ---------- backup / import ---------- */
 const bk=()=>JSON.stringify({app:'BBF2',t:Date.now(),d:D});
@@ -1495,7 +1545,7 @@ async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o.onText?{onText:o.onTe
   while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5))}catch(x){continue}
    if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.text){t+=ev.delta.text;o.onText({text:t})}else if(ev.type==='error'){const e=new Error(ev.error&&ev.error.message||'err');e.code=ev.error&&ev.error.type==='overloaded_error'?'rate_limited':'err';throw e}}}
  return {text:t}}
-function updAsk(){$('askF').hidden=false;$('quick').hidden=false;$('askNa').hidden=aiOn()}
+function updAsk(){$('askF').hidden=false;$('quick').hidden=false;$('askNa').hidden=aiOn();$('pPaste').parentNode.hidden=aiOn()}
 function renderAiCard(){const c=$('aiCard');if(!c)return;c.hidden=!!smp;if(smp)return;const on=!!aiCfg.k;$('aiOff').hidden=on;$('aiDel').hidden=!on;$('aiSt').textContent=on?'açık':'';
  $('aiTx').textContent=on?'Koç sohbeti ve günlük koç notu bu cihazda Claude ile çalışıyor. Anahtar yalnızca bu cihazda saklanır.':'Koç sohbetinin cevabını burada görmek ve her gün sana özel koç notu almak için Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça çok küçük bir ücret ödenir.'}
 $('aiSave').onclick=async()=>{const k=$('aiK').value.trim();if(!k){$('aiK').focus();return}const b=$('aiSave');b.disabled=true;b.textContent='Deniyorum…';const old=aiCfg;aiCfg={k};
