@@ -456,7 +456,15 @@ button.rec::after{content:'›';color:var(--dim);font-size:22px;line-height:1}
 .sd b{font-weight:600}.sd span{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}.sd i{font-style:normal;color:var(--dim);margin:0 6px}
 .sum .n.up{color:var(--ac)}
 .cmp{font-size:14px;color:var(--mut);margin:0}.cmp.up{color:var(--ac)}.cmp b{font-weight:700}.cmp span{color:var(--dim)}
-.mchg{font-size:13.5px;color:var(--mut);margin:0 0 10px}.mchg b{color:var(--ink);font-weight:600}
+.mchg{font-size:13.5px;color:var(--mut);margin:0 0 12px;line-height:1.45}.mchg b{color:var(--ink);font-weight:700}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+button.mt{display:grid;gap:1px;text-align:left;background:var(--s2);border:1.5px solid transparent;border-radius:14px;padding:9px 9px 8px;color:inherit;min-height:64px}
+button.mt[aria-pressed=true]{border-color:var(--ac);background:rgba(var(--acr),.08)}
+.mt small{font-size:11.5px;color:var(--mut);line-height:1.2}.mt b{white-space:nowrap;font-size:19px;font-weight:800;font-stretch:72%;line-height:1.1;font-variant-numeric:tabular-nums}.mt b em{font-style:normal;font-size:11px;font-weight:600;color:var(--mut)}
+.mt i{font-style:normal;font-size:11px;color:var(--dim);line-height:1.2;white-space:nowrap}.mt i.ok{color:var(--ac)}.mt i.bad{color:#ff8a7e}
+.mfrm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mfrm>.btn,.mfrm>details{grid-column:1/-1}
+.mpaste,.mhow{font-size:14px}.mpaste summary,.mhow summary{cursor:pointer;color:var(--mut);padding:6px 0}.mpaste textarea{width:100%;margin:6px 0 8px}
+.mhow ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--mut)}.mhow b{color:var(--ink);font-weight:600}
 .fin2.pulse .btn{animation:finP 1.2s ease-out 2}
 @keyframes finP{0%{box-shadow:0 0 0 0 rgba(var(--acr),.65)}100%{box-shadow:0 0 0 20px rgba(var(--acr),0)}}
 </style>
@@ -468,8 +476,8 @@ button.rec::after{content:'›';color:var(--dim);font-size:22px;line-height:1}
   <div class="card"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
   <div class="card"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
   <div class="card"><div class="ch"><h3>Rekorlar</h3><span>dokun: gelişim grafiği</span></div><div class="segc" id="recSeg"><button data-r="s" aria-pressed="true">Salon · kg</button><button data-r="e" aria-pressed="false">Ev · kademe</button></div><div id="recs"></div></div>
-  <div class="card"><div class="ch"><h3>Vücut</h3><span id="mLast"></span></div><div class="fig" id="mFig"><svg id="mSvg"></svg></div><p class="mchg" id="mChg" hidden></p>
-   <form class="mrow" id="mForm"><input class="t" id="mKg" type="number" step="0.1" inputmode="decimal" placeholder="Kilo" aria-label="Kilo (kg)"><input class="t" id="mBel" type="number" step="0.5" inputmode="decimal" placeholder="Bel cm" aria-label="Bel (cm)"><button class="btn w sm">Ekle</button></form></div>
+  <div class="card"><div class="ch"><h3>Vücut ölçüleri</h3><span id="mLast"></span></div><div class="mgrid" id="mGrid" role="group" aria-label="Ölçü seç"></div><div class="fig" id="mFig"><svg id="mSvg"></svg></div><p class="mchg" id="mChg" hidden></p>
+   <button class="btn w" id="mAdd" type="button">+ Ölçü ekle</button></div>
   <div class="card"><div class="ch"><h3>Geçmiş</h3></div><div id="hist"></div></div>
  </section>
 
@@ -1631,20 +1639,44 @@ function sesSheet(id){const s=D.ses.find(x=>String(x.id)===String(id));if(!s)ret
   ${s.pr&&s.pr.length?`<div class="prl">Rekor: ${esc(s.pr.join(', '))}</div>`:''}${s.rpe&&RPE[s.rpe-1]?`<p class="sm mut" style="margin:0">Zorluk: ${RPE[s.rpe-1][1]}</p>`:''}${s.note?`<p class="note">“${esc(s.note)}”</p>`:''}
   ${exs?`<div class="sdl">${exs}</div>`:''}
   <div class="bts"><button class="btn g" data-shx>Kapat</button><button class="btn dg" data-sdel="${esc(s.id)}">Sil</button></div>`)}
+const MK=[['kilo','Kilo','kg',0],['gogus','Göğüs','cm',1],['omuz','Omuz','cm',1],['kol','Kol','cm',1],['bel','Bel','cm',-1],['kalca','Kalça','cm',0],['bacak','Bacak','cm',0]];
+let mSel=null;
+const mBy=k=>D.meas.filter(x=>num(x[k])>0).sort((a,b)=>a.d<b.d?-1:1);
 function renderMeas(){
- const M=D.meas.filter(x=>num(x.kilo)).sort((a,b)=>a.d<b.d?-1:1),s=$('mSvg'),f=$('mFig');
- const l=D.meas[D.meas.length-1];$('mLast').textContent=l?[l.kilo?l.kilo+' kg':'',l.bel?'bel '+l.bel+' cm':''].filter(Boolean).join(' · '):'';
- {const by=k=>D.meas.filter(x=>num(x[k])).sort((a,b)=>a.d<b.d?-1:1),ch=[];[['kilo','kg',''],['bel','cm','bel ']].forEach(([k,u,p])=>{const L=by(k);if(L.length>1){const d=num(L[L.length-1][k])-num(L[0][k]);ch.push(p+(d>0?'+':d<0?'−':'')+fmtK(Math.abs(d))+' '+u)}});
-  const c=$('mChg');if(c){c.hidden=!ch.length;c.innerHTML=ch.length?'İlk ölçümden beri: <b>'+ch.join(' · ')+'</b>':''}}
- if(M.length<2){f.style.height='auto';s.style.display='none';if(!f.querySelector('p'))f.insertAdjacentHTML('beforeend','<p class="sm mut" style="margin:0 0 6px">İki ölçüm girince kilo grafiğin çizilir.</p>');return}
+ const s=$('mSvg'),f=$('mFig');
+ if(!mSel||!mBy(mSel).length)mSel=(MK.find(m=>mBy(m[0]).length>1)||MK.find(m=>mBy(m[0]).length)||MK[0])[0];
+ const last=D.meas.slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('mLast').textContent=last?'son: '+fmtD(last.d):'';
+ $('mGrid').innerHTML=MK.map(([k,n,u,good])=>{const L=mBy(k),v=L.length?num(L[L.length-1][k]):0,d=L.length>1?num(L[L.length-1][k])-num(L[0][k]):0,cls=!d?'':(good&&Math.sign(d)===good?'ok':good?'bad':'');
+  return `<button class="mt" data-mk="${k}" aria-pressed="${k===mSel}"><small>${n}</small><b>${v?fmtK(v):'—'}<em>${v?' '+u:''}</em></b><i class="${cls}">${d?(d>0?'▲ ':'▼ ')+fmtK(Math.abs(d)):L.length?'ilk ölçüm':'boş'}</i></button>`}).join('');
+ const om=mBy('omuz'),bl=mBy('bel'),c=$('mChg');
+ if(om.length&&bl.length){const r=num(om[om.length-1].omuz)/num(bl[bl.length-1].bel);c.hidden=false;c.innerHTML=`Omuz / bel oranı: <b>${r.toFixed(2).replace('.',',')}</b> · atletik görünümde genelde 1,4 ve üstü. Bel inceldikçe ve omuz genişledikçe yükselir.`}else c.hidden=true;
+ const def=MK.find(m=>m[0]===mSel),M=mBy(mSel);
+ if(M.length<2){f.style.height='auto';s.style.display='none';f.querySelector('p')?.remove();f.insertAdjacentHTML('beforeend',`<p class="sm mut" style="margin:0 0 6px">${M.length?def[1]+' için ikinci ölçümü girince grafik çizilir.':'Ölçülerini girince burada grafik çizilir.'}</p>`);return}
  f.style.height='';s.style.display='';f.querySelector('p')?.remove();
- const W=f.clientWidth||300,H=f.clientHeight||170,v=M.map(x=>num(x.kilo)),lo=Math.min(...v)-1,hi=Math.max(...v)+1,X=i=>8+i*(W-16)/(M.length-1),Y=x=>H-26-(x-lo)/(hi-lo)*(H-56);
+ const W=f.clientWidth||300,H=f.clientHeight||170,v=M.map(x=>num(x[mSel])),lo=Math.min(...v)-1,hi=Math.max(...v)+1,X=i=>8+i*(W-16)/(M.length-1),Y=x=>H-26-(x-lo)/(hi-lo)*(H-56);
  const pts=v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' '),li=v.length-1;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
- s.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".18"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gf)" points="${X(0)},${H-26} ${pts} ${X(li)},${H-26}"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round" points="${pts}"/><circle cx="${X(li)}" cy="${Y(v[li])}" r="5" fill="var(--ac)"/><text x="${X(0)}" y="${H-6}" font-size="12" fill="var(--mut)">${esc(fmtD(M[0].d))}</text><text x="${X(li)}" y="${H-6}" font-size="12" fill="var(--mut)" text-anchor="end">${esc(fmtD(M[li].d))}</text>`;
+ s.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".18"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gf)" points="${X(0)},${H-26} ${pts} ${X(li)},${H-26}"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round" points="${pts}"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="${i===li?5:2.6}" fill="var(--ac)"/>`).join('')}<text x="${Math.min(X(li),W-8)}" y="${Y(v[li])-11}" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="end">${fmtK(v[li])} ${def[2]}</text><text x="${X(0)}" y="${H-6}" font-size="12" fill="var(--mut)">${esc(fmtD(M[0].d))}</text><text x="${X(li)}" y="${H-6}" font-size="12" fill="var(--mut)" text-anchor="end">${esc(fmtD(M[li].d))}</text>`;
 }
+$('mGrid').onclick=e=>{const b=e.target.closest('[data-mk]');if(!b)return;mSel=b.dataset.mk;renderMeas()};
+function measParse(t){const o={},T=String(t).toLocaleLowerCase('tr-TR');
+ const A=[['kilo',/kilo|ağırlık|agirlik|kg/],['gogus',/göğüs|gögüs|göğus|gogus/],['omuz',/omuz/],['kol',/kol|pazı|pazi/],['bel',/bel/],['kalca',/kalça|kalca/],['bacak',/bacak|uyluk/]];
+ T.split(/[\n,;]+/).forEach(line=>{const m=line.match(/(\d+(?:[.,]\d+)?)/);if(!m)return;const lab=line.slice(0,m.index);for(const [k,re] of A)if(re.test(lab)&&!(k in o)){o[k]=num(m[1]);break}});
+ if(Object.keys(o).length<2){const re=/(kilo|ağırlık|göğüs|gogus|omuz|kol|pazı|bel|kalça|kalca|bacak|uyluk)[^\d]{0,8}(\d+(?:[.,]\d+)?)/g;let m;while((m=re.exec(T))){const k=A.find(a=>a[1].test(m[1]));if(k&&!(k[0] in o))o[k[0]]=num(m[2])}}
+ return o}
+function measSheet(){const td=D.meas.find(x=>x.d===today())||{},prev=k=>{const L=mBy(k).filter(x=>x.d!==today());return L.length?num(L[L.length-1][k]):0};
+ openSheet(`<div class="eyb">Vücut</div><h2>Bugünün ölçüleri</h2><p class="sm mut" style="margin:0">Bilmediklerini boş bırak. Gri sayılar bir önceki ölçümün.</p>
+  <form class="mfrm" id="mF">${MK.map(([k,n,u])=>`<label class="f">${n} · ${u}<input class="t" name="${k}" type="text" inputmode="decimal" autocomplete="off" value="${td[k]!=null?fmtK(td[k]):''}" placeholder="${prev(k)?fmtK(prev(k)):''}"></label>`).join('')}
+  <details class="mpaste"><summary>Ya da yazıdan yapıştır</summary><textarea id="mPT" rows="3" placeholder="Göğüs 116&#10;Omuz 122&#10;Kol 38…"></textarea><button type="button" class="btn g sm" id="mPB">Kutuları doldur</button></details>
+  <button class="btn">Kaydet</button></form>
+  <details class="mhow"><summary>Nereden ölçülür?</summary><ul><li><b>Göğüs:</b> meme ucu hizasından, kollar yanda, nefesi verince.</li><li><b>Omuz:</b> iki omzun en geniş yerinden, tam çevre.</li><li><b>Kol:</b> pazının en kalın yeri, hep aynı şekilde (gevşek ya da kasılı).</li><li><b>Bel:</b> göbek hizasından, karnı içeri çekmeden, nefesi verince.</li><li><b>Kalça:</b> kalçanın en geniş yerinden.</li><li><b>Bacak:</b> uyluğun en kalın yeri, kasığın biraz altı.</li></ul><p class="sm mut" style="margin:6px 0 0">En doğrusu: haftada bir, sabah, aç karnına, hep aynı yerden ölçmek.</p></details>`)}
+$('mAdd').onclick=measSheet;
+document.addEventListener('click',e=>{if(e.target.id!=='mPB')return;const o=measParse($('mPT').value),f=$('mF');let n=0;for(const k in o){const i=f.elements[k];if(i&&o[k]>0){i.value=fmtK(o[k]);n++}}toast(n?n+' ölçü dolduruldu, kontrol edip Kaydet\'e bas':'Yazıda ölçü bulamadım');if(n)$('mPT').closest('details').open=false});
+document.addEventListener('submit',e=>{if(e.target.id!=='mF')return;e.preventDefault();const f=e.target,o={d:today()};let n=0;
+ MK.forEach(([k])=>{const v=num(f.elements[k].value);if(v>0&&v<1000){o[k]=v;n++}});
+ const old=D.meas.find(x=>x.d===o.d);if(!n&&!old){toast('En az bir ölçü gir');return}
+ D.meas=D.meas.filter(x=>x.d!==o.d);if(n)D.meas.push(o);D.meas.sort((a,b)=>a.d<b.d?-1:1);save();closeSheet();renderProgress();toast(n?n+' ölçü kaydedildi':'Bugünün ölçüleri silindi')});
 const mro=new ResizeObserver(()=>{if(!$('v-ilerleme').hidden)renderMeas()});mro.observe($('mFig'));
-$('mForm').onsubmit=e=>{e.preventDefault();const k=num($('mKg').value),b=num($('mBel').value);if(!k&&!b)return;const o={d:today()};if(k)o.kilo=k;if(b)o.bel=b;D.meas=D.meas.filter(x=>x.d!==o.d);D.meas.push(o);save();$('mKg').value='';$('mBel').value='';renderProgress();toast('Ölçüm eklendi')};
 
 /* ---------- COACH ---------- */
 const ACC={lime:{n:'Neon yeşil',ac:'#c6f432',ac2:'#a6dd18',acl:'#dcff5c',r:'198,244,50',on:'#0b0e08'},red:{n:'Kırmızı',ac:'#ff4a3d',ac2:'#d9261b',acl:'#ff7a6e',r:'255,74,61',on:'#ffffff'},orange:{n:'Turuncu',ac:'#ff9f2e',ac2:'#e87400',acl:'#ffbd66',r:'255,159,46',on:'#1a0e00'},blue:{n:'Mavi',ac:'#4aa3ff',ac2:'#1f73e0',acl:'#7cc0ff',r:'74,163,255',on:'#ffffff'},violet:{n:'Mor',ac:'#a98bff',ac2:'#7b5cf0',acl:'#c4b0ff',r:'169,139,255',on:'#0e0a1c'},chalk:{n:'Tebeşir beyazı',ac:'#f2f4f3',ac2:'#c9cdcf',acl:'#ffffff',r:'242,244,243',on:'#0a0c10'}};
@@ -1920,7 +1952,7 @@ function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'
  const W=Math.max(a.wipe||0,b.wipe||0),fresh=X=>(X.wipe||0)>=W,del=new Set([...a.del,...b.del].map(String));M.del=[...del].slice(-3000);M.wipe=W;
  const seen=new Map();[B,O].forEach(X=>X.ses.forEach(x=>{const k=String(x.id||x.at||x.d+x.title);if(seen.has(k)||del.has(String(x.id)))return;if(!fresh(X)&&(x.at||x.id||0)<=W)return;seen.set(k,x)}));
  M.ses=[...seen.values()].sort((x,y)=>(x.at||x.id||0)-(y.at||y.id||0));
- const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{if(!mk.has(x.d))mk.set(x.d,x)}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
+ const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{mk.set(x.d,Object.assign({},x,mk.get(x.d)||{}))}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
  for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
  M.bg=[...new Set([...B.bg,...O.bg])];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
 function ghUI(msg,bad){const c=$('ghCard');if(!c)return;const on=!!SY.gid;$('ghOff').hidden=on;$('ghOn').hidden=!on;$('ghSt').textContent=on?(bad?'sorun var':'açık'):'';
