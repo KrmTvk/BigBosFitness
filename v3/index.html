@@ -252,7 +252,11 @@ main{padding-top:14px}
 .atc button{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--s2);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .atc button i{width:9px;height:9px;border-radius:50%;background:var(--ac)}
 .atc button i.z{background:var(--s3)}
-.atc button i.r{background:linear-gradient(160deg,#ff8a7a,#e8323a 55%,#a3121e)}
+.atc button i.r{background:var(--ac)}
+.atsw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.atsw.b{background:linear-gradient(160deg,#b8323a,#560a13)}.atsw.k{background:linear-gradient(160deg,#ffb7a9,#ec4249)}.atsw.g{background:none;border:2px solid var(--ac)}
+.atsz{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:3px}
+.atsz.b{background:#7a1119;color:#ffd9d4}.atsz.k{background:#ff8a7e;color:#3a0508}
 .atm .skf{opacity:.42}
 .atc button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
 .atd{margin-top:14px;background:var(--s2);border-radius:20px;padding:16px;display:grid;gap:12px;border:1px solid rgba(var(--acr),.25)}
@@ -760,18 +764,20 @@ function skelSvg(side,sel){const B='#e9e3d3',O='#9c9482',K='#0b0d11';
   +g('pelv',mir(fill('M1076 640C1046 606 996 600 986 640C980 682 1006 712 1024 726C1038 742 1056 756 1078 762Z'),1086)+fill('M1068 636H1104L1098 712L1086 744L1074 712Z'))
   +mir(limbs(724),1086)+`</svg>`}
 
+const BIGM=new Set(['gog','sir','trp','bel','glu','qua','ham','add']);
 function comboSvg(side,V,sel,bsel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#171c23" stroke="#232a33" stroke-width="2"/>`).join('');
  const gr=(id,a,b,c)=>`<linearGradient id="${id}${side}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
- const defs=`<defs>${gr('mA','#ff8a7a','#f0343c','#b3121e')}${gr('mD','#c4474a','#9a2229','#62101a')}${gr('mS','#ffc2ad','#ff5a50','#d41c26')}<pattern id="mF${side}" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(78)"><rect width="2.2" height="9" fill="#2a0408" fill-opacity=".16"/></pattern></defs>`;
- let base='',m='',fib='';
+ const defs=`<defs>${gr('mB','#b8323a','#8a1420','#560a13')}${gr('mK','#ffb7a9','#ff7468','#ec4249')}<pattern id="mF${side}" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(78)"><rect width="2.2" height="9" fill="#2a0408" fill-opacity=".14"/></pattern></defs>`;
+ let base='',m='',fib='',ring='';
  for(const slug in BHP[side]){const k=BHM[slug];if(!k)continue;const v=V[k]||0,on=sel===k,fade=sel&&!on;
-  const fill=on?`fill="url(#mS${side})"`:v>0?`fill="url(#mA${side})" fill-opacity="${fade?.4:.62+.38*v}"`:`fill="url(#mD${side})" fill-opacity="${fade?.4:.95}"`;
-  const st=on?'stroke="var(--ac)" stroke-width="6"':'stroke="#3d070d" stroke-width="2"';
+  const fill=`fill="url(#m${BIGM.has(k)?'B':'K'}${side})"${fade?' fill-opacity=".35"':''}`;
+  const st=on?'stroke="#fff" stroke-width="7"':'stroke="#2c0408" stroke-width="2"';
   for(const d of BHP[side][slug]){
-   base+=`<path data-atl="${k}" d="${d}" fill="#5e0e17" stroke="#5e0e17" stroke-width="20" stroke-linejoin="round"/>`;
+   base+=`<path data-atl="${k}" d="${d}" fill="#33060b" stroke="#33060b" stroke-width="20" stroke-linejoin="round"/>`;
    m+=`<path data-atl="${k}" ${fill} ${st} d="${d}"/>`;
-   fib+=`<path data-atl="${k}" fill="url(#mF${side})" d="${d}"/>`}}
- return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${CVB[side]}"$1>${defs}${sil}<g class="skf">`).replace('</svg>',`</g>${base}${m}${fib}</svg>`)}
+   fib+=`<path data-atl="${k}" fill="url(#mF${side})" d="${d}"/>`;
+   if(v>0&&!on)ring+=`<path data-atl="${k}" fill="none" stroke="var(--ac)" stroke-opacity="${fade?.3:atS.mode==='t'?.9:.3+.6*v}" stroke-width="3.5" stroke-linejoin="round" d="${d}"/>`}}
+ return skelSvg(side,bsel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${CVB[side]}"$1>${defs}${sil}<g class="skf">`).replace('</svg>',`</g>${base}${m}${fib}${ring}</svg>`)}
 const CVB={f:'40 82 648 1272',b:'760 82 648 1274'};
 function boneSvg(side,sel){const sil=Object.values(BHP[side]).flat().map(d=>`<path d="${d}" fill="#1a2028" stroke="#262e38" stroke-width="2"/>`).join('');
  return skelSvg(side,sel).replace(/<svg viewBox="[^"]*"([^>]*)>/,`<svg viewBox="${BVB[side]}"$1>${sil}`)}
@@ -830,7 +836,7 @@ function atDetail(k){const a=ATLK[k];if(!a)return '';const [key,g,ad,lat,grp,sid
  const mine=[];if(g){PROG().forEach(d=>d.ex.forEach(e=>{if((musOne('s',e[0])[g]||0)>=.7&&!mine.includes(e[0]))mine.push(e[0])}));evpCur().x.forEach(x=>{if((TWM[x[0]]||{})[g]>=.7){const n=TW[x[0]].n;if(!mine.includes(n))mine.push(n)}})}
  const lib=g&&LIB?LIB.filter(x=>x.c!=='s'&&x.m&&x.m[g]===1&&!mine.includes(x.t)).slice(0,4).map(x=>x.t||x.n):(sug||[]);
  const today=atS.mode==='t'?anList(atS.kind).filter(n=>g&&(musOne(atS.kind,n)[g]||0)>0).map(n=>atS.kind==='s'?n:TW[n].n):[];
- return `<div class="atd" id="atd"><div><h3>${esc(ad)}</h3><div class="lat">${esc(lat)} · ${side==='fb'?'önden ve arkadan':side==='f'?'önden':'arkadan'} görünür</div></div>
+ return `<div class="atd" id="atd"><div><h3>${esc(ad)}<span class="atsz ${BIGM.has(key)?'b':'k'}">${BIGM.has(key)?'Büyük kas':'Küçük kas'}</span></h3><div class="lat">${esc(lat)} · ${side==='fb'?'önden ve arkadan':side==='f'?'önden':'arkadan'} görünür</div></div>
  <div class="atr"><span class="ati">📍</span><div><b>Nerede</b>${esc(yer)}</div></div>
  <div class="atr"><span class="ati">⚙️</span><div><b>Ne işe yarar</b>${esc(is)}</div></div>
  <div class="atr"><span class="ati">📈</span><div><b>Ne kadar sürede gelişir</b>Düzenli antrenmanla yaklaşık:<div class="tl3"><div><small>Güç artışı</small><b>${esc(gel[0])}</b></div><div><small>Gözle görülür</small><b>${esc(gel[1])}</b></div><div><small>Belirgin değişim</small><b>${esc(gel[2])}</b></div></div></div></div>
@@ -852,7 +858,7 @@ function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)r
  const V=atVals(),sel=atS.sel,groups=['Üst','Kol','Gövde','Bacak'];
  box.innerHTML=lay+`<div class="atabs sm2" role="group" aria-label="Görünüm"><button data-atm="t" aria-pressed="${atS.mode==='t'}">Bugün çalışanlar</button><button data-atm="a" aria-pressed="${atS.mode==='a'}">Tüm kaslar</button></div>
  <div class="atm"><div>${comboSvg('f',V,sel,atS.bone)}Önden</div><div>${comboSvg('b',V,sel,atS.bone)}Arkadan</div></div>
- <p class="atleg">${atS.mode==='t'?'Parlak kırmızı: bugünkü programın çalıştırdığı kaslar; koyu kırmızı: bugün dinlenenler.':'Kırmızı ne kadar parlaksa, bu hafta o kas için o kadar çok set yaptın.'} Kaslara ya da görünen kemiklere (kafatası, eller, dizler, ayaklar) dokun.</p>
+ <p class="atleg"><span class="atsw b"></span>Koyu kırmızı: büyük kaslar · <span class="atsw k"></span>Açık kırmızı: küçük kaslar<br><span class="atsw g"></span>${atS.mode==='t'?'Yeşil çerçeve: bugünkü programın çalıştırdığı kaslar.':'Yeşil çerçeve ne kadar belirginse, bu hafta o kasa o kadar çok set yaptın.'} Kaslara ya da görünen kemiklere (kafatası, eller, dizler, ayaklar) dokun.</p>
  ${sel?atDetail(sel):atS.bone?boneDetail(atS.bone):''}
  <div class="atg">${groups.map(gr=>`<h4>${gr==='Üst'?'Üst gövde':gr}</h4><div class="atc">${ATL.filter(a=>a[4]===gr).map(a=>`<button data-atl="${a[0]}" aria-pressed="${sel===a[0]}"><i class="${V[a[0]]?'r':'z'}"></i>${esc(a[2])}</button>`).join('')}</div>`).join('')}</div>`;
  if(sel){const d=$('atd');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
