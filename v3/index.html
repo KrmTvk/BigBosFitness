@@ -1171,8 +1171,8 @@ const TI={wu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 6
 const durS=a=>{const t=a.reduce((x,y)=>x+y[1],0);return t<60?t+' sn':Math.round(t/60)+' dk'};
 const QI={hf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',fe:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>',an:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 9l5 1 5-1M9.5 21l2.5-7 2.5 7"/></svg>',ed:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
 function qaHtml(k){const f=feelT(),w=live['wu'+k],c=live['cd'+k],p=k==='e'?evpCur():null,fn=f?FEEL.find(x=>x[0]===f)[1]:'Nasılsın?';
- return (p&&p.tab?'':`<button class="pri" data-hf="${k}">${QI.hf}Eller serbest</button>`)+
-  `<button data-play="wu${k}" class="${w?'ok':''}">${w?QI.ok:TI.wu}Isınma${w?'':' · '+durS(WARM[k])}</button>`+
+ return `<button data-play="wu${k}" class="${w?'ok':''}">${w?QI.ok:TI.wu}Isınma${w?'':' · '+durS(WARM[k])}</button>`+
+  (p&&p.tab?'':`<button class="pri" data-hf="${k}">${QI.hf}Eller serbest</button>`)+
   `<button data-play="cd${k}" class="${c?'ok':''}">${c?QI.ok:TI.cd}Soğuma</button>`+
   (k==='e'?`<button data-kt class="${D.lvlT?'ok':''}">${TI.kt}Kademe testi</button>`:'')+
   `<button data-feel class="${f==='a'?'warn':f?'ok':''}">${QI.fe}${fn}</button>`+
