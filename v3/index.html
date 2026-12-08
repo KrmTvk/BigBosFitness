@@ -848,8 +848,7 @@ function atDetail(k){const a=ATLK[k];if(!a)return '';const [key,g,ad,lat,grp,sid
  ${g&&RINFO[g]?`<div class="atr"><span class="ati">💡</span><div><b>İpucu</b>${esc(RINFO[g])}</div></div>`:''}
  ${note?`<p class="note">${esc(note)}</p>`:''}
  <p class="note">Süreler yaklaşıktır; yaşa, beslenmeye, uykuya ve düzenli antrenmana göre değişir.</p></div>`}
-function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)return;const L=atS.lay;
- const lay=`<div class="atabs" role="group" aria-label="Katman"><button data-atlay="m" aria-pressed="${L==='m'}">💪 Kas + iskelet</button><button data-atlay="s" aria-pressed="${L==='s'}">🦴 Sadece iskelet</button></div>`;
+function renderAn(){const box=document.querySelector('#shb [data-at]');if(!box)return;atS.lay='m';const L='m',lay='';
  if(L==='s'){const sel=atS.bone,groups=['Baş','Gövde','Kol','Bacak'];
   box.innerHTML=lay+`<div class="atm"><div>${boneSvg('f',sel)}Önden</div><div>${boneSvg('b',sel)}Arkadan</div></div>
   <p class="atleg">Bir kemiğe dokun; adını, görevini ve hangi kasların bağlandığını gör.</p>${sel?boneDetail(sel):''}
@@ -866,7 +865,7 @@ function openAtlas(kind,mode){atS.kind=kind||'s';atS.mode=mode||'t';atS.sel=null
 document.addEventListener('click',e=>{const box=e.target.closest('#shb [data-at]');if(!box)return;
  const ly=e.target.closest('[data-atlay]');if(ly){atS.lay=ly.dataset.atlay;renderAn();return}
  const m=e.target.closest('[data-atm]');if(m){atS.mode=m.dataset.atm;atS.sel=null;renderAn();return}
- const gm=e.target.closest('[data-gomu]');if(gm){atS.lay='m';atS.sel=gm.dataset.gomu;renderAn();return}
+ const gm=e.target.closest('[data-gomu]');if(gm){atS.lay='m';atS.sel=gm.dataset.gomu;atS.bone=null;renderAn();return}
  const bn=e.target.closest('[data-bone]');if(bn){atS.bone=atS.bone===bn.dataset.bone?null:bn.dataset.bone;if(atS.lay==='m')atS.sel=null;renderAn();return}
  const t=e.target.closest('[data-atl]');if(t){atS.sel=atS.sel===t.dataset.atl?null:t.dataset.atl;atS.bone=null;renderAn()}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('an')){const v=e.target.open?1:0;if(+D.set.anO!==v){D.set.anO=v;save();['s','e'].forEach(k=>{const d=$(k+'An').querySelector('details');if(d&&d!==e.target)d.open=!!v})}}},true);
