@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261208202734">
+<meta name="bbf-v" content="20261208212852">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -386,6 +386,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div class="tabs2" id="sDays" aria-label="Salon günü"></div>
   <div class="view" id="sRun">
   <div class="hero2"><div class="ring sm" id="sRing"></div><div><div class="eyb" id="sEyb"></div><h1 id="sTitle"></h1><div class="meta" id="sMeta"></div></div></div>
+  <div class="flow" id="sFlow" role="group" aria-label="Antrenman akışı"></div>
   <div class="qa" id="sQa" role="toolbar" aria-label="Hızlı araçlar"></div>
   <div id="sTip"></div>
   <div class="view" id="sEx"></div>
@@ -398,6 +399,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div class="tabs2" id="eProgs" aria-label="Power Twister programı"></div>
   <div class="view" id="eRun">
   <div class="hero2"><div class="ring sm" id="eRing"></div><div><div class="eyb" id="eEyb"></div><h1 id="eTitle"></h1><div class="meta" id="eMeta"></div></div></div>
+  <div class="flow" id="eFlow" role="group" aria-label="Antrenman akışı"></div>
   <div class="qa" id="eQa" role="toolbar" aria-label="Hızlı araçlar"></div>
   <div id="eTip"></div>
   <div class="view" id="eEx"></div>
@@ -441,6 +443,17 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);gap:3px;align-items:stretch;margin:6px 0 10px}
+.fs{display:grid;justify-items:start;align-content:start;gap:3px;padding:10px 10px 10px;border-radius:18px;background:var(--s1);border:1px solid var(--s3);text-align:left;color:var(--ink);min-height:74px;transition:transform .15s}
+.fs:active{transform:scale(.97)}
+.fs i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--s3);color:var(--ink)}
+.fs i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fs b{font-size:14.5px;font-weight:700;line-height:1.15}.fs small{font-size:11.5px;color:var(--mut);line-height:1.2}
+.fs.ok{border-color:rgba(var(--acr),.4)}.fs.ok i{background:rgba(var(--acr),.18);color:var(--ac)}.fs.ok small{color:var(--ac)}
+.fs.now{background:linear-gradient(170deg,var(--acl) 0%,var(--ac) 55%,var(--ac2) 100%);border-color:transparent;color:var(--on);box-shadow:0 8px 22px -8px rgba(var(--acr),.6)}
+.fs.now i{background:var(--on);color:var(--ac)}.fs.now small{color:var(--on);opacity:.72}
+.fa{align-self:center;justify-self:center;color:var(--dim);font-size:18px;line-height:1}
+.fs.pulse,.ex.pulse{animation:finP 1.2s ease-out 2}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
 .pick button{display:grid;gap:4px;text-align:left;padding:18px 16px;border-radius:20px;background:var(--s2);color:var(--ink);border:1.5px solid rgba(var(--acr),.45);min-height:96px;align-content:end;transition:transform .15s,background .15s}
 .pick button:active{transform:scale(.97);background:rgba(var(--acr),.14)}.pick b{color:var(--ac)}
@@ -1171,11 +1184,17 @@ function feelHtml(){const f=feelT();return `<div class="feel"><div class="ch" st
 const TI={wu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 2 1.5 3 2.5 3 0-3-1-5.5.5-8.5z"/></svg>',cd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l14 10M19 7L5 17"/></svg>',kt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>'};
 const durS=a=>{const t=a.reduce((x,y)=>x+y[1],0);return t<60?t+' sn':Math.round(t/60)+' dk'};
 const QI={hf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',fe:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>',an:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 9l5 1 5-1M9.5 21l2.5-7 2.5 7"/></svg>',ed:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+function flowState(k){const p=k==='e'?evpCur():null,st=(k==='s'?live.s[sDay]:live.e[p.id])||{},list=k==='s'?PROG()[sDay].ex:p.x;
+ const all=!(p&&p.tab)&&list.length>0&&list.every((_,j)=>Array.isArray(st[j])&&st[j].length&&st[j].every(x=>x.k)),saved=sesOn(T0,k).length>0;
+ return {w:!!live['wu'+k],c:!!live['cd'+k],dn:anyTick(st),all,saved,tab:!!(p&&p.tab)}}
+function flowHtml(k){const f=flowState(k),two=f.all||f.saved,now=!f.w&&!f.dn&&!two?1:!two?2:!f.c?3:0;
+ const ic=(n,ok)=>`<i>${ok?CK:n}</i>`,cls=(n,ok)=>`fs${ok?' ok':''}${now===n?' now':''}`;
+ return `<button class="${cls(1,f.w)}" data-play="wu${k}">${ic(1,f.w)}<b>Isınma</b><small>${f.w?'Tamam':durS(WARM[k])}</small></button><span class="fa" aria-hidden="true">›</span>`+
+  `<button class="${cls(2,two)}" ${f.tab?'data-tabata':`data-hf="${k}"`}>${ic(2,two)}<b>Antrenman</b><small>${two?'Tamam':f.tab?'Tabata · 4 dk':'eller serbest'}</small></button><span class="fa" aria-hidden="true">›</span>`+
+  `<button class="${cls(3,f.c)}" data-play="cd${k}" id="${k}Cd">${ic(3,f.c)}<b>Soğuma</b><small>${f.c?'Tamam':durS(COOL[k])}</small></button>`}
+const pulseEl=el=>{if(!el)return;setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2600)},250)};
 function qaHtml(k){const f=feelT(),w=live['wu'+k],c=live['cd'+k],p=k==='e'?evpCur():null,fn=f?FEEL.find(x=>x[0]===f)[1]:'Nasılsın?';
- return `<button data-play="wu${k}" class="${w?'ok':''}">${w?QI.ok:TI.wu}Isınma${w?'':' · '+durS(WARM[k])}</button>`+
-  (p&&p.tab?'':`<button class="pri" data-hf="${k}">${QI.hf}Eller serbest</button>`)+
-  `<button data-play="cd${k}" class="${c?'ok':''}">${c?QI.ok:TI.cd}Soğuma</button>`+
-  (k==='e'?`<button data-kt class="${D.lvlT?'ok':''}">${TI.kt}Kademe testi</button>`:'')+
+ return (k==='e'?`<button data-kt class="${D.lvlT?'ok':''}">${TI.kt}Kademe testi</button>`:'')+
   `<button data-feel class="${f==='a'?'warn':f?'ok':''}">${QI.fe}${fn}</button>`+
   `<button data-anat="${k}">${QI.an}Anatomi</button>`+
   `<button data-${k==='s'?'sed':'eed'}>${QI.ed}Düzenle</button>`}
@@ -1212,7 +1231,7 @@ function renderSalon(){
  $('sEx').innerHTML=day.ex.length?cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  $('sRing').innerHTML=ring(dn,tot);$('sRing').classList.toggle('full',tot>0&&dn===tot);
  $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span><span>~${estMin(tot,+D.set.rS)} dk</span>`;
- $('sTip').innerHTML=doneCard('s')||(dayNote('s')+(sDay===todayIdx()&&recentWhy()?`<p class="note pickw">${recentWhy()}</p>`:'')+feelLine());$('sQa').innerHTML=qaHtml('s');
+ $('sTip').innerHTML=doneCard('s')||(dayNote('s')+(sDay===todayIdx()&&recentWhy()?`<p class="note pickw">${recentWhy()}</p>`:'')+feelLine());$('sQa').innerHTML=qaHtml('s');$('sFlow').innerHTML=flowHtml('s');
  $('sFin').innerHTML=`<textarea id="sNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="sDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
  saveLive();
 }
@@ -1229,7 +1248,7 @@ function renderEv(){
  $('eRun').hidden=eEdit;$('eEd').hidden=!eEdit;if(eEdit){renderEEd();return}
  const p=evpCur(),st=live.e[p.id]||(live.e[p.id]={});st.lv=st.lv||{};
  $('eEyb').textContent=(todayType()==='e'?'Bugün · ':'')+'Ev · Power Twister';$('eTitle').textContent=p.n;
- $('eTip').innerHTML=doneCard('e')||(dayNote('e')+feelLine());$('eQa').innerHTML=qaHtml('e');
+ $('eTip').innerHTML=doneCard('e')||(dayNote('e')+feelLine());$('eQa').innerHTML=qaHtml('e');$('eFlow').innerHTML=flowHtml('e');
  if(p.tab){const lv=p.x.map(x=>eLevel(x).lv);
   $('eEx').innerHTML=`<div class="card tab"><div class="ch" style="margin:0"><h3>8 tur · 20 sn çalış, 10 sn dinlen</h3></div><p class="sm mut" style="margin:0">Hareketler sırayla değişir. Çalışma süresince formu bozmadan olabildiğince çok tekrar yap.</p>
    <div>${p.x.map((x,i)=>`<div class="rw"><span>${esc(TW[x[0]].n)}</span><b>K${lv[i]}</b></div>`).join('')}</div>
@@ -1276,7 +1295,7 @@ function setsHandler(box,kind){
   if(r.k&&!allDone){const lastSet=st[j].every(x=>x.k),nx=lastSet?ex[j+1]:null,nm=nx?(kind==='s'?nx[0]:TW[nx[0]].n):'';
    startRest(kind==='s'?+D.set.rS:+D.set.rE,lastSet?(nm?'Sıradaki: '+nm:'Son hareket bitti'):'Dinlen · sıradaki set '+(i+2))}
   rer();
-  if(allDone){$('rSkip').click();const f=$(kind==='s'?'sFin':'eFin');if(f)setTimeout(()=>{f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.add('pulse');setTimeout(()=>f.classList.remove('pulse'),2600)},250);toast('Tüm setler bitti! Kaydetmeyi unutma 💪');return}
+  if(allDone){$('rSkip').click();if(!live['cd'+kind]){pulseEl($(kind+'Cd'));toast('Antrenman bitti! Şimdi soğuma',()=>{const c=$(kind+'Cd');c&&c.click()},'Başlat')}else{pulseEl($(kind==='s'?'sFin':'eFin'));toast('Tüm setler bitti! Kaydetmeyi unutma 💪')}return}
   if(r.k&&+D.set.auto&&st[j].every(x=>x.k)){const n=box.querySelector(`[data-j="${j+1}"]`);if(n)setTimeout(()=>n.scrollIntoView({behavior:'smooth',block:'start'}),250)}
  });
 }
@@ -1363,7 +1382,9 @@ $('plX').onclick=()=>plEnd(false);
 $('plS').onclick=()=>{if(PL)plGo(PL.i+1)};
 $('plP').onclick=()=>{if(!PL)return;if(PL.paused){PL.end=Date.now()+PL.left*1000;PL.paused=false;$('plP').textContent='Duraklat'}else{PL.left=Math.max(0,Math.ceil((PL.end-Date.now())/1000));PL.paused=true;$('plP').textContent='Devam'}PL.last=-1;plDraw()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){const v=b.dataset.play,kind=v.slice(2),wu=v.startsWith('wu'),L=(wu?WARM:COOL)[kind];
-  play({title:wu?'Isınma':'Soğuma',steps:L,onDone:()=>{live[v]=1;saveLive();renderSalon();renderEv();toast(wu?'Isındın, hadi başlayalım':'Soğuma tamam, eline sağlık')}});return}
+  play({title:wu?'Isınma':'Soğuma',steps:L,onDone:()=>{live[v]=1;saveLive();renderSalon();renderEv();const f=flowState(kind);
+   if(wu){toast('Isındın, hadi başlayalım');const ex=$(kind==='s'?'sEx':'eEx');ex&&ex.querySelector('.ex')&&pulseEl(ex.querySelector('.ex'))}
+   else if(f.dn&&!f.saved){toast('Soğuma tamam! Şimdi antrenmanı kaydet');pulseEl($(kind==='s'?'sFin':'eFin'))}else toast('Soğuma tamam, eline sağlık')}});return}
  if(e.target.closest('[data-tabata]')){const p=EVPL().find(x=>x.tab)||EVP.find(x=>x.tab),lv=p.x.map(x=>eLevel(x).lv),steps=[['Hazırlan',10,'r']];
   for(let r=0;r<8;r++){const j=r%p.x.length;steps.push([TW[p.x[j][0]].n+' · K'+lv[j],20]);if(r<7)steps.push(['Dinlen',10,'r'])}
   play({title:'Tabata',steps,onDone:()=>{D.ses.push({id:Date.now(),t:'e',tab:1,d:T0,at:Date.now(),min:4,title:'Power Twister · Tabata 4 dk',ex:p.x.map((x,j)=>({n:TW[x[0]].n,k:x[0],lvl:lv[j],sets:[{r:0},{r:0},{r:0},{r:0}]}))});save();finished('Tabata tamamlandı',D.ses[D.ses.length-1].id)}});return}
@@ -1406,7 +1427,7 @@ function hfDone(reps){if(!HF||HF.phase==='rest'||HF.phase==='done')return;const 
  HF.phase='rest';HF.dur=HF.kind==='s'?+D.set.rS:+D.set.rE;HF.end=Date.now()+HF.dur*1000;HF.last=-1;
  say(`Set tamam. ${HF.dur} saniye dinlen.${newEx?' Sıradaki hareket: '+hfInfo().n+'.':''}`,true);hfUI()}
 function hfSkip(){if(!HF)return;if(HF.phase==='rest'){hush();hfPrep();return}if(HF.phase==='done')return;const nx=hfNext(HF.j,HF.i+1);if(!nx){hfFinish();return}HF.j=nx.j;HF.i=nx.i;hfPrep()}
-function hfFinish(){HF.phase='done';HF.last=-1;say('Antrenman bitti. Harika iş çıkardın. Kaydetmeyi unutma.',true);hfUI()}
+function hfFinish(){HF.phase='done';HF.last=-1;const k0=HF.kind,cd=!live['cd'+k0];say(cd?'Antrenman bitti, harika iş çıkardın. Şimdi soğuma.':'Antrenman bitti. Harika iş çıkardın. Kaydetmeyi unutma.',true);if(cd)setTimeout(()=>{if(HF&&HF.phase==='done'&&HF.kind===k0){hfClose();const c=$(k0+'Cd');if(c)c.click()}},4200);hfUI()}
 function hfLoop(){if(!HF||HF.paused||HF.phase==='done')return;const now=Date.now(),x=hfInfo();
  if(HF.phase==='work'&&!x.sec){if(now>=HF.next&&HF.n<x.tg){HF.n++;HF.next=now+(+D.set.tmp||2500);if(+D.set.voice)say(String(HF.n),true);else tickS();hfUI();if(HF.n>=x.tg){HF.phase='hold';setTimeout(()=>{if(HF&&HF.phase==='hold'){HF.phase='work';hfDone(HF.n)}},800)}}return}
  if(HF.phase==='hold')return;
@@ -1435,7 +1456,12 @@ $('hfP').onclick=()=>hfPause();
 $('hfSk').onclick=hfSkip;
 $('hfM').onclick=()=>{if(!HF)return;if(HF.paused)hfPause(false);const ph=HF.phase;if(ph==='work'||ph==='hold'){HF.phase='work';hfDone(HF.n)}else if(ph==='rest'){hush();hfPrep()}else if(ph==='prep'){hfWork()}else{const k=hfClose();setTimeout(()=>{show(k==='s'?'salon':'ev');const b=$(k==='s'?'sDone':'eDone');if(b&&!b.disabled)b.click()},320)}};
 $('hfTp').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b)return;D.set.tmp=Math.max(1500,Math.min(4000,(+D.set.tmp||2500)+(+b.dataset.tp)*250));save();hfUI()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hf]');if(b)hfStart(b.dataset.hf)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hf]');if(b)startFlow(b.dataset.hf)});
+function startFlow(k){const f=flowState(k);if(f.w||f.dn||f.all){hfStart(k);return}
+ openSheet(`<div class="eyb">Antrenman</div><h2>Önce ısınalım mı?</h2><p class="sm mut" style="margin:0">Isınma ${durS(WARM[k])} sürer. Bitince antrenman eller serbest modda kendiliğinden başlar, sonunda da soğuma gelir.</p><div class="bts"><button class="btn" data-wuthen="${k}">Isınmayla başla</button><button class="btn g" data-nowu="${k}">Isınmadan başla</button></div>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wuthen]'),b=e.target.closest('[data-nowu]');if(!a&&!b)return;const k=a?a.dataset.wuthen:b.dataset.nowu;closeSheet();
+ if(b){hfStart(k);return}
+ play({title:'Isınma',steps:WARM[k],onDone:()=>{live['wu'+k]=1;saveLive();renderSalon();renderEv();toast('Isındın! Antrenman başlıyor');setTimeout(()=>hfStart(k),900)}})});
 function hfCmd(t){if(!HF)return;t=String(t).toLocaleLowerCase('tr-TR');
  if(/bitti/.test(t))$('hfM').click();
  else if(/atla|sonraki|geç/.test(t))hfSkip();
