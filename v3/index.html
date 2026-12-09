@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261209163328">
+<meta name="bbf-v" content="20261209164418">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -73,7 +73,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 @media (max-width:360px){.dd{height:60px;border-radius:17px}.dd small{font-size:11px}}
 </style>
 <header class="top"><div class="wrap">
- <div class="tr"><div><div class="date"><span id="today"></span> · <b><span id="wkN">0</span>/<span id="wkG">0</span> bu hafta</b></div><h1 class="hi" aria-label="BigBos Fitness"><span class="s1" id="hi">İyi günler</span><span class="s2" aria-hidden="true">BigBos <b>Fitness</b></span></h1></div><div class="trr"><button class="gear" id="gearB" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button><div class="bbf" aria-hidden="true"><span class="l1">BBF</span><span class="l2">💪</span></div></div></div>
+ <div class="tr"><div><div class="date"><span id="today"></span> · <b><span id="wkN">0</span>/<span id="wkG">0</span> bu hafta</b></div><h1 class="hi" aria-label="BigBos Fitness"><span class="s1" id="hi">İyi günler</span><span class="s2" aria-hidden="true">BigBos <b>Fitness</b></span></h1></div><div class="bbf" aria-hidden="true"><span class="l1">BBF</span><span class="l2">💪</span></div></div>
  <div class="week" id="week"></div>
 
 </div></header>
@@ -445,6 +445,29 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+/* compact 6-tab bar */
+.nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;padding:5px!important;border-radius:24px!important}
+.nav a{gap:2px!important;padding:6px 0 5px!important;font-size:10px!important;border-radius:18px!important;letter-spacing:-.02em}
+.nav svg{width:20px!important;height:20px!important}
+.rest{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+/* light theme */
+html:root[data-theme=light]{color-scheme:light;--bg:#f3f4f6;--s1:#ffffff;--s2:#eef0f3;--s3:#dde1e7;--line:#e5e8ec;--ink:#15181d;--mut:#5b626d;--dim:#868d98}
+html[data-theme=light] body{background:radial-gradient(90% 40% at 0% 0%,rgba(var(--acr),.10),transparent 70%) no-repeat,var(--bg)}
+html[data-theme=light] .card,html[data-theme=light] .tdy,html[data-theme=light] .ex{box-shadow:0 1px 2px rgba(20,24,30,.05),0 8px 24px -14px rgba(20,24,30,.18)}
+html[data-theme=light] .nav{background:rgba(255,255,255,.86)!important;border-color:rgba(0,0,0,.06)!important;box-shadow:0 10px 30px -12px rgba(20,24,30,.28)!important}
+html[data-theme=light] .dd:not(.td):not(.r),html[data-theme=light] .wat{background:rgba(0,0,0,.03)}
+html[data-theme=light] .tdy .bar{background:rgba(0,0,0,.08)}
+html[data-theme=light] .exnb{background:rgba(0,0,0,.03)}
+html[data-theme=light] .cn p,html[data-theme=light] .ldet ol{color:var(--ink)}
+html[data-theme=light] .cp-h{border-bottom-color:rgba(0,0,0,.08)}html[data-theme=light] .cp-f{border-top-color:rgba(0,0,0,.08)}
+html[data-theme=light] .rest span{color:#c5cad2}html[data-theme=light] .rest button{border-color:rgba(255,255,255,.25)}
+html[data-theme=light] .tgl::after{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+html[data-theme=light] .tired,html[data-theme=light] .kcw,html[data-theme=light] .kcprev small.w,html[data-theme=light] .brn b{color:#b85c00}
+html[data-theme=light] .tired.kn,html[data-theme=light] .mt i.bad,html[data-theme=light] .edb .del,html[data-theme=light] .qa .warn{color:#c9362c}
+html[data-theme=light] .qa .warn svg{stroke:#c9362c}html[data-theme=light] .qa .warn{border-color:#f1c3bf}
+html[data-theme=light] .btn.dg{color:#c9362c;border-color:#efbdb8}
+html[data-theme=light] .heat i.e{background:#b5bac2}html[data-theme=light] .heat i.k{box-shadow:inset 0 0 0 2px #9aa0a9}
+html[data-theme=light] .sh{background:rgba(20,24,30,.35)}
 .trr{display:flex;align-items:center;gap:10px}
 .gear{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--s3);color:var(--mut)}
 .gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.gear.on{color:var(--ac);border-color:rgba(var(--acr),.5)}
@@ -666,6 +689,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
  <section class="view" id="v-ayar" hidden>
   
   <div class="card"><div class="ch"><h3>Görünüm</h3></div>
+   <div class="set col"><span>Tema<small id="thN"></small></span><div class="segc" id="thSeg"><button data-v="d">Koyu</button><button data-v="l">Açık</button><button data-v="a">Otomatik</button></div></div>
    <div class="set col"><span>Vurgu rengi<small id="acN"></small></span><div class="sw" id="acSw" role="group" aria-label="Vurgu rengi"></div></div>
    <div class="set col"><span>Yazı boyutu</span><div class="segc" id="fsSeg"><button data-v="s">Küçük</button><button data-v="m">Normal</button><button data-v="l">Büyük</button></div></div>
    <div class="set col"><span>Hareket fotoğrafları<small>Dokununca tam ekranda her zaman renkli açılır.</small></span><div class="segc" id="phSeg"><button data-v="bw">Siyah-beyaz</button><button data-v="c">Renkli</button></div></div>
@@ -769,7 +793,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Bugün</a>
  <a href="#salon" data-v="salon"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Salon</a>
  <a href="#ev" data-v="ev"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M9.5 20v-5h5v5"/></svg>Ev</a>
- <a href="#fizik" data-v="fizik"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Fizik Tedavi</a> <a href="#ilerleme" data-v="ilerleme"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>İlerleme</a>
+ <a href="#fizik" data-v="fizik"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Fizik Tedavi</a> <a href="#ilerleme" data-v="ilerleme"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-7"/></svg>İlerleme</a> <a href="#ayar" data-v="ayar"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Ayarlar</a>
  </nav>
 
 <script>
@@ -2003,8 +2027,13 @@ document.addEventListener('submit',e=>{if(e.target.id!=='mF')return;e.preventDef
 const mro=new ResizeObserver(()=>{if(!$('v-ilerleme').hidden)renderMeas()});mro.observe($('mFig'));
 
 /* ---------- COACH ---------- */
+const ACCL={lime:{ac:'#5b8f00',ac2:'#477300',acl:'#78b40e',r:'91,143,0',on:'#ffffff'},red:{ac:'#dc3328',ac2:'#b81f16',acl:'#ef5a4f',r:'220,51,40',on:'#ffffff'},orange:{ac:'#dc7300',ac2:'#b85f00',acl:'#f29226',r:'220,115,0',on:'#ffffff'},blue:{ac:'#1f6fdb',ac2:'#1557b3',acl:'#4a91ef',r:'31,111,219',on:'#ffffff'},violet:{ac:'#6f4fe6',ac2:'#5636c9',acl:'#9078f7',r:'111,79,230',on:'#ffffff'},chalk:{ac:'#22262d',ac2:'#0f1215',acl:'#3d434d',r:'34,38,45',on:'#ffffff'}};
 const ACC={lime:{n:'Neon yeşil',ac:'#c6f432',ac2:'#a6dd18',acl:'#dcff5c',r:'198,244,50',on:'#0b0e08'},red:{n:'Kırmızı',ac:'#ff4a3d',ac2:'#d9261b',acl:'#ff7a6e',r:'255,74,61',on:'#ffffff'},orange:{n:'Turuncu',ac:'#ff9f2e',ac2:'#e87400',acl:'#ffbd66',r:'255,159,46',on:'#1a0e00'},blue:{n:'Mavi',ac:'#4aa3ff',ac2:'#1f73e0',acl:'#7cc0ff',r:'74,163,255',on:'#ffffff'},violet:{n:'Mor',ac:'#a98bff',ac2:'#7b5cf0',acl:'#c4b0ff',r:'169,139,255',on:'#0e0a1c'},chalk:{n:'Tebeşir beyazı',ac:'#f2f4f3',ac2:'#c9cdcf',acl:'#ffffff',r:'242,244,243',on:'#0a0c10'}};
-function applyLook(){const a=ACC[D.set.ac]||ACC.lime,rt=document.documentElement;
+const thMQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+const isLight=()=>D.set.th==='l'||(D.set.th==='a'&&!!(thMQ&&thMQ.matches));
+thMQ&&(thMQ.addEventListener?thMQ.addEventListener('change',()=>{if(D.set.th==='a')applyLook()}):thMQ.addListener&&thMQ.addListener(()=>{if(D.set.th==='a')applyLook()}));
+function applyLook(){const L=isLight(),k=ACC[D.set.ac]?D.set.ac:'lime',a=L?Object.assign({},ACC[k],ACCL[k]):ACC[k],rt=document.documentElement;
+ rt.dataset.theme=L?'light':'dark';const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',L?'#f3f4f6':'#0a0c10');
  rt.style.setProperty('--ac',a.ac);rt.style.setProperty('--ac2',a.ac2);rt.style.setProperty('--acl',a.acl);rt.style.setProperty('--acr',a.r);rt.style.setProperty('--on',a.on);
  rt.dataset.fs=['s','m','l'].includes(D.set.fs)?D.set.fs:'m';rt.dataset.ph=D.set.ph==='c'?'c':'bw'}
 function renderKoc(){
@@ -2012,7 +2041,8 @@ function renderKoc(){
  if($('profSum'))$('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
 }
 function renderAyar(){
- $('acSw').innerHTML=Object.entries(ACC).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
+ if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
+ $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
  document.querySelectorAll('#fsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(D.set.fs||'m')));
  document.querySelectorAll('#phSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(D.set.ph||'bw')));
@@ -2025,6 +2055,7 @@ function renderAyar(){
  $('pDb').value=D.prof.db;$('pInj').value=D.prof.inj;$('pGoal').value=D.prof.goal;
 }
 $('acSw').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;D.set.ac=b.dataset.ac;save();applyLook();renderAyar()};
+$('thSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.th=b.dataset.v;save();applyLook();renderAyar();renderAll()};
 $('fsSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.fs=b.dataset.v;save();applyLook();renderAyar()};
 $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.ph=b.dataset.v;save();applyLook();renderAyar()};
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
