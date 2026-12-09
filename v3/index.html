@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261209133443">
+<meta name="bbf-v" content="20261209142814">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -444,6 +444,12 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+.kcbig{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}.kcbig b{font-size:46px;font-weight:800;font-stretch:72%;line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}.kcbig span{color:var(--mut);font-size:14px;font-weight:600}
+.kcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.kcg div{background:var(--s2);border-radius:14px;padding:9px 9px 8px;display:grid;gap:2px}
+.kcg small{font-size:11px;color:var(--mut);line-height:1.2}.kcg b{font-size:17px;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums}.kcg b.ac{color:var(--ac)}
+.kcw{font-size:13.5px;line-height:1.45;color:#ffb35c;margin:0 0 10px}
+.kcf{display:grid;gap:12px}.kc2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kcf select{width:100%}
+.kcprev{display:grid;gap:3px;background:rgba(var(--acr),.08);border:1px solid rgba(var(--acr),.35);border-radius:16px;padding:12px 14px}.kcprev b{font-size:20px;font-weight:800;color:var(--ac)}.kcprev small{color:var(--mut);font-size:13px}.kcprev small.w{color:#ffb35c}
 .clk{color:var(--ac);font-variant-numeric:tabular-nums;font-weight:700}
 .exn{flex:none;font-size:12.5px;font-weight:600;color:var(--mut);padding:6px 10px;margin:-6px -6px -6px 0;border-radius:999px;white-space:nowrap}
 .exnb{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed var(--s3);color:var(--ink);font-size:13.5px;line-height:1.4}.exnb b{color:var(--ac);font-weight:700}
@@ -507,6 +513,7 @@ button.mt[aria-pressed=true]{border-color:var(--ac);background:rgba(var(--acr),.
   <div class="card"><div class="ch"><h3>Rekorlar</h3><span>dokun: gelişim grafiği</span></div><div class="segc" id="recSeg"><button data-r="s" aria-pressed="true">Salon · kg</button><button data-r="e" aria-pressed="false">Ev · kademe</button></div><div id="recs"></div></div>
   <div class="card"><div class="ch"><h3>Vücut ölçüleri</h3><span id="mLast"></span></div><div class="mgrid" id="mGrid" role="group" aria-label="Ölçü seç"></div><div class="fig" id="mFig"><svg id="mSvg"></svg></div><p class="mchg" id="mChg" hidden></p>
    <button class="btn w" id="mAdd" type="button">+ Ölçü ekle</button></div>
+  <div class="card" id="kcCard"></div>
   <div class="card"><div class="ch"><h3>Geçmiş</h3></div><div id="hist"></div></div>
  </section>
 
@@ -1118,7 +1125,7 @@ function sane(d){
    x.n=String(x.n||'Gün');x.t=String(x.t||'');x.k=String(x.k||x.n.slice(0,3));return x}).filter(x=>x.ex.length):[];d.prog=p.length?p:null}
  if(d.evps!=null){const p=Array.isArray(d.evps)?d.evps.filter(x=>isO(x)&&x.id!=null&&Array.isArray(x.x)).map(x=>{x.id=String(x.id);x.n=String(x.n||'Program');
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
- if(typeof d.evp!=='string')d.evp='o';if(!isO(d.exn))d.exn={};if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
+ if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
 const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
@@ -1738,10 +1745,60 @@ function sesSheet(id){const s=D.ses.find(x=>String(x.id)===String(id));if(!s)ret
   ${s.pr&&s.pr.length?`<div class="prl">Rekor: ${esc(s.pr.join(', '))}</div>`:''}${s.rpe&&RPE[s.rpe-1]?`<p class="sm mut" style="margin:0">Zorluk: ${RPE[s.rpe-1][1]}</p>`:''}${s.note?`<p class="note">“${esc(s.note)}”</p>`:''}
   ${exs?`<div class="sdl">${exs}</div>`:''}
   <div class="bts"><button class="btn g" data-shx>Kapat</button><button class="btn dg" data-sdel="${esc(s.id)}">Sil</button></div>`)}
+/* ---------- calorie deficit: Mifflin-St Jeor BMR x activity, minus 7700 kcal per kg lost ---------- */
+const ACT=[[1.2,'Hareketsiz','masa başı, antrenman yok'],[1.375,'Hafif','haftada 1–3 antrenman'],[1.55,'Orta','haftada 3–5 antrenman'],[1.725,'Yüksek','haftada 6–7 antrenman'],[1.9,'Çok yüksek','ağır fiziksel iş + antrenman']];
+const PACE=[.25,.5,.75,1];
+const kcN=v=>Math.round(v).toLocaleString('tr-TR'),r10=v=>Math.round(v/10)*10;
+function lastKg(){const L=D.meas.filter(x=>num(x.kilo)>0).sort((a,b)=>a.d<b.d?-1:1);return L.length?num(L[L.length-1].kilo):0}
+function actSuggest(){const t=pd(T0),from=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-14)),n=new Set(D.ses.filter(s=>s.d>=from&&s.d<T0&&!s.imp).map(s=>s.d)).size/2;return n<.75?0:n<3?1:n<5.5?2:3}
+function kcCalc(o){const kg=num(o.kg),age=num(o.age),h=num(o.h),g=num(o.g);if(!(kg>=35&&kg<=300&&age>=14&&age<=90&&h>=120&&h<=230))return null;
+ const bmr=10*kg+6.25*h-5*age+(o.sex==='k'?-161:5),tdee=bmr*ACT[+o.act||0][0],lose=g>0&&g<kg,pace=+o.pace||.5,want=lose?pace*7700/7:0,floor=Math.max(o.sex==='k'?1200:1500,bmr);
+ let tgt=tdee-want,clamped=false;if(lose&&tgt<floor){tgt=floor;clamped=true}
+ tgt=r10(tgt);const def=Math.max(0,tdee-tgt),weeks=lose&&def>0?(kg-g)/(def*7/7700):0;
+ return {kg,g,bmr,tdee,tgt,def,lose,clamped,weeks,pace,prot:Math.round(1.8*(lose?g:kg))}}
+function kcTrend(){const L=D.meas.filter(x=>num(x.kilo)>0).sort((a,b)=>a.d<b.d?-1:1),t=pd(T0),from=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-35)),R=L.filter(x=>x.d>=from);
+ if(R.length<2)return null;const days=(pd(R[R.length-1].d)-pd(R[0].d))/864e5;if(days<10)return null;return (num(R[R.length-1].kilo)-num(R[0].kilo))/days*7}
+function renderKc(){const c=$('kcCard');if(!c)return;const o=Object.assign({kg:lastKg()},D.kc||{}),r=D.kc&&D.kc.age?kcCalc(o):null;
+ if(!r){c.innerHTML=`<div class="ch"><h3>Kalori açığı</h3><span>günlük hedef</span></div><p class="sm mut" style="margin:0 0 14px">Kilo vermek için günde kaç kalori alman gerektiğini hesaplar: harcadığın kalori, açık ve protein hedefi. Cinsiyet, yaş, boy ve kilonla 1 dakika sürer.</p><button class="btn" data-kc>Hesapla</button>`;return}
+ const tr=kcTrend(),eta=r.weeks?new Date(Date.now()+r.weeks*7*864e5).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
+ let trT='';if(tr!=null){const t=fmtK(Math.abs(Math.round(tr*10)/10));trT=tr<-.05?`Son haftalarda haftada <b>${t} kg</b> veriyorsun.`:tr>.05?`Son haftalarda haftada <b>${t} kg</b> alıyorsun.`:'Son haftalarda kilon sabit.';
+  if(r.lose){if(tr>-.1)trT+=' Kilo düşmüyorsa günlük hedefi 150 kcal azalt ya da daha çok yürü.';else if(-tr>r.pace*1.5)trT+=' Planladığından hızlı gidiyor; kas kaybetmemek için biraz daha ye.';else trT+=' Plana uygun gidiyorsun.'}}
+ c.innerHTML=`<div class="ch"><h3>Kalori açığı</h3><span>günlük hedef</span></div>
+  <div class="kcbig"><b>${kcN(r.tgt)}</b><span>kcal / gün</span></div>
+  <div class="kcg"><div><small>Bazal</small><b>${kcN(r.bmr)}</b></div><div><small>Günlük harcama</small><b>${kcN(r.tdee)}</b></div><div><small>Açık</small><b class="${r.def?'ac':''}">${r.def?'−'+kcN(r.def):'0'}</b></div><div><small>Protein</small><b>${r.prot} g</b></div></div>
+  ${r.lose?`<p class="mchg">${fmtK(r.kg)} → ${fmtK(r.g)} kg · haftada ${String(r.def*7/7700>=r.pace-.01?r.pace:Math.round(r.def*7/7700*100)/100).replace('.',',')} kg · tahmini varış <b>${eta}</b> (${Math.ceil(r.weeks)} hafta)</p>`:`<p class="mchg">${D.kc.g?'Hedef kilon şu anki kilondan düşük değil; ':''}Bu, kilonu koruyacağın kalori.</p>`}
+  ${r.clamped?`<p class="kcw">Seçtiğin hız için gereken açık çok büyük. Hedef, bazal metabolizmanın altına inmesin diye ${kcN(r.tgt)} kcal'de tutuldu. Daha hızlısı için bir diyetisyene danış.</p>`:''}
+  ${trT?`<p class="mchg">${trT}</p>`:''}
+  <p class="sm mut" style="margin:0 0 12px">Tahmini değerlerdir. Haftada bir tartıl, 2–3 haftada bir gidişe göre ayarla. Antrenmanda yaktığın kalori, harcamanın içinde sayıldı.</p>
+  <button class="btn g" data-kc>Bilgileri düzenle</button>`}
+function kcForm(){const f=$('kcF');if(!f)return null;const v=n=>f.elements[n].value;return {sex:v('sex'),age:v('age'),h:v('h'),kg:v('kg'),g:v('g'),act:+v('act'),pace:+v('pace')}}
+function kcPrev(){const o=kcForm(),p=$('kcPrev');if(!o||!p)return;const r=kcCalc(o);
+ p.innerHTML=r?`<b>${kcN(r.tgt)} kcal / gün</b><small>harcama ${kcN(r.tdee)} · açık ${r.def?'−'+kcN(r.def):'0'} · protein ${r.prot} g${r.lose&&r.weeks?' · '+Math.ceil(r.weeks)+' hafta':''}</small>${r.clamped?'<small class="w">Bu hız fazla; hedef bazal metabolizmada tutuldu.</small>':''}`:'<small>Yaş, boy ve kiloyu gir.</small>'}
+function kcSheet(){const o=Object.assign({sex:'e',act:actSuggest(),pace:.5,kg:lastKg()||''},D.kc||{}),sg=actSuggest();
+ openSheet(`<div class="eyb">Kalori açığı</div><h2>Bilgilerin</h2>
+  <form id="kcF" class="kcf"><input type="hidden" name="sex" value="${o.sex}"><input type="hidden" name="pace" value="${o.pace}">
+   <div class="segc" role="group" aria-label="Cinsiyet"><button type="button" data-kcs="e" aria-pressed="${o.sex!=='k'}">Erkek</button><button type="button" data-kcs="k" aria-pressed="${o.sex==='k'}">Kadın</button></div>
+   <div class="kc2"><label class="f">Yaş<input class="t" name="age" type="text" inputmode="numeric" autocomplete="off" value="${esc(o.age||'')}" placeholder="35"></label><label class="f">Boy · cm<input class="t" name="h" type="text" inputmode="numeric" autocomplete="off" value="${esc(o.h||'')}" placeholder="180"></label>
+   <label class="f">Kilo · kg<input class="t" name="kg" type="text" inputmode="decimal" autocomplete="off" value="${o.kg?fmtK(o.kg):''}" placeholder="95"></label><label class="f">Hedef kilo · kg<input class="t" name="g" type="text" inputmode="decimal" autocomplete="off" value="${o.g?fmtK(o.g):''}" placeholder="85"></label></div>
+   <label class="f">Günlük hareketin<select name="act">${ACT.map((a,i)=>`<option value="${i}"${i===+o.act?' selected':''}>${a[1]} · ${a[2]}${i===sg?' (kayıtlarına göre)':''}</option>`).join('')}</select></label>
+   <div class="f" style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)">Haftada kaç kilo vermek istiyorsun?<div class="segc" role="group" aria-label="Tempo">${PACE.map(p=>`<button type="button" data-kcp="${p}" aria-pressed="${+o.pace===p}">${String(p).replace('.',',')} kg</button>`).join('')}</div></div>
+   <div class="kcprev" id="kcPrev" aria-live="polite"></div>
+   <button class="btn">Kaydet</button></form>
+  <p class="sm mut" style="margin:0">Haftada 0,5 kg çoğu kişi için sürdürülebilir bir hızdır. Kilo vermek için çok kalori kısmak kas kaybettirir ve yorgunluk yapar.</p>`);kcPrev()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-kc]')){kcSheet();return}
+ const sx=e.target.closest('[data-kcs]'),pc=e.target.closest('[data-kcp]');if(!sx&&!pc)return;const f=$('kcF');if(!f)return;
+ if(sx){f.elements.sex.value=sx.dataset.kcs;f.querySelectorAll('[data-kcs]').forEach(b=>b.setAttribute('aria-pressed',b===sx))}
+ if(pc){f.elements.pace.value=pc.dataset.kcp;f.querySelectorAll('[data-kcp]').forEach(b=>b.setAttribute('aria-pressed',b===pc))}kcPrev()});
+document.addEventListener('input',e=>{if(e.target.closest('#kcF'))kcPrev()});document.addEventListener('change',e=>{if(e.target.closest('#kcF'))kcPrev()});
+document.addEventListener('submit',e=>{if(e.target.id!=='kcF')return;e.preventDefault();const o=kcForm(),r=kcCalc(o);if(!r){toast('Yaş, boy ve kiloyu kontrol et');return}
+ D.kc={sex:o.sex,age:Math.round(num(o.age)),h:Math.round(num(o.h)),g:num(o.g)>0?num(o.g):0,act:o.act,pace:o.pace};
+ const kg=num(o.kg);if(kg&&Math.abs(kg-lastKg())>.01){const t=D.meas.find(x=>x.d===T0);if(t)t.kilo=kg;else{D.meas.push({d:T0,kilo:kg});D.meas.sort((a,b)=>a.d<b.d?-1:1)}}
+ save();closeSheet();renderProgress();toast('Günlük hedefin: '+kcN(r.tgt)+' kcal');setTimeout(()=>{const c=$('kcCard');c&&c.scrollIntoView({behavior:'smooth',block:'center'})},350)});
 const MK=[['kilo','Kilo','kg',0],['gogus','Göğüs','cm',1],['omuz','Omuz','cm',1],['kol','Kol','cm',1],['bel','Bel','cm',-1],['kalca','Kalça','cm',0],['bacak','Bacak','cm',0]];
 let mSel=null;
 const mBy=k=>D.meas.filter(x=>num(x[k])>0).sort((a,b)=>a.d<b.d?-1:1);
 function renderMeas(){
+ renderKc();
  const s=$('mSvg'),f=$('mFig');
  if(!mSel||!mBy(mSel).length)mSel=(MK.find(m=>mBy(m[0]).length>1)||MK.find(m=>mBy(m[0]).length)||MK[0])[0];
  const last=D.meas.slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('mLast').textContent=last?'son: '+fmtD(last.d):'';
@@ -1826,6 +1883,7 @@ Bugün içilen su: ${lit((D.water[T0]||0)*(+D.set.wG||250))} L (hedef ${D.set.wT
 Bu hafta kardiyo: ${D.ses.filter(s=>s.t==='k'&&s.d>=iso(monday(new Date()))).reduce((a,s)=>a+(s.min||0),0)} dk (hedef ${D.set.kH})
 Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' · ilk ölçüm: '+JSON.stringify(D.meas[0]):''}
 Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
+Kalori hedefi: ${(()=>{const r=D.kc&&D.kc.age?kcCalc(Object.assign({kg:lastKg()},D.kc)):null;return r?`${kcN(r.tgt)} kcal/gün (harcama ${kcN(r.tdee)}, açık ${kcN(r.def)}, protein ${r.prot} g${r.lose?', hedef kilo '+fmtK(r.g):''})`:'hesaplanmadı'})()}
 Hareket notları: ${Object.entries(D.exn||{}).filter(([,v])=>v).map(([k,v])=>exnName(k)+': '+v).join('; ').slice(0,600)||'yok'}
 Son antrenmanlar:
 ${last}`}
