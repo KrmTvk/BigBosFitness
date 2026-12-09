@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261208212852">
+<meta name="bbf-v" content="20261209133443">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -371,6 +371,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 <main class="wrap">
  <section class="view" id="v-bugun" hidden>
   <div class="tdy" id="bTd"></div>
+  <div id="bNudge"></div>
   <div class="card cn" id="bNote"></div>
   <div class="tiles" id="bTiles"></div>
   <div class="card tmr" id="bTmr"></div>
@@ -443,6 +444,11 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+.clk{color:var(--ac);font-variant-numeric:tabular-nums;font-weight:700}
+.exn{flex:none;font-size:12.5px;font-weight:600;color:var(--mut);padding:6px 10px;margin:-6px -6px -6px 0;border-radius:999px;white-space:nowrap}
+.exnb{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed var(--s3);color:var(--ink);font-size:13.5px;line-height:1.4}.exnb b{color:var(--ac);font-weight:700}
+.nud{display:grid;gap:4px;border:1px solid rgba(var(--acr),.3)}.nud b{font-size:16px}.nud small{color:var(--mut);font-size:13.5px;line-height:1.45}
+.nbt{display:flex;gap:10px;align-items:center;margin-top:8px}.nx{color:var(--mut);font-weight:600;font-size:14px;padding:10px 8px}
 .flow{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);gap:3px;align-items:stretch;margin:6px 0 10px}
 .fs{display:grid;justify-items:start;align-content:start;gap:3px;padding:10px 10px 10px;border-radius:18px;background:var(--s1);border:1px solid var(--s3);text-align:left;color:var(--ink);min-height:74px;transition:transform .15s}
 .fs:active{transform:scale(.97)}
@@ -494,6 +500,7 @@ button.mt[aria-pressed=true]{border-color:var(--ac);background:rgba(var(--acr),.
   <div class="hero" style="padding-bottom:6px"><div class="eyb">İlerleme</div><h1>Salon ve ev, tek yerde</h1></div>
   <div class="stats" id="stats"></div>
   <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Açık yeşil alan önerilen aralık: kas başına haftada 10–20 set. Yardımcı kaslar yarım set sayılır.</p><button class="btn g" data-anat="s" data-atmode="a" style="margin-top:14px">Kas anatomisini aç</button></div>
+  <div class="card"><div class="ch"><h3>Koç değerlendirmesi</h3></div><p class="sm mut" style="margin:0 0 14px">Koç bu haftanın antrenmanlarına, kas dengesine ve ölçülerine bakar; neyin iyi gittiğini ve gelecek hafta neyi değiştirmen gerektiğini söyler.</p><button class="btn" id="wkRev">Haftamı değerlendir</button></div>
   <div class="card"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
   <div class="card"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
   <div class="card"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
@@ -1111,7 +1118,7 @@ function sane(d){
    x.n=String(x.n||'Gün');x.t=String(x.t||'');x.k=String(x.k||x.n.slice(0,3));return x}).filter(x=>x.ex.length):[];d.prog=p.length?p:null}
  if(d.evps!=null){const p=Array.isArray(d.evps)?d.evps.filter(x=>isO(x)&&x.id!=null&&Array.isArray(x.x)).map(x=>{x.id=String(x.id);x.n=String(x.n||'Program');
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
- if(typeof d.evp!=='string')d.evp='o';if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
+ if(typeof d.evp!=='string')d.evp='o';if(!isO(d.exn))d.exn={};if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
 const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
@@ -1207,6 +1214,16 @@ document.addEventListener('click',e=>{
 function toolsHtml(k){const w=live['wu'+k],c=live['cd'+k];
  return `<button class="tool${w?' ok':''}" data-play="wu${k}">${TI.wu}<b>Isınma</b><small>${w?'Tamamlandı':durS(WARM[k])}</small></button><button class="tool${c?' ok':''}" data-play="cd${k}">${TI.cd}<b>Soğuma</b><small>${c?'Tamamlandı':durS(COOL[k])}</small></button>${k==='e'?`<button class="tool${D.lvlT?' ok':''}" data-kt>${TI.kt}<b>Kademe testi</b><small>${D.lvlT?'Yapıldı · tekrarla':'3 dk'}</small></button>`:''}`}
 function dayNote(t){const p=(D.pick||{})[T0];if(!p||p===t)return '';return `<p class="note">Bugün <b>${p==='s'?'salonu':p==='e'?'evi':'dinlenmeyi'}</b> seçmiştin${p==='r'?'. Hafif bir şey yapmak istersen buradasın.':'; fikrini değiştirdiysen sorun yok.'}</p>`}
+const fmtClk=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const clkSpan=(st,dn)=>st&&st.start&&dn?`<span class="clk" data-clk="${st.start}">⏱ ${fmtClk(Date.now()-st.start)}</span>`:'';
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('[data-clk]').forEach(e=>{e.textContent='⏱ '+fmtClk(Date.now()- +e.dataset.clk)})},1000);
+const exnOf=k=>String((D.exn||{})[k]||'').trim();
+const exnAdd=k=>exnOf(k)?'':`<button class="exn" data-exn="${esc(k)}">+ not</button>`;
+const exnNote=k=>exnOf(k)?`<button class="exnb" data-exn="${esc(k)}"><b>Not:</b> ${esc(exnOf(k))}</button>`:'';
+const exnName=k=>k[0]==='e'?((TW[k.slice(2)]||{}).n||k.slice(2)):k.slice(2);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-exn]');if(b){const k=b.dataset.exn,n=exnOf(k);
+  openSheet(`<div class="eyb">Hareket notu</div><h2>${esc(exnName(k))}</h2><p class="sm mut" style="margin:0">Her seferinde hatırlaman gereken şeyler: koltuk ayarı, tutuş, hassas bir yer…</p><textarea id="exnT" rows="3" maxlength="200" placeholder="Örn. koltuk 4. delik, dar tutuş, sol omuz hassas">${esc(n)}</textarea><div class="bts"><button class="btn" data-exns="${esc(k)}">Kaydet</button>${n?`<button class="btn g" data-exnd="${esc(k)}">Notu sil</button>`:''}</div>`);setTimeout(()=>{const t=$('exnT');t&&t.focus()},350);return}
+ const sv=e.target.closest('[data-exns],[data-exnd]');if(!sv)return;const k=sv.dataset.exns||sv.dataset.exnd;D.exn=D.exn||{};D.exn[k]=sv.dataset.exns?String($('exnT').value).trim().slice(0,200):'';save();closeSheet();renderSalon();renderEv();toast(D.exn[k]?'Not kaydedildi':'Not silindi')});
 function doneCard(t){const ss=sesOn(T0,t);if(!ss.length)return '';const s=ss[ss.length-1],n=s.ex.reduce((a,x)=>a+x.sets.length,0);
  return `<div class="donec"><span class="ck">${CK}</span><div><b>Bugün tamamlandı</b><small>${esc(s.title)} · ${n} set${s.min?' · '+s.min+' dk':''}</small></div></div>`}
 function renderSalon(){
@@ -1225,12 +1242,12 @@ function renderSalon(){
   const tiredTxt=tired.length?`<span class="tired">${tired.map(q=>MN[q]).join(', ')} yakın zamanda çalıştı · hafif tut</span>`:'';
   return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${e[1]} × ${e[2]} ${esc(e[5])}${e[4]?` · ${esc(e[4])} kg`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
-   <div class="last"><span>${last}${tiredTxt}</span></div>
+   <div class="last"><span>${last}${tiredTxt}</span>${exnAdd('s:'+e[0])}</div>${exnNote('s:'+e[0])}
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
    <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div></article>`}).join('');
  $('sEx').innerHTML=day.ex.length?cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
- $('sRing').innerHTML=ring(dn,tot);$('sRing').classList.toggle('full',tot>0&&dn===tot);
- $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span><span>~${estMin(tot,+D.set.rS)} dk</span>`;
+ {const sv=!dn?sesOn(T0,'s').filter(x=>x.title===day.n+' · '+day.t).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('sRing').innerHTML=ring(rd,tot);$('sRing').classList.toggle('full',tot>0&&rd>=tot)}
+ $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span>${clkSpan(st,dn)||`<span>~${estMin(tot,+D.set.rS)} dk</span>`}`;
  $('sTip').innerHTML=doneCard('s')||(dayNote('s')+(sDay===todayIdx()&&recentWhy()?`<p class="note pickw">${recentWhy()}</p>`:'')+feelLine());$('sQa').innerHTML=qaHtml('s');$('sFlow').innerHTML=flowHtml('s');
  $('sFin').innerHTML=`<textarea id="sNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="sDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
  saveLive();
@@ -1266,11 +1283,11 @@ function renderEv(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${twSvg(x[0])}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="kd"><div class="kdt"><span><b>Kademe</b><small>${band(lv)[2]}</small></span><div class="stp"><button data-lv="-1" aria-label="Kademe azalt">−</button><div class="n">${lv}</div><button data-lv="1" aria-label="Kademe artır">+</button></div></div>
     <div class="seg15" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i class="${i+1<lv?'on':i+1===lv?'cur':''}"></i>`).join('')}</div></div>
-   <div class="last"><span>${last}</span></div>
+   <div class="last"><span>${last}</span>${exnAdd('e:'+x[0])}</div>${exnNote('e:'+x[0])}
    ${setRows(rows,{ev:1,tg:x[3],cur})}
    <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(TWQ[x[0]])}" target="_blank" rel="noopener" aria-label="${esc(m.n)} videosunu YouTube'da aç">${YTI}YouTube</a></div></article>`}).join('');
- $('eRing').innerHTML=ring(dn,tot);$('eRing').classList.toggle('full',tot>0&&dn===tot);
- $('eMeta').innerHTML=`<span>${p.x.length} hareket</span><span>~${estMin(tot,+D.set.rE)} dk</span><span><a class="ytl" href="${yt(TWALL)}" target="_blank" rel="noopener">Videolar</a></span>`;
+ {const sv=!dn?sesOn(T0,'e').filter(x=>!x.tab&&x.title==='Power Twister · '+p.n).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('eRing').innerHTML=ring(rd,tot);$('eRing').classList.toggle('full',tot>0&&rd>=tot)}
+ $('eMeta').innerHTML=`<span>${p.x.length} hareket</span>${clkSpan(st,dn)||`<span>~${estMin(tot,+D.set.rE)} dk</span>`}<span><a class="ytl" href="${yt(TWALL)}" target="_blank" rel="noopener">Videolar</a></span>`;
  $('eFin').innerHTML=`<textarea id="eNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="eDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
  saveLive();
 }
@@ -1610,11 +1627,21 @@ function renderNote(){const n=D.note||{},txt=n.d===T0&&n.t?n.t:ruleNote();
  if(aiOn()&&n.d!==T0&&!noteBusy)genNote()}
 async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await ai([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, zorluk puanlarını, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+function nudgeHtml(){const now=Date.now(),dis=LS('bbf-nudge')||{},out=[],nS=D.ses.filter(s=>!s.imp).length;
+ if(!dbDoc&&!SY.tok&&nS>=3&&now-(+LS('bbf-bk')||0)>14*864e5&&!(dis.bk>now))out.push(['bk','Kayıtların sadece bu telefonda','Telefon değişir ya da uygulama silinirse antrenmanların gider. Yedeği al, Dosyalar\'a ya da iCloud Drive\'a kaydet.','Yedeği al']);
+ const M=D.meas.slice().sort((a,b)=>a.d<b.d?-1:1).pop(),ago=M?Math.round((pd(T0)-pd(M.d))/864e5):0;
+ if(((M&&ago>=7)||(!M&&nS>=3))&&!(dis.ms>now))out.push(['ms',M?'Ölçü zamanı':'Ölçülerini gir',M?`Son ölçümün ${ago} gün önceydi. Haftada bir ölçmek gerçek değişimi gösterir.`:'Kilo ve çevre ölçülerin, ilerlemeni tartıdan daha iyi gösterir.','Ölçü gir']);
+ return out.slice(0,1).map(([k,h,p,b])=>`<div class="card nud"><b>${h}</b><small>${p}</small><div class="nbt"><button class="btn sm" data-nud="${k}">${b}</button><button class="nx" data-nudx="${k}">Sonra</button></div></div>`).join('')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-nud]'),x=e.target.closest('[data-nudx]');if(!a&&!x)return;
+ if(x){const d=LS('bbf-nudge')||{};d[x.dataset.nudx]=Date.now()+(x.dataset.nudx==='bk'?3:2)*864e5;LS('bbf-nudge',d);renderBugun();return}
+ if(a.dataset.nud==='bk')$('exp').click();else measSheet()});
 function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
  return `<div class="eyb">Bugün · ${DF[wd(new Date())]}</div><h2>Bugün nerede çalışıyorsun?</h2>
   <div class="pick"><button data-pick="s"><b>Salon</b><small>Önerilen: ${esc(sd?sd.t:'')}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
   ${recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}<button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
 function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&!sesOn(T0).filter(s=>s.t!=='k').length?'<button class="pickc" data-pick="x">Değiştir</button>':'';
+ $('bNudge').innerHTML=nudgeHtml();
  if(t.k==='x')$('bTd').innerHTML=pickHtml();
  else if(t.k==='r')$('bTd').innerHTML=`<div class="eyb">Bugün · Dinlenme günü</div><h2>Toparlanma zamanı</h2><div class="sub">Kasların dinlenirken güçlenir. Hafif bir yürüyüş ya da esneme iyi gelir.</div><div class="bts"><button class="btn g sm" data-play="cds" style="width:100%">Esneme · ${durS(COOL.s)}</button><button class="btn g sm" data-kadd style="width:100%">Kardiyo ekle</button></div>${chg}`;
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
@@ -1797,9 +1824,12 @@ Ev programı: ${(evpCur()).n}; kademeler ${Object.entries(D.lvl).map(([k,v])=>TW
 Bugün nasıl hissediyor: ${({z:'zinde',n:'normal',a:'ağrılı/yorgun'})[feelT()]||'belirtmedi'}
 Bugün içilen su: ${lit((D.water[T0]||0)*(+D.set.wG||250))} L (hedef ${D.set.wT} L)
 Bu hafta kardiyo: ${D.ses.filter(s=>s.t==='k'&&s.d>=iso(monday(new Date()))).reduce((a,s)=>a+(s.min||0),0)} dk (hedef ${D.set.kH})
-Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}
+Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' · ilk ölçüm: '+JSON.stringify(D.meas[0]):''}
+Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
+Hareket notları: ${Object.entries(D.exn||{}).filter(([,v])=>v).map(([k,v])=>exnName(k)+': '+v).join('; ').slice(0,600)||'yok'}
 Son antrenmanlar:
 ${last}`}
+document.addEventListener('click',e=>{if(!e.target.closest('#wkRev'))return;window.openCoach&&openCoach();setTimeout(()=>ask('Bu haftamı değerlendir. Kaç gün çalıştım, hangi kaslar az ya da çok çalıştı, ağırlıklarım ve kademelerim ilerliyor mu, ölçülerim nasıl gidiyor? Sonra gelecek hafta için 3 somut öneri ver. Kısa ve maddeli yaz.'),380)});
 function bubble(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('chat').appendChild(d);return d}
 function handoff(q){const p=ctx()+'\n\n'+PSPEC+' Hareket adlarını yaygın salon adlarıyla yaz; id alanı gerekmez. Kullanıcı bu bloğu kopyalayıp BigBos uygulamasındaki "Programı yapıştır" düğmesiyle uygulayacak.\n\n'+progNow()+'\n\n---\nKullanıcı: '+q;try{navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{})}catch(e){}
  bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder. Claude program yazarsa cevabını kopyala, sonra aşağıdaki “Claude\'dan gelen programı yapıştır”a dokun.');
@@ -1945,10 +1975,10 @@ function coachSay(){try{if(localStorage.getItem('bbf-say')===T0)return}catch(e){
 /* ---------- backup / import ---------- */
 const bk=()=>JSON.stringify({app:'BBF2',t:Date.now(),d:D});
 let dl=null;
-$('exp').onclick=async()=>{const fn='bigbos-fitness-yedek-'+today()+'.json';if(dl){try{await dl.save({filename:fn,data:bk()});toast('Yedek indirildi');return}catch(e){if(e&&e.code==='declined')return}}
- const blob=new Blob([bk()],{type:'application/json'});try{const f=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BigBos Fitness yedeği'});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Yedek indirildi');return}catch(e){}$('cpy').click()};
-$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());toast('Yedek kopyalandı')}catch(e){$('impT').value=bk();$('impT').select();toast('Metni elle kopyala')}};
+$('exp').onclick=async()=>{const fn='bigbos-fitness-yedek-'+today()+'.json';if(dl){try{await dl.save({filename:fn,data:bk()});LS('bbf-bk',Date.now());toast('Yedek indirildi');return}catch(e){if(e&&e.code==='declined')return}}
+ const blob=new Blob([bk()],{type:'application/json'});try{const f=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BigBos Fitness yedeği'});LS('bbf-bk',Date.now());renderBugunIf();return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);LS('bbf-bk',Date.now());renderBugunIf();toast('Yedek indirildi');return}catch(e){}$('cpy').click()};
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());LS('bbf-bk',Date.now());toast('Yedek kopyalandı')}catch(e){$('impT').value=bk();$('impT').select();toast('Metni elle kopyala')}};
 function importText(t,quiet){let o;try{o=JSON.parse(t)}catch(e){if(!quiet)toast('Yedek okunamadı');return}
  let added=0,kind='';
  if(o&&o.app==='BBF2'&&o.d){const old=D;D=norm(o.d);if(SY.gid){SY.force=1;LS(SK,SY)}save();renderAll();toast('Yedek yüklendi',()=>{D=old;save();renderAll()});return}
@@ -2024,7 +2054,7 @@ function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'
  const seen=new Map();[B,O].forEach(X=>X.ses.forEach(x=>{const k=String(x.id||x.at||x.d+x.title);if(seen.has(k)||del.has(String(x.id)))return;if(!fresh(X)&&(x.at||x.id||0)<=W)return;seen.set(k,x)}));
  M.ses=[...seen.values()].sort((x,y)=>(x.at||x.id||0)-(y.at||y.id||0));
  const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{mk.set(x.d,Object.assign({},x,mk.get(x.d)||{}))}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
- M.pick=Object.assign({},O.pick,B.pick);for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
+ M.pick=Object.assign({},O.pick,B.pick);M.exn=Object.assign({},O.exn,B.exn);for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
  M.bg=[...new Set([...B.bg,...O.bg])];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
 function ghUI(msg,bad){const c=$('ghCard');if(!c)return;const on=!!SY.gid;$('ghOff').hidden=on;$('ghOn').hidden=!on;$('ghSt').textContent=on?(bad?'sorun var':'açık'):'';
  if(on)$('ghInfo').textContent=msg||((SY.user?SY.user+' hesabına bağlı. ':'')+(SY.at?'Son eşitleme: '+new Date(SY.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz eşitlenmedi.'));
