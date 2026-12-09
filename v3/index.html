@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261209143417">
+<meta name="bbf-v" content="20261209154842">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -374,7 +374,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div id="bNudge"></div>
   <div class="card cn" id="bNote"></div>
   <div class="tiles" id="bTiles"></div>
-  <div class="card tmr" id="bTmr"></div>
+  <div class="card tmr" id="bTmr" hidden></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
   <details class="card fold" id="askC"><summary><span><b>Koça sor</b><small>Programını ve son antrenmanlarını bilerek cevap verir</small></span><span class="chev" aria-hidden="true">›</span></summary>
    <div class="chips" id="quick"></div>
@@ -444,6 +444,11 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+body:not([data-v=bugun]) .top .week{display:none}
+body:not([data-v=bugun]) .top .hi{font-size:min(30px,8vw)}
+body:not([data-v=bugun]) .top{padding-bottom:6px}
+.lch{color:var(--dim);font-size:22px;line-height:1;align-self:center}
+.kch{font-size:13.5px;margin:0 0 12px}.kch summary{cursor:pointer;color:var(--mut);font-weight:600;padding:4px 0}.kch ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px;color:var(--mut);line-height:1.45}
 .brn{display:flex;gap:8px;margin:4px 0 0}.brn div{flex:1;display:grid;gap:1px;background:rgba(255,140,60,.08);border:1px solid rgba(255,140,60,.28);border-radius:14px;padding:10px 12px}
 .brn b{font-size:20px;font-weight:800;font-stretch:75%;color:#ffb35c;font-variant-numeric:tabular-nums}.brn small{font-size:12px;color:var(--mut)}
 .brn2{font-size:13.5px;line-height:1.45;color:var(--mut);margin:6px 0 0}.brn2 b{color:var(--ink)}
@@ -509,10 +514,9 @@ button.mt[aria-pressed=true]{border-color:var(--ac);background:rgba(var(--acr),.
 @keyframes finP{0%{box-shadow:0 0 0 0 rgba(var(--acr),.65)}100%{box-shadow:0 0 0 20px rgba(var(--acr),0)}}
 </style>
  <section class="view" id="v-ilerleme" hidden>
-  <div class="hero" style="padding-bottom:6px"><div class="eyb">İlerleme</div><h1>Salon ve ev, tek yerde</h1></div>
+  
   <div class="stats" id="stats"></div>
-  <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Açık yeşil alan önerilen aralık: kas başına haftada 10–20 set. Yardımcı kaslar yarım set sayılır.</p><button class="btn g" data-anat="s" data-atmode="a" style="margin-top:14px">Kas anatomisini aç</button></div>
-  <div class="card"><div class="ch"><h3>Koç değerlendirmesi</h3></div><p class="sm mut" style="margin:0 0 14px">Koç bu haftanın antrenmanlarına, kas dengesine ve ölçülerine bakar; neyin iyi gittiğini ve gelecek hafta neyi değiştirmen gerektiğini söyler.</p><button class="btn" id="wkRev">Haftamı değerlendir</button></div>
+  <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Yeşil alan önerilen aralık: kas başına haftada 10–20 set.</p><div class="bts" style="margin-top:14px"><button class="btn g" data-anat="s" data-atmode="a">Kas anatomisi</button><button class="btn" id="wkRev">Haftam nasıl?</button></div></div>
   <div class="card"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
   <div class="card"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
   <div class="card"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
@@ -631,7 +635,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
 .btn.dg.arm{background:#ff5a4f;border-color:#ff5a4f;color:#fff}
 </style>
  <section class="view" id="v-ayar" hidden>
-  <div class="hero" style="padding-bottom:6px"><div class="eyb">Ayarlar</div><h1>Uygulamayı kendine göre ayarla</h1></div>
+  
   <div class="card"><div class="ch"><h3>Görünüm</h3></div>
    <div class="set col"><span>Vurgu rengi<small id="acN"></small></span><div class="sw" id="acSw" role="group" aria-label="Vurgu rengi"></div></div>
    <div class="set col"><span>Yazı boyutu</span><div class="segc" id="fsSeg"><button data-v="s">Küçük</button><button data-v="m">Normal</button><button data-v="l">Büyük</button></div></div>
@@ -639,7 +643,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <label class="set col"><span>Selamlamada adın</span><input class="t" id="nm" placeholder="Örn. Ahmet" maxlength="24" autocomplete="given-name"></label>
   </div>
   <div class="card"><div class="ch"><h3>Haftalık hedef</h3></div>
-   <div class="set"><span>Haftada kaç gün antrenman?<small>Hangi gün salon, hangi gün ev olacağını her gün Bugün ekranında sen seçersin.</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
+   <div class="set"><span>Haftada kaç gün antrenman?<small>Salon mu ev mi, her gün Bugün'de seçersin</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
   <div class="card"><div class="ch"><h3>Antrenman</h3></div>
    <div class="set"><span>Salon dinlenme süresi</span><select id="rS" aria-label="Salon dinlenme süresi"></select></div>
    <div class="set"><span>Ev dinlenme süresi</span><select id="rE" aria-label="Ev dinlenme süresi"></select></div>
@@ -797,7 +801,7 @@ function recentWhy(){const {F,src}=recentLoad(),top=Object.keys(F).filter(q=>F[q
  const names=top.map(q=>MN[q].toLocaleLowerCase('tr-TR')),nm=names.length>1?names.slice(0,-1).join(', ')+' ve '+names[names.length-1]:names[0];
  const y=Object.keys(src),wh=y.every(k=>k==='1e'||k==='0e')?'evde ':y.every(k=>k==='1s')?'salonda ':'',when=y.some(k=>k[0]==='2')&&!y.some(k=>k[0]!=='2')?'Önceki gün':y.some(k=>k[0]==='0')&&!y.some(k=>k[0]==='1')?'Bugün':'Dün';
  const sd=smartDay(),d=PROG()[sd.i];if(sd.done)return '';
- return sd.ov<=.25?`${when} ${wh}${nm} çalıştın. Bugün salonda bu bölgeleri dinlendiren gün seçildi: <b>${esc(d.t)}</b>.`:`${when} ${wh}${nm} çalıştın; bugün bu bölgelerdeki hareketlerde ağırlığı hafif tut.`}
+ return sd.ov<=.25?`${when} ${wh}${nm} çalıştın; bugün bunları dinlendiren gün seçildi.`:`${when} ${wh}${nm} çalıştın; bu bölgelerde ağırlığı hafif tut.`}
 const gifOf=e=>e[6]||GIF[e[0]]||'';
 const exByName=n=>{for(const d of PROG())for(const e of d.ex)if(e[0]===n)return e;return null};
 const MN={gog:'Göğüs',omz:'Omuz',bic:'Pazı',tri:'Arka kol',kar:'Karın',qua:'Ön bacak',ham:'Arka bacak',glu:'Kalça',cal:'Baldır',sir:'Sırt',trp:'Trapez',bel:'Bel'};
@@ -1163,7 +1167,7 @@ function renderTop(){
  $('wkN').textContent=done;$('wkG').textContent=wkGoal();
  $('today').textContent=now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}).replace(/,/g,'');
  renderWater();
- const h=now.getHours();$('hi').textContent=(h<5?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')+(D.set.name?', '+D.set.name:'');
+ hiSet();
 }
 
 
@@ -1643,7 +1647,7 @@ function ruleNote(){const t=todayPlan(),f=feelT(),now=new Date(),h=now.getHours(
  if(h>=13&&wml<wt*.4)out.push(`Su geride: ${lit(wml)} / ${D.set.wT} L. Şimdi bir bardak iç.`);
  else if(t.k!=='r'&&!fin&&wml<500)out.push('Antrenmandan önce iki bardak su iç.');
  else if(kH&&wd(now)>=4&&kMin<kH*.5)out.push(`Haftalık kardiyo ${kMin}/${kH} dk; kısa bir yürüyüş açığı kapatır.`);
- return out.slice(0,3).join(' ')}
+ return out.slice(0,2).join(' ')}
 function renderNote(){const n=D.note||{},txt=n.d===T0&&n.t?n.t:ruleNote();
  $('bNote').innerHTML=`<span class="av">${COACHI}</span><div style="flex:1"><div class="eyb" style="margin-bottom:6px">Koç notu</div><p id="bNoteT"></p>${aiOn()?`<small><button class="add" data-renote${noteBusy?' disabled':''}>${noteBusy?'Koç yazıyor…':'Yeni not yaz'}</button></small>`:''}</div>`;$('bNoteT').textContent=txt;
  if(aiOn()&&n.d!==T0&&!noteBusy)genNote()}
@@ -1661,7 +1665,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-nud]'),x=e
 function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
  return `<div class="eyb">Bugün · ${DF[wd(new Date())]}</div><h2>Bugün nerede çalışıyorsun?</h2>
   <div class="pick"><button data-pick="s"><b>Salon</b><small>Önerilen: ${esc(sd?sd.t:'')}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
-  ${recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}<button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
+  <button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
 function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&!sesOn(T0).filter(s=>s.t!=='k').length?'<button class="pickc" data-pick="x">Değiştir</button>':'';
  $('bNudge').innerHTML=nudgeHtml();
  if(t.k==='x')$('bTd').innerHTML=pickHtml();
@@ -1672,7 +1676,7 @@ function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&
  renderNote();
  const m=monday(now),wk=iso(m);let done=0;for(let i=0;i<7;i++){if(sesOn(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))).length)done++}
  const wkK=D.ses.filter(s=>s.t==='k'&&s.d>=wk).reduce((a,s)=>a+(s.min||0),0);
- $('bTiles').innerHTML=`<div><div class="n">${dayStreak()}</div><span>gün seri</span></div><div><div class="n">${done}/${wkGoal()}</div><span>bu hafta</span></div><button data-kadd><div class="n">${wkK}</div><span>dk kardiyo · ekle</span></button>`;
+ $('bTiles').innerHTML=`<div><div class="n">${dayStreak()}</div><span>gün seri</span></div><div><div class="n">${kcN(burnSum(7).kcal)}</div><span>kcal · 7 gün</span></div><button data-kadd><div class="n">${wkK}</div><span>dk kardiyo · ekle</span></button>`;
  renderWater();
  const tw=(wd(now)+1)%7,tp=pOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),tt=tp==='s'?PROG()[todayIdx()].t:tp==='e'?'Power Twister · '+(evpCur()).n:tp==='r'?'Dinlenme günü':'Salon ya da ev, sen seç';
  $('bTmr').innerHTML=`<span><small>Yarın · ${DF[tw]}</small><b>${esc(tt)}</b></span><span class="mut" aria-hidden="true" style="width:22px;height:22px">${WI[tp]||''}</span>`;
@@ -1721,7 +1725,7 @@ function renderProgress(){
  renderMeas();
  const allH=D.ses.slice().reverse(),hs=allH.slice(0,histN);
  $('hist').innerHTML=hs.length?hs.map(s=>{const n=s.ex.reduce((a,x)=>a+x.sets.length,0),vol=s.t==='s'?s.ex.reduce((a,x)=>a+x.sets.reduce((b,y)=>b+num(y.w)*num(y.r),0),0):0;
-  return `<div class="log"><span class="tg ${s.t}">${s.t==='s'?WI.s:s.t==='e'?WI.e:WI.k}</span><button class="lgo" data-ses="${s.id}"><b>${esc(s.title)}</b><small>${fmtD(s.d)}${n?' · '+n+' set':''}${s.rpe&&RPE[s.rpe-1]?' · '+RPE[s.rpe-1][1].toLocaleLowerCase('tr-TR'):''}${s.min?' · '+s.min+' dk':''}${vol?' · '+Math.round(vol).toLocaleString('tr-TR')+' kg':''}${(k=>k?' · ~'+kcN(k.kcal)+' kcal':'')(sesKcal(s))}${s.note?'<br>'+esc(s.note):''}</small></button><button class="x" data-del="${s.id}" aria-label="Sil">×</button></div>`}).join(''):'<div class="empty">İlk antrenmanını bitirdiğinde burada görünecek.</div>';
+  return `<div class="log"><span class="tg ${s.t}">${s.t==='s'?WI.s:s.t==='e'?WI.e:WI.k}</span><button class="lgo" data-ses="${s.id}"><b>${esc(s.title)}</b><small>${fmtD(s.d)}${n?' · '+n+' set':''}${s.min?' · '+s.min+' dk':''}${(k=>k?' · ~'+kcN(k.kcal)+' kcal':'')(sesKcal(s))}${s.note?'<br>'+esc(s.note):''}</small></button><span class="lch" aria-hidden="true">›</span></div>`}).join(''):'<div class="empty">İlk antrenmanını bitirdiğinde burada görünecek.</div>';
  if(allH.length>histN)$('hist').insertAdjacentHTML('beforeend',`<button class="add hmore" data-hmore>Daha eski antrenmanlar (${allH.length-histN})</button>`);
 }
 $('recs').onclick=e=>{const b=e.target.closest('[data-rec]');if(b)exChart(b.dataset.rec,recT)};
@@ -1774,8 +1778,8 @@ function sesKcal(s){if(!s||!['s','e','k'].includes(s.t))return null;const kg=num
  const kcal=Math.round((met-1)*kg*min/60/5)*5;return {kcal,fat:Math.round(kcal/7.7),kg,guess:!num(s.wB)&&!kgOn(s.d),min}}
 function sweat(s){const b=num(s.wB),a=num(s.wA);if(b&&a&&b>=a&&b-a<=4)return {kg:b-a,real:1};const k=sesKcal(s);if(!k||s.t==='k'&&k.min<15)return null;const h=k.min/60;return {lo:Math.round(h*.5*10)/10,hi:Math.round(h*1*10)/10}}
 function burnHtml(s){const k=sesKcal(s);if(!k)return '';const w=sweat(s);let wt='';
- if(w&&w.real){const L=Math.round(w.kg*1.5*10)/10;wt=`<p class="brn2"><b>Terle ${fmtK(Math.round(w.kg*10)/10)} kg su attın</b> (tartıya göre). Bu yağ değil, su ve ödem; içtikçe geri gelir. Yaklaşık <b>${fmtK(L)} L</b> su iç.${w.kg/k.kg>.02?' Kilonun %2\'sinden fazla su kaybettin; bir dahakine antrenmanda da su iç.':''}</p>`}
- else if(w)wt=`<p class="brn2">Ter ile tahminen <b>${fmtK(w.lo)}–${fmtK(w.hi)} kg</b> su attın. Bu yağ değil; içtikçe geri gelir. Kesin sonuç için antrenmandan önce ve sonra tartıl.</p>`;
+ if(w&&w.real){const L=Math.round(w.kg*1.5*10)/10;wt=`<p class="brn2">Terle attığın su yağ değil, içtikçe geri gelir. <b>~${fmtK(L)} L</b> su iç.${w.kg/k.kg>.02?' Kilonun %2\'sinden fazlası gitti; antrenmanda da su iç.':''}</p>`}
+ else if(w)wt=`<p class="brn2">Terle tahminen ${fmtK(w.lo)}–${fmtK(w.hi)} kg su attın (yağ değil). Kesin sonuç için önce ve sonra tartıl.</p>`;
  return `<div class="brn"><div><b>~${kcN(k.kcal)}</b><small>kcal yaktın</small></div><div><b>~${k.fat} g</b><small>yağa denk</small></div>${w&&w.real?`<div><b>${fmtK(Math.round(w.kg*10)/10)} kg</b><small>su (ter)</small></div>`:''}</div>${wt}${k.guess?'<p class="brn2">Kilonu girersen hesap daha doğru olur.</p>':''}`}
 function burnSum(days){const t=pd(T0),from=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-days+1));let kcal=0,n=0;D.ses.forEach(s=>{if(s.d<from||s.d>T0||s.imp)return;const k=sesKcal(s);if(k){kcal+=k.kcal;n++}});return {kcal,n,fat:Math.round(kcal/7.7)}}
 function kcCalc(o){const kg=num(o.kg),age=num(o.age),h=num(o.h),g=num(o.g);if(!(kg>=35&&kg<=300&&age>=14&&age<=90&&h>=120&&h<=230))return null;
@@ -1797,8 +1801,8 @@ function renderKc(){const c=$('kcCard');if(!c)return;const o=Object.assign({kg:l
   ${r.clamped?`<p class="kcw">Seçtiğin hız için gereken açık çok büyük. Hedef, bazal metabolizmanın altına inmesin diye ${kcN(r.tgt)} kcal'de tutuldu. Daha hızlısı için bir diyetisyene danış.</p>`:''}
   ${trT?`<p class="mchg">${trT}</p>`:''}
   ${(()=>{const w=burnSum(7),m=burnSum(30);if(!w.n&&!m.n)return '';
-   return `<div class="kcw2"><b>Antrenmanların</b><p>Son 7 günde ${w.n} antrenmanla <b>~${kcN(w.kcal)} kcal</b> yaktın, yaklaşık <b>${w.fat} g yağa</b> denk. Son 30 günde ~${kcN(m.kcal)} kcal (≈ ${fmtK(Math.round(m.fat/100)/10)} kg yağ).</p><p>Bu yakım, günlük hedefin hesaplanırken seçtiğin hareket seviyesinin içinde sayılıyor; ayrıca fazladan yemen gerekmez.</p></div>`})()}
-  <p class="sm mut" style="margin:0 0 12px">Tahmini değerlerdir. Haftada bir tartıl, 2–3 haftada bir gidişe göre ayarla. Antrenmanda yaktığın kalori, harcamanın içinde sayıldı. Tartıdaki hızlı düşüş çoğunlukla su (ödem); yağ kaybı haftalar içinde görünür.</p>
+   return `<div class="kcw2"><b>Antrenmanların</b><p>Son 7 gün: <b>~${kcN(w.kcal)} kcal</b> · ≈ ${w.fat} g yağ · ${w.n} antrenman</p><p>Son 30 gün: <b>~${kcN(m.kcal)} kcal</b> · ≈ ${fmtK(Math.round(m.fat/100)/10)} kg yağ</p></div>`})()}
+  <details class="kch"><summary>Nasıl hesaplanır?</summary><ul><li>Bazal: Mifflin-St Jeor formülü. Günlük harcama: bazal × hareket seviyen.</li><li>1 kg yağ ≈ 7.700 kcal; açık bunun haftalık tempona bölünmüş hâli.</li><li>Antrenmanda yaktığın kalori harcamanın içinde sayıldı; fazladan yemen gerekmez.</li><li>Tartıdaki hızlı düşüş çoğunlukla su (ödem); yağ kaybı haftalar içinde görünür.</li><li>Hepsi tahmin. Haftada bir tartıl, 2–3 haftada bir gidişe göre ayarla.</li></ul></details>
   <button class="btn g" data-kc>Bilgileri düzenle</button>`}
 function kcForm(){const f=$('kcF');if(!f)return null;const v=n=>f.elements[n].value;return {sex:v('sex'),age:v('age'),h:v('h'),kg:v('kg'),g:v('g'),act:+v('act'),pace:+v('pace')}}
 function kcPrev(){const o=kcForm(),p=$('kcPrev');if(!o||!p)return;const r=kcCalc(o);
@@ -1834,7 +1838,7 @@ function renderMeas(){
  $('mGrid').innerHTML=MK.map(([k,n,u,good])=>{const L=mBy(k),v=L.length?num(L[L.length-1][k]):0,d=L.length>1?num(L[L.length-1][k])-num(L[0][k]):0,cls=!d?'':(good&&Math.sign(d)===good?'ok':good?'bad':'');
   return `<button class="mt" data-mk="${k}" aria-pressed="${k===mSel}"><small>${n}</small><b>${v?fmtK(v):'—'}<em>${v?' '+u:''}</em></b><i class="${cls}">${d?(d>0?'▲ ':'▼ ')+fmtK(Math.abs(d)):L.length?'ilk ölçüm':'boş'}</i></button>`}).join('');
  const om=mBy('omuz'),bl=mBy('bel'),c=$('mChg');
- if(om.length&&bl.length){const r=num(om[om.length-1].omuz)/num(bl[bl.length-1].bel);c.hidden=false;c.innerHTML=`Omuz / bel oranı: <b>${r.toFixed(2).replace('.',',')}</b> · atletik görünümde genelde 1,4 ve üstü. Bel inceldikçe ve omuz genişledikçe yükselir.`}else c.hidden=true;
+ if(om.length&&bl.length){const r=num(om[om.length-1].omuz)/num(bl[bl.length-1].bel);c.hidden=false;c.innerHTML=`Omuz / bel oranı <b>${r.toFixed(2).replace('.',',')}</b> · atletik görünüm 1,4 ve üstü`}else c.hidden=true;
  const def=MK.find(m=>m[0]===mSel),M=mBy(mSel);
  if(M.length<2){f.style.height='auto';s.style.display='none';f.querySelector('p')?.remove();f.insertAdjacentHTML('beforeend',`<p class="sm mut" style="margin:0 0 6px">${M.length?def[1]+' için ikinci ölçümü girince grafik çizilir.':'Ölçülerini girince burada grafik çizilir.'}</p>`);return}
  f.style.height='';s.style.display='';f.querySelector('p')?.remove();
@@ -2086,8 +2090,10 @@ $('impF').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRe
 
 /* ---------- routing ---------- */
 const VIEWS=['bugun','salon','ev','ilerleme','ayar'];
+const VN={salon:'Salon',ev:'Ev',ilerleme:'İlerleme',ayar:'Ayarlar'};
+function hiSet(){const v=document.body.dataset.v||'bugun',h=new Date().getHours();$('hi').textContent=VN[v]||((h<5?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')+(D.set.name?', '+D.set.name:''))}
 function show(v){if(v==='koc')v='bugun';if(!VIEWS.includes(v))v='bugun';
- VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.v=v;
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.v=v;hiSet();
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(v==='ilerleme')renderProgress();
  if(v==='bugun')renderBugun();
