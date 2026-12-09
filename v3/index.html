@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261209164418">
+<meta name="bbf-v" content="20261209175448">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -490,7 +490,8 @@ html[data-theme=light] .sh{background:rgba(20,24,30,.35)}
 .ptbars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--ac);min-height:0}.ptbars i.md{background:#ffb35c}.ptbars i.hi{background:#ff6b5e}.ptbars span{font-size:10.5px;color:var(--mut);height:13px}
 button.ptb{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;color:inherit;border:1px solid rgba(var(--acr),.3)}
 .ptb small{display:block;font-size:12.5px;color:var(--mut)}.ptb b{font-size:16px}.ptgo{flex:none;padding:10px 16px;border-radius:999px;background:var(--ac);color:var(--on);font-weight:700;font-size:14px}
-.tired.kn{color:#ff8a7e}.tired.kn.hard{font-weight:600}
+.tired.kn{color:#ff8a7e}
+#ptDone.pulse{animation:finP 1.2s ease-out 2}.tired.kn.hard{font-weight:600}
 body:not([data-v=bugun]) .top .week{display:none}
 body:not([data-v=bugun]) .top .hi{font-size:min(30px,8vw)}
 body:not([data-v=bugun]) .top{padding-bottom:6px}
@@ -1941,7 +1942,7 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
   <button class="pickc" data-ptedit>Bilgileri düzenle</button></div>`;
  const n=X.reduce((a,x)=>a+((L.x[x[0]]||[]).filter(Boolean).length?1:0),0);
  day.innerHTML=`<div class="card"><div class="ch"><h3>Bugünün egzersizleri</h3><span>${done.length?'bugün '+done.length+' kez ✓':X.length+' hareket'}</span></div>
-  <p class="sm mut" style="margin:0 0 10px">${P.freq}</p>
+  <p class="sm mut" style="margin:0 0 10px">${P.freq} Set arası ${PTR[ph]} sn, hareketler arası 1 dk; bir seti işaretleyince sayaç kendiliğinden başlar.</p>
   <div class="ptpain"><span>Başlamadan önce ağrın</span>${painRow('pb',L.pb)}</div>
   ${X.map((x,j)=>{const st=L.x[x[0]]||[],sets=x[2],dn=st.filter(Boolean).length;return `<div class="ptx${dn>=sets?' fin':''}"><div class="ptt"><b>${j+1}. ${esc(x[1])}</b><small>${ptDose(x)}</small></div>
    <div class="ptsr" role="group" aria-label="${esc(x[1])} setleri">${Array.from({length:sets},(_,i)=>`<button data-ptk="${x[0]}" data-pti="${i}" aria-pressed="${!!st[i]}" aria-label="Set ${i+1}">${st[i]?CK:x[4]==='dk'?'Bitti':i+1}</button>`).join('')}</div>
@@ -1960,10 +1961,18 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
  lg.innerHTML=`<div class="card"><div class="ch"><h3>Ağrı günlüğü</h3><span>son 14 gün</span></div>
   ${vals.length?`<div class="ptbars">${days.map(x=>`<div title="${fmtD(x.d)}"><i style="height:${x.v==null?0:Math.max(6,x.v*10)}%" class="${x.v==null?'':x.v>=5?'hi':x.v>=4?'md':''}"></i><span>${x.v==null?'':x.v}</span></div>`).join('')}</div>
   <p class="sm mut" style="margin:8px 0 0">${trend<=-1?'Ağrın azalıyor, iyi gidiyorsun.':trend>=1?'Ağrın artıyor. Bir önceki aşamaya dön ya da birkaç gün hafif tut; geçmezse doktoruna danış.':'Ağrın sabit.'}</p>`:'<p class="sm mut" style="margin:0">Egzersizden sonra ağrını işaretledikçe burada grafik çıkar.</p>'}</div>`}
+const PTR={1:30,2:45,3:60,4:60},PTRX=60;
+/* rest between sets: short in stage 1, longer later; a minute between moves; nothing after timed moves or the very last set */
+function ptRest(key){const L=ptL(),X=PTX[ptPh()],j=X.findIndex(x=>x[0]===key);if(j<0)return;const x=X[j],cnt=q=>(L.x[q[0]]||[]).filter(Boolean).length;
+ if(X.every(q=>cnt(q)>=q[2])){$('rSkip').click();toast('Tüm hareketler bitti! Ağrını işaretle ve kaydet');pulseEl($('ptDone'));return}
+ if(x[4]==='dk')return;
+ if(cnt(x)>=x[2]){const nx=X.slice(j+1).concat(X.slice(0,j)).find(q=>cnt(q)<q[2]);startRest(PTRX,nx?'Sıradaki: '+nx[1]:'Hareket arası');return}
+ startRest(PTR[ptPh()],'Set arası · '+x[1])}
 const painRow=(k,v)=>`<div class="pain" role="group">${Array.from({length:11},(_,i)=>`<button data-pain="${k}" data-pv="${i}" aria-pressed="${v===i}" class="${i>=5?'h':i>=4?'m':''}">${i}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{
  const sd=e.target.closest('[data-pts]');if(sd){const f=$('ptF');f.elements.side.value=sd.dataset.pts;f.querySelectorAll('[data-pts]').forEach(b=>b.setAttribute('aria-pressed',b===sd));return}
- const k=e.target.closest('[data-ptk]');if(k){const L=ptL(),a=L.x[k.dataset.ptk]||(L.x[k.dataset.ptk]=[]),i=+k.dataset.pti;a[i]=!a[i];saveLive();renderPt();if(a[i]&&navigator.vibrate&&+D.set.vib)navigator.vibrate(18);return}
+ const k=e.target.closest('[data-ptk]');if(k){const L=ptL(),a=L.x[k.dataset.ptk]||(L.x[k.dataset.ptk]=[]),i=+k.dataset.pti;a[i]=!a[i];saveLive();renderPt();if(a[i]&&navigator.vibrate&&+D.set.vib)navigator.vibrate(18);
+  if(a[i])ptRest(k.dataset.ptk);return}
  const pn=e.target.closest('[data-pain]');if(pn){const L=ptL(),v=+pn.dataset.pv;L[pn.dataset.pain]=L[pn.dataset.pain]===v?null:v;saveLive();renderPt();return}
  const ph=e.target.closest('[data-ptph]');if(ph){const v=+ph.dataset.ptph;if(v===ptPh())return;
   if(v===4){openSheet(`<div class="eyb">Aşama 4</div><h2>Koşu ve zıplama</h2><p class="sm mut" style="margin:0">Bu aşamada koşu, yana kayma ve küçük zıplamalar var. Ön çapraz bağ zorlanmasında bunlara ancak fizyoterapistin onay verince geçilmeli.</p><div class="bts"><button class="btn" data-ptph4>Fizyoterapistim onay verdi</button><button class="btn g" data-shx>Vazgeç</button></div>`);return}
