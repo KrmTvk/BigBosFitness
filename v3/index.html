@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210141052">
+<meta name="bbf-v" content="20261210145143">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -699,6 +699,10 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
 .wsg{align-items:center}
 .wsg i{display:block;height:14px;border-radius:4px;background:var(--s3);transition:background .2s}
 .wsg i.on{background:var(--ac)}
+.knl.rt{color:#6fb6ff}
+.khid.rtb{border-color:rgba(111,182,255,.35)}
+.khid.rtb>svg{color:#6fb6ff}
+html[data-theme=light] .knl.rt,html[data-theme=light] .khid.rtb>svg{color:#1f6fd1}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -994,11 +998,15 @@ function isLow(e){const n=String(e[0]),k=n+'|'+(e[6]||'');if(_lowC.has(k))return
  _lowC.set(k,r);return r}
 function dayReg(d){if(d.r)return d.r;const t=String(d.n+' '+d.t).toLocaleLowerCase('tr-TR');if(/alt v[uü]c[uü]t|lower/.test(t))return 'l';if(/[uü]st v[uü]c[uü]t|upper/.test(t))return 'u';if(/t[uü]m v[uü]c[uü]t|full/.test(t))return 'f';
  const n=d.ex.length;if(!n)return '';const lo=d.ex.filter(isLow).length;return lo/n>=.6?'l':lo?'f':'u'}
-const PROG=()=>{const P=PROG0();if(!kneeOn())return P;
+const RETD=14;
+function retLeft(){try{const d=D.set&&D.set.knRet;if(!d||kneeOn())return 0;const a=String(d).split('-').map(Number),t=new Date(),n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5);return n>=0&&n<RETD?RETD-n:0}catch(e){return 0}}
+const retEx=e=>{const x=e.slice();x[1]=Math.max(2,(+e[1]||3)-1);const k=parseFloat(String(e[4]).replace(',','.'));if(k>0)x[4]=String(Math.max(1,Math.round(k*.6*2)/2));x.ret=1;return x};
+const PROG=()=>{const P=PROG0();if(!kneeOn()){if(!retLeft())return P;return P.map(d=>d.ex.some(isLow)?Object.assign({},d,{ex:d.ex.map(e=>isLow(e)?retEx(e):e)}):d)}
  return P.map(d=>{if(dayReg(d)==='l')return Object.assign({},d,{ex:[],lock:1});const lo=d.ex.filter(isLow);return lo.length?Object.assign({},d,{ex:d.ex.filter(e=>!isLow(e)),hid:lo.map(e=>e[0])}):d})};
 function fOp(k){try{return !!(JSON.parse(localStorage.getItem('bbf-fold')||'{}')||{})[k]}catch(e){return false}}
 function fSet(k,on){try{const o=JSON.parse(localStorage.getItem('bbf-fold')||'{}')||{};if(on)o[k]=1;else delete o[k];localStorage.setItem('bbf-fold',JSON.stringify(o))}catch(e){}}
-const exOpen=new Set();
+const exOpen=new Set();let evAll=false;
+function evUsed(){const lim=iso(new Date(Date.now()-60*864e5)),T=D.ses.filter(x=>x.t==='e'&&x.d>=lim).map(x=>String(x.title||'')),cur=evpCur();return EVPL().filter(p=>p.id===cur.id||T.some(t=>t.endsWith(' · '+p.n)))}
 const ucf=t=>t.charAt(0).toLocaleUpperCase('tr-TR')+t.slice(1);
 const KNI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 2.5v7.6c0 1.7 1.3 3 3 3"/><path d="M11.5 13.1L9.8 21.5"/><path d="M14.4 12.4l1.4 9.1"/><circle cx="13" cy="11" r="2.6"/></svg>';
 const LKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -1019,10 +1027,10 @@ function knInfo(n,ev){if(!kneeOn())return null;const S=kneeSide().split(' ')[0].
  return null}
 const knHtml=i=>!i?'':i.lv>1?`<details class="knb l2"><summary>${KNI}<span><b>Dizlik tak</b> · ${esc(i.s)}</span><i aria-hidden="true">›</i></summary><p>${esc(i.t)}</p></details>`:`<p class="knl">${KNI}<span>${esc(i.s)}</span></p>`;
 /* switching protection on/off changes which moves are listed; carry ticked sets over by name */
-function kneeSet(v,quiet){const before=PROG().map(d=>d.ex.map(e=>e[0]));D.set.kn=v?1:0;const after=PROG().map(d=>d.ex.map(e=>e[0]));
+function kneeSet(v,quiet){const before=PROG().map(d=>d.ex.map(e=>e[0]));D.set.kn=v?1:0;if(v)delete D.set.knRet;else D.set.knRet=T0;const after=PROG().map(d=>d.ex.map(e=>e[0]));
  Object.keys(live.s).forEach(i=>{const st=live.s[i];if(!isO(st)||!before[i]||!after[i])return;const by={},ns={};before[i].forEach((n,j)=>{if(Array.isArray(st[j]))by[n]=st[j]});
   Object.keys(st).forEach(k=>{if(!/^\d+$/.test(k))ns[k]=st[k]});after[i].forEach((n,j)=>{if(by[n])ns[j]=by[n]});live.s[i]=ns});
- saveLive();save();renderAll();if(!quiet)toast(v?'Diz koruması açık: bacak hareketleri gizlendi':'Diz koruması kapalı: bütün hareketler görünüyor')}
+ saveLive();save();renderAll();if(!quiet)toast(v?'Diz koruması açık: bacak hareketleri gizlendi':'Diz koruması kapalı: bacak hareketleri 14 gün hafif başlıyor')}
 const pIdx=(P,t)=>{let k=P.findIndex(d=>t===d.n+' · '+d.t);if(k<0)k=P.findIndex(d=>String(t).endsWith(' · '+d.t));return k};
 /* muscles worked in the last two days (yesterday/today full, the day before half); core left out, it recovers fast and is in every day */
 function recentLoad(){const F={},now=pd(today());let src={};
@@ -1452,6 +1460,7 @@ const feelT=()=>(D.feel||{})[T0]||'';
 function sTarget(e){const L=lastFor('s',e[0]);let w=e[4],up=false;
  if(L){const lw=Math.max(...L.e.sets.map(x=>num(x.w)));const all=L.e.sets.length>=e[1]&&L.e.sets.every(x=>num(x.r)>=e[2]);if(lw){w=String(lw);up=all&&L.s.rpe!==4}}
  if(feelT()==='a'&&num(w)>0){w=String(Math.max(.5,Math.round(num(w)*.85*2)/2));up=false}
+ if(e.ret){if(L&&num(w)>0)w=String(Math.max(1,Math.round(num(w)*.6*2)/2));up=false}
  return {w,up,L}}
 function feelHtml(){const f=feelT();return `<div class="feel"><div class="ch" style="margin:0 0 10px"><h3>Bugün nasılsın?</h3>${f?'<span>dokun, değiştir</span>':''}</div><div class="segc" style="margin:0">${FEEL.map(([k,n])=>`<button data-fv="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>${f==='a'?'<p class="fnote">Bugün hafif git: ağırlıklar yaklaşık %15, kademeler 2 basamak düşürüldü. Keskin ağrı varsa antrenmanı atla.</p>':f==='z'?'<p class="fnote">Formundasın. Son setlerde biraz daha zorla.</p>':f==='n'?'<p class="fnote">Plana göre devam.</p>':''}</div>`}
 const TI={wu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.5 2 1.5 3 2.5 3 0-3-1-5.5.5-8.5z"/></svg>',cd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l14 10M19 7L5 17"/></svg>',kt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>'};
@@ -1505,7 +1514,8 @@ function doneCard(t){const ss=sesOn(T0,t);if(!ss.length)return '';const s=ss[ss.
 function knNeed(k){if(!kneeOn())return [];if(k==='s')return PROG()[todayIdx()].ex.filter(e=>{const i=knInfo(e[0]);return i&&i.lv>1}).map(e=>e[0]);
  if(k==='e'){const p=evpCur();return p.tab?[]:p.x.filter(x=>{const i=knInfo(x[0],1);return i&&i.lv>1}).map(x=>TW[x[0]].n)}return []}
 function knNeedHtml(k){if(!kneeOn())return '';const n=knNeed(k);return `<p class="pickw knw">${KNI}<span>${n.length?`<b>Dizliğini al</b> · ${n.map(esc).join(', ')}`:'Bugün dizlik gerektiren hareket yok'}</span></p>`}
-function knTop(day){if(!kneeOn())return '';const need=day.ex.filter(e=>{const k=knInfo(e[0]);return k&&k.lv>1}).map(e=>e[0]);
+const retHtml=()=>`<p class="knl rt">${KNI}<span>Dönüş dönemi · ${retLeft()} gün: hafif ağırlık, bir set eksik</span></p>`;
+function knTop(day){if(!kneeOn()){const r=retLeft();return r&&day.ex.some(e=>e.ret)?`<div class="khid rtb">${KNI}<div><b>Dönüş dönemi · ${r} gün kaldı</b><small>Bacak hareketleri hafif ağırlıkla ve bir set eksik başlıyor; ağırlığı her hafta biraz artır.</small><small>Ağrı, şişlik ya da diz boşalması olursa Ayarlar’dan diz korumasını yeniden aç.</small></div></div>`:''}const need=day.ex.filter(e=>{const k=knInfo(e[0]);return k&&k.lv>1}).map(e=>e[0]);
  return `<div class="khid">${KNI}<div><b>${need.length?'Dizliğini al':'Diz koruması açık'}</b><small>${need.length?need.map(esc).join(', '):'Bugün dizlik gerektiren hareket yok.'}</small>
   ${day.hid&&day.hid.length?`<small>${day.hid.length} bacak hareketi çıkarıldı · <button class="lnk2" data-gopt>Fizik Tedavi</button></small>`:''}<small>Dambılı yerden alırken çömelme.</small></div></div>`}
 function lockCard(i){const d=PROG0()[i],alt=PROG().findIndex(x=>!x.lock&&x.ex.length);
@@ -1537,7 +1547,7 @@ function renderSalon(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${e[1]} × ${e[2]} ${esc(e[5])}${e[4]?` · ${esc(e[4])} kg`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}${kneeTxt}${tiredTxt}</span>${exnAdd('s:'+e[0])}</div>${exnNote('s:'+e[0])}
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}</article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}${e.ret?retHtml():''}</article>`}).join('');
  $('sEx').innerHTML=day.ex.length?knTop(day)+cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  {const sv=!dn?sesOn(T0,'s').filter(x=>x.title===day.n+' · '+day.t).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('sRing').innerHTML=ring(rd,tot);$('sRing').classList.toggle('full',tot>0&&rd>=tot)}
  $('sMeta').innerHTML=`<span>${day.ex.length} hareket</span>${clkSpan(st,dn)||`<span>~${estMin(tot,+D.set.rS)} dk</span>`}`;
@@ -1554,7 +1564,8 @@ function eLevel(x){const L=lastFor('e',null,x[0]);let lv=D.lvl[x[0]]||x[1],up=fa
  if(feelT()==='a'){lv=Math.max(1,lv-2);up=false}
  return {lv,up,L}}
 function renderEv(){
- $('eProgs').innerHTML=EVPL().map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===evpCur().id}">${esc(p.n)}</button>`).join('')+(eEdit&&EVPL().length<12?'<button data-addp>+ Program</button>':'');
+ const EPL=eEdit||evAll?EVPL():evUsed(),eMore=EVPL().length-EPL.length;
+ $('eProgs').innerHTML=EPL.map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===evpCur().id}">${esc(p.n)}</button>`).join('')+(eMore>0?`<button data-evall>+${eMore} program</button>`:'')+(eEdit&&EVPL().length<12?'<button data-addp>+ Program</button>':'');
  $('eRun').hidden=eEdit;$('eEd').hidden=!eEdit;if(eEdit){renderEEd();return}
  const p=evpCur(),st=live.e[p.id]||(live.e[p.id]={});st.lv=st.lv||{};
  $('eEyb').textContent=(todayType()==='e'?'Bugün · ':'')+'Ev · Power Twister';$('eTitle').textContent=p.n;
@@ -1923,13 +1934,15 @@ async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await a
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function nudgeHtml(){const now=Date.now(),dis=LS('bbf-nudge')||{},out=[],nS=D.ses.filter(s=>!s.imp).length;
- if(!dbDoc&&!SY.tok&&nS>=3&&now-(+LS('bbf-bk')||0)>14*864e5&&!(dis.bk>now))out.push(['bk','Kayıtların sadece bu telefonda','Telefon değişirse antrenmanların gider. Yedeği iCloud Drive\'a kaydet.','Yedeği al']);
+ if(!dbDoc&&!SY.tok&&nS>=3&&now-(+LS('bbf-bk')||0)>14*864e5&&!(dis.bk>now))out.push(/\.github\.io$/.test(location.hostname)?['bk','Kayıtların sadece bu telefonda','Telefon değişirse antrenmanların gider. Otomatik yedeği bir kez aç, her kayıt GitHub’a yedeklensin.','Otomatik yedeği aç']:['bk','Kayıtların sadece bu telefonda','Telefon değişirse antrenmanların gider. Yedeği iCloud Drive\'a kaydet.','Yedeği al']);
  const M=D.meas.slice().sort((a,b)=>a.d<b.d?-1:1).pop(),ago=M?Math.round((pd(T0)-pd(M.d))/864e5):0;
- if(((M&&ago>=7)||(!M&&nS>=3))&&!(dis.ms>now))out.push(['ms',M?'Ölçü zamanı':'Ölçülerini gir',M?`Son ölçümün ${ago} gün önceydi.`:'Kilo ve çevre ölçülerin ilerlemeni gösterir.','Ölçü gir']);
+ if(new Date().getDay()===0&&!(M&&M.d===T0)&&!(dis.ms>now))out.unshift(['ms','Pazar: tartı ve bel ölçüsü','Sabah aç karnına tartıl, belini göbek hizasından ölç.','Ölçü gir']);
+ else if(((M&&ago>=7)||(!M&&nS>=3))&&!(dis.ms>now))out.push(['ms',M?'Ölçü zamanı':'Ölçülerini gir',M?`Son ölçümün ${ago} gün önceydi.`:'Kilo ve çevre ölçülerin ilerlemeni gösterir.','Ölçü gir']);
  return out.slice(0,1).map(([k,h,p,b])=>`<div class="card nud"><b>${h}</b><small>${p}</small><div class="nbt"><button class="btn sm" data-nud="${k}">${b}</button><button class="nx" data-nudx="${k}">Sonra</button></div></div>`).join('')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nud]'),x=e.target.closest('[data-nudx]');if(!a&&!x)return;
  if(x){const d=LS('bbf-nudge')||{};d[x.dataset.nudx]=Date.now()+(x.dataset.nudx==='bk'?3:2)*864e5;LS('bbf-nudge',d);renderBugun();return}
- if(a.dataset.nud==='bk')$('exp').click();else measSheet()});
+ if(a.dataset.nud==='bk'){if(onGH)openSync();else $('exp').click()}else measSheet()});
+function openSync(){scrollTo(0,0);show('ayar');try{history.replaceState(null,'','#ayar')}catch(x){}const ad=$('adv');if(ad)ad.open=true;setTimeout(()=>{const c=$('ghCard');if(c){c.hidden=false;c.scrollIntoView({block:'start',behavior:'smooth'})}},250)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gopt]')){scrollTo(0,0);show('fizik');try{history.replaceState(null,'','#fizik')}catch(x){}}});
 function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
  return `<div class="eyb">Bugün · ${DF[wd(new Date())]}</div><h2>Bugün nerede çalışıyorsun?</h2>
@@ -2367,7 +2380,7 @@ function renderKoc(){
 }
 function renderAyar(){if($('ntB'))renderNt();
  if($('fsG')){const r=+D.set.rS||90;$('fsG').textContent=({d:'Koyu',l:'Açık',a:'Otomatik'}[D.set.th]||'Koyu')+' · '+(ACC[D.set.ac]||ACC.lime).n;$('fsW').textContent=wkGoal()+' gün';
-  $('fsS').textContent=kneeOn()?'diz koruması açık':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L';const pg=String(D.prof&&D.prof.goal||'').trim();$('fsP').textContent=pg?(pg.length>26?pg.slice(0,25)+'…':pg):'koç bunu kullanır'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
+  $('fsS').textContent=kneeOn()?'diz koruması açık':retLeft()?'dönüş dönemi · '+retLeft()+' gün':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L';const pg=String(D.prof&&D.prof.goal||'').trim();$('fsP').textContent=pg?(pg.length>26?pg.slice(0,25)+'…':pg):'koç bunu kullanır'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -2388,6 +2401,7 @@ $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.p
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
 document.querySelectorAll('.tgl[data-k]').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
+document.addEventListener('click',e=>{if(e.target.closest('[data-evall]')){evAll=true;renderEv()}});
 /* cards that fold to their title: open ones are remembered */
 document.querySelectorAll('.fc[data-fk]').forEach(c=>c.classList.toggle('op',fOp(c.dataset.fk)));
 const fTog=h=>{const c=h.parentNode,on=!c.classList.contains('op');c.classList.toggle('op',on);fSet(c.dataset.fk,on)};
@@ -2404,7 +2418,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
   h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})();
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah ve haftalık özet','09:00 · diz kontrolü ve kısa hareket turu · pazar 18:15 haftalık özet'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
+const NTS=[['sabah','Sabah ve pazar','her gün 09:00 · pazar tartı hatırlatması ve 18:15 haftalık özet'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2462,7 +2476,8 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const eve=done?fin:pk==='r'?rest:pk==='s'?{title:'Antrenman zamanı 💪',body:sal,v:'salon'}:{title:'Ev antrenmanı zamanı',body:evT,v:'ev'};
  const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':''),v:'fizik'}
   :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
- return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
+ const sun=new Date().getDay()===0?' Bugün pazar: tartıl ve belini ölç.':'';
+ return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.'+sun,v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal+'.'+sun,v:'bugun'},
   hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
    const body=[W.length?`${W.length} antrenman (${[ns?ns+' salon':'',ne?ne+' ev':''].filter(Boolean).join(', ')})`:'Bu hafta antrenman yok',pt&&P.length?`fizik tedavi ${P.length} kez`:'',pa.length?'ortalama ağrı '+(pa.reduce((a,b)=>a+b,0)/pa.length).toLocaleString('tr-TR',{maximumFractionDigits:1})+'/10':''].filter(Boolean).join(' · ');
    return {title:'Haftan bitti · '+(W.length>=g?'hedef tamam 👏':W.length+' / '+g+' gün'),body:body+'. Ayrıntılar İlerleme’de.',v:'ilerleme'}})(),
@@ -2506,7 +2521,7 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' 
 Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
 Son 7 gün antrenmanla yakılan (tahmini): ${kcN(burnSum(7).kcal)} kcal
 Kalori hedefi: ${(()=>{const r=D.kc&&D.kc.age?kcCalc(Object.assign({kg:lastKg()},D.kc)):null;return r?`${kcN(r.tgt)} kcal/gün (harcama ${kcN(r.tdee)}, açık ${kcN(r.def)}, protein ${r.prot} g${r.lose?', hedef kilo '+fmtK(r.g):''})`:'hesaplanmadı'})()}
-Sakatlık: ${kneeOn()?`DİZ KORUMASI AÇIK (${kneeSide()}): uygulama salon programındaki alt vücut hareketlerini (squat, lunge, deadlift, hip thrust, köprü, baldır) gizliyor ve Alt Vücut gününü kilitliyor; bacak çalışması Fizik Tedavi bölümünde. Salon ya da ev için bu hareketleri önerme; yere inip kalkma, sehpaya diz koyma ve öne eğilme gereken hareketlerde dizlik öner. ${ptCkTxt()} `:''}${ptOn()?`${kneeSide()}: ${D.pt.dx}${ptWeek()?', '+ptWeek()+'. hafta':''}, fizik tedavi ${PTPH[ptPh()].n} (${PTPH[ptPh()].t}); son ağrı ${(D.pts.filter(p=>p.pa!=null).pop()||{}).pa??'?'}/10. Dizi zorlayan hareketleri (derin squat, lunge, zıplama, dönme) bu aşamada önerme.`:(kneeOn()?'':'yok')}
+Sakatlık: ${!kneeOn()&&retLeft()?`DİZ DÖNÜŞ DÖNEMİ (${retLeft()} gün kaldı): diz koruması yeni kapandı; bacak hareketlerini hafif ağırlıkla ve az setle öner, ağrı ya da şişlikte korumayı yeniden açmasını söyle. `:''}${kneeOn()?`DİZ KORUMASI AÇIK (${kneeSide()}): uygulama salon programındaki alt vücut hareketlerini (squat, lunge, deadlift, hip thrust, köprü, baldır) gizliyor ve Alt Vücut gününü kilitliyor; bacak çalışması Fizik Tedavi bölümünde. Salon ya da ev için bu hareketleri önerme; yere inip kalkma, sehpaya diz koyma ve öne eğilme gereken hareketlerde dizlik öner. ${ptCkTxt()} `:''}${ptOn()?`${kneeSide()}: ${D.pt.dx}${ptWeek()?', '+ptWeek()+'. hafta':''}, fizik tedavi ${PTPH[ptPh()].n} (${PTPH[ptPh()].t}); son ağrı ${(D.pts.filter(p=>p.pa!=null).pop()||{}).pa??'?'}/10. Dizi zorlayan hareketleri (derin squat, lunge, zıplama, dönme) bu aşamada önerme.`:(kneeOn()?'':'yok')}
 Hareket notları: ${Object.entries(D.exn||{}).filter(([,v])=>v).map(([k,v])=>exnName(k)+': '+v).join('; ').slice(0,600)||'yok'}
 Son antrenmanlar:
 ${last}`}
