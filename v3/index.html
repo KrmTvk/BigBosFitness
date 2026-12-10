@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210134153">
+<meta name="bbf-v" content="20261210135012">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -659,6 +659,14 @@ html body[data-v] button.cbub.away{translate:120px 0}
 html body[data-v] button.cbub.away.L{translate:-120px 0}
 .ntsw{margin:0 0 12px}
 .ntsw .set:first-child{border-top:0;padding-top:0}
+#v-ayar > .card.fc > .ch{cursor:pointer;margin:0;align-items:center;min-height:30px;-webkit-tap-highlight-color:transparent}
+#v-ayar > .card.fc > .ch h3{flex:1;margin:0}
+#v-ayar > .card.fc > .ch > span{color:var(--mut);font-size:13.5px;text-align:right}
+#v-ayar > .card.fc > .ch .fcv{font-style:normal;color:var(--mut);font-size:22px;line-height:1;transition:transform .2s;margin-left:2px}
+#v-ayar > .card.fc.op > .ch .fcv{transform:rotate(90deg)}
+#v-ayar > .card.fc:not(.op) > :not(.ch){display:none!important}
+#v-ayar > .card.fc.op > .ch{margin-bottom:14px}
+#v-ayar > .card.fc:not(.op){padding-top:18px;padding-bottom:18px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -788,20 +796,20 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
 </style>
  <section class="view" id="v-ayar" hidden>
   
-  <div class="card"><div class="ch"><h3>Görünüm</h3></div>
+  <div class="card"><div class="ch"><h3>Görünüm</h3><span id="fsG"></span></div>
    <div class="set col"><span>Tema<small id="thN"></small></span><div class="segc" id="thSeg"><button data-v="d">Koyu</button><button data-v="l">Açık</button><button data-v="a">Otomatik</button></div></div>
    <div class="set col"><span>Vurgu rengi<small id="acN"></small></span><div class="sw" id="acSw" role="group" aria-label="Vurgu rengi"></div></div>
    <div class="set col"><span>Yazı boyutu</span><div class="segc" id="fsSeg"><button data-v="s">Küçük</button><button data-v="m">Normal</button><button data-v="l">Büyük</button></div></div>
    <div class="set col"><span>Hareket fotoğrafları<small>Dokununca tam ekranda her zaman renkli açılır.</small></span><div class="segc" id="phSeg"><button data-v="bw">Siyah-beyaz</button><button data-v="c">Renkli</button></div></div>
    <label class="set col"><span>Selamlamada adın</span><input class="t" id="nm" placeholder="Örn. Ahmet" maxlength="24" autocomplete="given-name"></label>
   </div>
-  <div class="card"><div class="ch"><h3>Haftalık hedef</h3></div>
+  <div class="card"><div class="ch"><h3>Haftalık hedef</h3><span id="fsW"></span></div>
    <div class="set"><span>Haftada kaç gün antrenman?<small>Salon mu ev mi, her gün Bugün'de seçersin</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
-  <div class="card"><div class="ch"><h3>Sakatlık</h3></div>
+  <div class="card"><div class="ch"><h3>Sakatlık</h3><span id="fsS"></span></div>
    <button class="set" data-gopt style="width:100%;text-align:left"><span>Fizik tedavi<small id="ayPt"></small></span><span class="mut" aria-hidden="true">›</span></button>
    <div class="set"><span>Diz koruması<small>Alt Vücut günü kapanır, bacak hareketleri gizlenir, dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
   <div class="card" id="ntCard"><div class="ch"><h3>Bildirimler</h3><span id="ntSt"></span></div><div id="ntB"></div></div>
-  <div class="card"><div class="ch"><h3>Antrenman</h3></div>
+  <div class="card"><div class="ch"><h3>Antrenman</h3><span id="fsA"></span></div>
    <div class="set"><span>Salon dinlenme süresi</span><select id="rS" aria-label="Salon dinlenme süresi"></select></div>
    <div class="set"><span>Ev dinlenme süresi</span><select id="rE" aria-label="Ev dinlenme süresi"></select></div>
    <div class="set"><span>Dinlenme bitince ses</span><button class="tgl" role="switch" data-k="snd" aria-label="Dinlenme bitince ses"></button></div>
@@ -812,7 +820,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <div class="set"><span>Tekrar temposu<small>Eller serbest modda iki tekrar arası</small></span><select id="tmp" aria-label="Tekrar temposu"></select></div>
    <div class="set"><span>Sonraki harekete kaydır<small>Bir hareketin setleri bitince</small></span><button class="tgl" role="switch" data-k="auto" aria-label="Sonraki harekete kaydır"></button></div>
   </div>
-  <div class="card"><div class="ch"><h3>Su takibi</h3></div>
+  <div class="card"><div class="ch"><h3>Su takibi</h3><span id="fsSu"></span></div>
    <div class="set"><span>Günlük hedef</span><select id="wT" aria-label="Günlük su hedefi"></select></div>
    <div class="set"><span>Bardak boyutu</span><select id="wG" aria-label="Bardak boyutu"></select></div></div>
   <form class="card stack" id="pf"><div class="ch" style="margin:0"><h3>Profilim</h3><span>koç bunu kullanır</span></div>
@@ -2311,7 +2319,9 @@ function renderKoc(){
  const p=D.prof,bits=[p.db&&'dambıl: '+p.db,p.inj&&'sakatlık: '+p.inj,p.goal&&'hedef: '+p.goal].filter(Boolean);
  if($('profSum'))$('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
 }
-function renderAyar(){if($('ntB'))renderNt();if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
+function renderAyar(){if($('ntB'))renderNt();
+ if($('fsG')){const r=+D.set.rS||90;$('fsG').textContent=({d:'Koyu',l:'Açık',a:'Otomatik'}[D.set.th]||'Koyu')+' · '+(ACC[D.set.ac]||ACC.lime).n;$('fsW').textContent=wkGoal()+' gün';
+  $('fsS').textContent=kneeOn()?'diz koruması açık':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -2332,6 +2342,13 @@ $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.p
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
 document.querySelectorAll('.tgl[data-k]').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
+/* settings cards fold to their title; the open ones are remembered */
+(function(){const O=LS('bbf-ayo')||{};
+ document.querySelectorAll('#v-ayar > .card').forEach(c=>{const h=c.querySelector(':scope > .ch'),t=h&&h.querySelector('h3');if(!t)return;const k=t.textContent.trim();
+  c.classList.add('fc');c.classList.toggle('op',!!O[k]);h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',!!O[k]);
+  const v=document.createElement('i');v.className='fcv';v.setAttribute('aria-hidden','true');v.textContent='›';h.appendChild(v);
+  const tg=()=>{const on=!c.classList.contains('op');c.classList.toggle('op',on);h.setAttribute('aria-expanded',on);if(on)O[k]=1;else delete O[k];LS('bbf-ayo',O)};
+  h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})();
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
 const NTS=[['sabah','Sabah','09:00 · diz kontrolü ve 5 dakikalık hareket turu'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
