@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210132229">
+<meta name="bbf-v" content="20261210133405">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -371,12 +371,12 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 <main class="wrap">
  <section class="view" id="v-bugun" hidden>
   <div class="tdy" id="bTd"></div>
-  <div id="bNudge"></div>
   <div id="bPt"></div>
-  <div class="card cn" id="bNote"></div>
   <div class="tiles" id="bTiles"></div>
-  <div class="card tmr" id="bTmr" hidden></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
+  <div class="card cn" id="bNote"></div>
+  <div id="bNudge"></div>
+  <div class="card tmr" id="bTmr" hidden></div>
   <details class="card fold" id="askC"><summary><span><b>Koça sor</b><small>Programını ve son antrenmanlarını bilerek cevap verir</small></span><span class="chev" aria-hidden="true">›</span></summary>
    <div class="chips" id="quick"></div>
    <div class="chat" id="chat"></div>
@@ -625,6 +625,38 @@ html[data-theme=light] .pickw.knw b{color:#c9362c}
 .ntol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}
 .ntol code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--s2);padding:1px 6px;border-radius:6px}
 .ntcode{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.4;word-break:break-all;resize:none;height:auto}
+/* v53: calmer screens */
+.ytb{min-height:40px;padding:0 4px;border:0;color:var(--mut);font-size:13.5px;gap:6px}
+.ytb svg{opacity:.8}
+.knl{display:flex;gap:8px;align-items:center;margin:0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.knl svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+details.knb{display:block;padding:0}
+details.knb summary{display:flex;gap:9px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none;min-height:40px}
+details.knb summary::-webkit-details-marker{display:none}
+details.knb summary span{flex:1}
+details.knb summary i{font-style:normal;color:var(--mut);transition:transform .2s}
+details.knb[open] summary i{transform:rotate(90deg)}
+details.knb p{margin:0;padding:0 12px 12px 39px;font-size:13px;line-height:1.5;color:var(--mut)}
+.khid{padding:12px 14px;gap:10px}
+.khid small{margin-top:3px}
+.khid small+small{margin-top:2px}
+.nud{padding:14px 16px;gap:2px}
+.nud b{font-size:15px}
+.nud small{font-size:13px}
+.cn p{font-size:14px;line-height:1.5}
+.ptx .pth{display:none}
+.ptx.op .pth{display:block}
+.pthw{font-size:13px;font-weight:700;color:var(--ink);min-height:32px}
+.pthw::after{content:' ›';color:var(--mut)}
+.ptx.op .pthw::after{content:' ⌄'}
+.pthd h2{font-size:22px;line-height:1.2}
+body:has(.rest.on) #cbub,body:has(.rest.on) .cbub{opacity:0;pointer-events:none}
+details.knb summary::after{content:none;display:none}
+html body[data-v] button.cbub{translate:44px 0}
+html body[data-v] button.cbub.L{translate:-44px 0}
+html body button.cbub.drag{translate:0 0}
+html body[data-v] button.cbub.away{translate:120px 0}
+html body[data-v] button.cbub.away.L{translate:-120px 0}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -927,22 +959,20 @@ const KNI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 2.5v7.6c0 1
 const LKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* what a move asks of the knee: lv 2 = wear the brace, lv 1 = just take care getting on and off the bench */
 function knInfo(n,ev){if(!kneeOn())return null;const S=kneeSide().split(' ')[0].toLocaleLowerCase('tr-TR'),H=S==='sağ'?'sol':'sağ',x=String(n).toLocaleLowerCase('tr-TR');
- if(ev)return n==='ab'?{lv:2,t:`Dizlerin yerde. Altına katlanmış havlu ya da mat koy; inip kalkarken ${H} dizinin üstüne in. ${ucf(S)} dizinde ağrı olursa bu hareketi atla.`,s:'dizlerinin altına mat koy'}:null;
+ if(ev)return n==='ab'?{lv:2,s:'dizlerinin altına mat koy',t:`Dizlerin yerde. Altına katlanmış havlu ya da mat koy; inip kalkarken ${H} dizinin üstüne in. ${ucf(S)} dizinde ağrı olursa bu hareketi atla.`}:null;
  if(/eğik şınav|incline push|sehpada dips/.test(x))return null;
  if(/tek kol (dumbbell )?row|one.?arm.*row|^arka kol kickback/.test(x))
-  return {lv:2,t:`${ucf(S)} dizini sehpaya koyma. ${ucf(S)} kolunla çalışırken ${H} dizin ve ${H} elin sehpada olsun; ${H} kolunla çalışırken iki ayağın yerde kalsın, ${S} elini sehpaya daya.`,s:`${S} dizini sehpaya koyma`};
+  return {lv:2,s:`${S} dizini sehpaya koyma`,t:`${ucf(S)} kolunla çalışırken ${H} dizin ve ${H} elin sehpada olsun. ${ucf(H)} kolunla çalışırken iki ayağın yerde kalsın, ${S} elini sehpaya daya.`};
  if(/şınav|push.?up|plank|crunch|mekik|dead bug|superman|bisiklet|flutter|makas|russian|dört ayak|yerde|ab roller|diz üstü|dirsek.diz|topuk dokun|koza|çakı|janda|kurbağa|örümcek|inchworm|tırtıl|bacak kaldır|diz çek|leg raise|bottoms|butt.up|silecek|wiper|body.up|v.?up|hyperextension/.test(x))
-  return {lv:2,t:`Yere inip kalkarken ${H} dizinin üstüne in, ${S} dizini yere vurma; kalkarken ${H} bacağından güç al. Altına mat koy.${/şınav|push/.test(x)?' Dizüstü şınav yapma; zor gelirse sehpada eğik şınav yap.':''}`,s:'yere inip kalkarken dikkat'};
+  return {lv:2,s:'yere inip kalkarken dikkat',t:`İnerken ${H} dizinin üstüne in, ${S} dizini yere vurma; kalkarken ${H} bacağından güç al. Altına mat koy.${/şınav|push/.test(x)?' Dizüstü şınav yapma; zor gelirse sehpada eğik şınav yap.':''}`};
  if(/eğik dumbbell row|eğilerek|bent.?over|kickback|ters fly|reverse fl/.test(x)&&!/oturarak|sehpada|göğüs destekli|yüzüstü/.test(x))
-  return {lv:2,t:`Öne eğilirken dizlerin hafif bükük ve sabit kalsın; ${S} dizini içe kaçırma, geriye kilitleme.${/row/.test(x)?' Dizin rahatsız ederse Göğüs Destekli Row yap.':''}`,s:'dizler hafif bükük ve sabit'};
- if(/göğüs destekli|yüzüstü|eğik sehpada.*row/.test(x))return {lv:1,t:`Sehpaya göğsünü dayarken ayakların yerde sağlam dursun; ${S} dizini sehpaya dayama.`};
- if(/oturarak|seated|arnold|preacher|konsantrasyon|eğik sehpada|alnı sehpada|arka omuz fly|omuz press/.test(x)&&!/ayakta/.test(x))
-  return {lv:1,t:`Sehpaya otururken ve kalkarken yavaş ol, ağırlığı ${H} bacağına ver; dambıllar elindeyken çömelme.`};
- if(/bench press|fly|pullover|tate|yatarak|sırtüstü|dumbbell press|squeeze|aşağı eğimli|dünya turu|iron cross/.test(x)&&!/ayakta/.test(x))
-  return {lv:1,t:`Sehpaya yatarken dambılları ${S} dizinle itip kaldırma; yatıp kalkarken ${H} bacağından destek al.`};
- if(/shrug|farmer|dik çekiş/.test(x))return {lv:1,t:`Ayakta ağır dambılla: ${S} dizini geriye kilitleme, hafif bükük tut.`};
+  return {lv:2,s:'dizler hafif bükük ve sabit',t:`Öne eğilirken ${S} dizini içe kaçırma, geriye kilitleme.${/row/.test(x)?' Dizin rahatsız ederse Göğüs Destekli Row yap.':''}`};
+ if(/göğüs destekli|yüzüstü|eğik sehpada.*row/.test(x))return {lv:1,s:`${ucf(S)} dizini sehpaya dayama`};
+ if(/oturarak|seated|arnold|preacher|konsantrasyon|eğik sehpada|alnı sehpada|arka omuz fly|omuz press/.test(x)&&!/ayakta/.test(x))return {lv:1,s:`Oturup kalkarken ${H} bacağına yüklen`};
+ if(/bench press|fly|pullover|tate|yatarak|sırtüstü|dumbbell press|squeeze|aşağı eğimli|dünya turu|iron cross/.test(x)&&!/ayakta/.test(x))return {lv:1,s:`Yatıp kalkarken ${H} bacağından destek al`};
+ if(/shrug|farmer|dik çekiş/.test(x))return {lv:1,s:`${ucf(S)} dizini geriye kilitleme`};
  return null}
-const knHtml=i=>i?`<div class="knb${i.lv>1?' l2':''}">${KNI}<span>${i.lv>1?'<b>Dizlik tak</b> · ':''}${esc(i.t)}</span></div>`:'';
+const knHtml=i=>!i?'':i.lv>1?`<details class="knb l2"><summary>${KNI}<span><b>Dizlik tak</b> · ${esc(i.s)}</span><i aria-hidden="true">›</i></summary><p>${esc(i.t)}</p></details>`:`<p class="knl">${KNI}<span>${esc(i.s)}</span></p>`;
 /* switching protection on/off changes which moves are listed; carry ticked sets over by name */
 function kneeSet(v,quiet){const before=PROG().map(d=>d.ex.map(e=>e[0]));D.set.kn=v?1:0;const after=PROG().map(d=>d.ex.map(e=>e[0]));
  Object.keys(live.s).forEach(i=>{const st=live.s[i];if(!isO(st)||!before[i]||!after[i])return;const by={},ns={};before[i].forEach((n,j)=>{if(Array.isArray(st[j]))by[n]=st[j]});
@@ -1431,9 +1461,8 @@ function knNeed(k){if(!kneeOn())return [];if(k==='s')return PROG()[todayIdx()].e
  if(k==='e'){const p=evpCur();return p.tab?[]:p.x.filter(x=>{const i=knInfo(x[0],1);return i&&i.lv>1}).map(x=>TW[x[0]].n)}return []}
 function knNeedHtml(k){if(!kneeOn())return '';const n=knNeed(k);return `<p class="pickw knw">${KNI}<span>${n.length?`<b>Dizliğini al</b> · ${n.map(esc).join(', ')}`:'Bugün dizlik gerektiren hareket yok'}</span></p>`}
 function knTop(day){if(!kneeOn())return '';const need=day.ex.filter(e=>{const k=knInfo(e[0]);return k&&k.lv>1}).map(e=>e[0]);
- return `<div class="khid">${KNI}<div><b>Diz koruması açık</b>${day.hid&&day.hid.length?`<small>Bu günden ${day.hid.length} bacak hareketi çıkarıldı: ${day.hid.map(esc).join(', ')}. Bacaklarını <button class="lnk2" data-gopt>Fizik Tedavi</button>’de dizine uygun şekilde çalıştır.</small>`:''}
-  <small>${need.length?`Dizlik gereken hareketler: <em>${need.map(esc).join(', ')}</em>. Ne yapacağın kartların altında yazıyor.`:'Bu günde dizlik gerektiren hareket yok.'}</small>
-  <small>Dambılı yerden alırken çömelme: kalçadan eğil, dizini az bük ya da raftan al.</small></div></div>`}
+ return `<div class="khid">${KNI}<div><b>${need.length?'Dizliğini al':'Diz koruması açık'}</b><small>${need.length?need.map(esc).join(', '):'Bugün dizlik gerektiren hareket yok.'}</small>
+  ${day.hid&&day.hid.length?`<small>${day.hid.length} bacak hareketi çıkarıldı · <button class="lnk2" data-gopt>Fizik Tedavi</button></small>`:''}<small>Dambılı yerden alırken çömelme.</small></div></div>`}
 function lockCard(i){const d=PROG0()[i],alt=PROG().findIndex(x=>!x.lock&&x.ex.length);
  return `<div class="card klock"><div class="eyb">${esc(kneeSide())} · diz koruması</div><h3>${esc(d.n)} şimdilik kapalı</h3>
   <p class="sm mut" style="margin:0">Dizin iyileşene kadar bacak hareketleri (squat, lunge, deadlift, hip thrust) yapılmıyor. Bacaklarını Fizik Tedavi’deki dizine uygun egzersizlerle çalıştır.</p>
@@ -1849,9 +1878,9 @@ async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await a
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function nudgeHtml(){const now=Date.now(),dis=LS('bbf-nudge')||{},out=[],nS=D.ses.filter(s=>!s.imp).length;
- if(!dbDoc&&!SY.tok&&nS>=3&&now-(+LS('bbf-bk')||0)>14*864e5&&!(dis.bk>now))out.push(['bk','Kayıtların sadece bu telefonda','Telefon değişir ya da uygulama silinirse antrenmanların gider. Yedeği al, Dosyalar\'a ya da iCloud Drive\'a kaydet.','Yedeği al']);
+ if(!dbDoc&&!SY.tok&&nS>=3&&now-(+LS('bbf-bk')||0)>14*864e5&&!(dis.bk>now))out.push(['bk','Kayıtların sadece bu telefonda','Telefon değişirse antrenmanların gider. Yedeği iCloud Drive\'a kaydet.','Yedeği al']);
  const M=D.meas.slice().sort((a,b)=>a.d<b.d?-1:1).pop(),ago=M?Math.round((pd(T0)-pd(M.d))/864e5):0;
- if(((M&&ago>=7)||(!M&&nS>=3))&&!(dis.ms>now))out.push(['ms',M?'Ölçü zamanı':'Ölçülerini gir',M?`Son ölçümün ${ago} gün önceydi. Haftada bir ölçmek gerçek değişimi gösterir.`:'Kilo ve çevre ölçülerin, ilerlemeni tartıdan daha iyi gösterir.','Ölçü gir']);
+ if(((M&&ago>=7)||(!M&&nS>=3))&&!(dis.ms>now))out.push(['ms',M?'Ölçü zamanı':'Ölçülerini gir',M?`Son ölçümün ${ago} gün önceydi.`:'Kilo ve çevre ölçülerin ilerlemeni gösterir.','Ölçü gir']);
  return out.slice(0,1).map(([k,h,p,b])=>`<div class="card nud"><b>${h}</b><small>${p}</small><div class="nbt"><button class="btn sm" data-nud="${k}">${b}</button><button class="nx" data-nudx="${k}">Sonra</button></div></div>`).join('')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nud]'),x=e.target.closest('[data-nudx]');if(!a&&!x)return;
  if(x){const d=LS('bbf-nudge')||{};d[x.dataset.nudx]=Date.now()+(x.dataset.nudx==='bk'?3:2)*864e5;LS('bbf-nudge',d);renderBugun();return}
@@ -2100,12 +2129,13 @@ function ptSteps(x){const r=PTR[ptPh()],S=[['Hazırlan: '+x[1],5,'r']];if(x[4]==
  return S}
 const PLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
 const FLXN={80:'90°’den az',100:'90–110°',120:'110–130°',135:'130° ve üstü'};
-let ptCkEd=0,ptLibO=false;
+let ptCkEd=0,ptLibO=false,ptCrO=false;const ptHow=new Set();
 /* newest answer for a field over the last three days */
 function ptCkF(k){const t=pd(T0),lo=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-3));for(const d of Object.keys(D.ptc||{}).filter(d=>d<=T0&&d>=lo).sort().reverse()){const v=D.ptc[d][k];if(v!=null)return v}return null}
 function ptCkTxt(){const sw=ptCkF('sw'),ext=ptCkF('ext'),flx=ptCkF('flx'),limp=ptCkF('limp'),gw=ptCkF('gw');if([sw,ext,flx,limp,gw].every(v=>v==null))return '';
  return 'Son diz kontrolü: '+[sw!=null?'şişlik '+['yok','az','orta','çok'][sw]:'',ext!=null?(ext?'tam düzleşiyor':'tam düzleşmiyor'):'',flx!=null?'bükme '+FLXN[flx]:'',limp!=null?(limp?'topallıyor':'topallamıyor'):'',gw!=null?(gw?'boşalma hissi var':'boşalma yok'):''].filter(Boolean).join(', ')+'.'}
 function ptCheckHtml(){const c=(D.ptc||{})[T0]||{},K=['sw','ext','flx','limp','gw'],full=K.every(k=>c[k]!=null);
+ if(!full&&!ptCkEd)return `<button class="card ptb" data-ptcke><span><small>Günlük diz kontrolü · 5 kısa soru</small><b>Bugün dizin nasıl?</b></span><span class="ptgo">Doldur</span></button>`;
  if(full&&!ptCkEd)return `<div class="card ptck"><div class="ch" style="margin:0"><h3>Bugün dizin</h3><button class="pickc" data-ptcke style="margin:0">Düzenle</button></div><p class="sm" style="margin:6px 0 0">${esc(ptCkTxt().replace('Son diz kontrolü: ',''))}</p></div>`;
  const row=(k,lab,o)=>`<div class="ptq"><span>${lab}</span><div class="segc">${o.map(([v,t])=>`<button data-ptc="${k}" data-v="${v}" aria-pressed="${c[k]===v}">${t}</button>`).join('')}</div></div>`;
  return `<div class="card ptck"><div class="ch"><h3>Bugün dizin nasıl?</h3><span>30 sn</span></div>
@@ -2121,18 +2151,19 @@ function ptEval(id){const t=id.slice(2);if(id[0]==='m')return !!(isO(D.pt.ck)&&D
  const f=k=>ptCkF(k);if(t==='sw1')return f('sw')==null?null:f('sw')<=1;if(t==='sw0')return f('sw')==null?null:f('sw')===0;if(t==='ext')return f('ext')==null?null:!!f('ext');
  if(t.startsWith('flx'))return f('flx')==null?null:f('flx')>=+t.slice(3);if(t==='limp')return f('limp')==null?null:!f('limp');if(t==='gw')return f('gw')==null?null:!f('gw');return null}
 function ptCritHtml(){const ph=ptPh();if(ph>=4)return '';const R=PTCR[ph].map(([id,t])=>({id,t,v:ptEval(id)})),ok=R.every(r=>r.v===true),q=R.some(r=>r.v===null&&r.id[0]==='a');
- return `<div class="card ptcr"><div class="ch"><h3>Aşama ${ph+1}${ekE(ph+1)} hazır mısın?</h3><span>${R.filter(r=>r.v).length}/${R.length}</span></div>
+ return `<details class="card fold ptcr" id="ptCr"${ptCrO?' open':''}><summary><span><b>Aşama ${ph+1}${ekE(ph+1)} hazır mısın?</b><small>${R.filter(r=>r.v).length} / ${R.length} koşul tamam</small></span><span class="chev" aria-hidden="true">›</span></summary>
   ${R.map(r=>r.id[0]==='m'?`<button class="ptci m" data-ptcm="${r.id.slice(2)}" aria-pressed="${!!r.v}"><i>${r.v?CK:''}</i><span>${r.t}</span><small>kendin işaretle</small></button>`:`<div class="ptci ${r.v===true?'ok':r.v===false?'no':'na'}"><i>${r.v===true?CK:r.v===false?'×':'?'}</i><span>${r.t}</span></div>`).join('')}
   ${q?'<p class="sm mut" style="margin:8px 0 0">Soru işaretli maddeler için “Bugün dizin nasıl?” kartını doldur.</p>':''}
-  ${ok?`<button class="btn" data-ptph="${ph+1}" style="margin-top:10px">Aşama ${ph+1}${ekE(ph+1)} geç</button>`:'<p class="sm mut" style="margin:8px 0 0">Hepsi tamam olunca bir sonraki aşamaya geçme düğmesi çıkar.</p>'}</div>`}
+  ${ok?`<button class="btn" data-ptph="${ph+1}" style="margin-top:10px">Aşama ${ph+1}${ekE(ph+1)} geç</button>`:'<p class="sm mut" style="margin:8px 0 0">Hepsi tamam olunca bir sonraki aşamaya geçme düğmesi çıkar.</p>'}</details>`}
 function ptLibHtml(){const ph=ptPh(),on=new Set(ptXa()),now=PTALL.filter(o=>!o.b&&o.p===ph),easy=PTALL.filter(o=>o.p<ph),later=PTALL.filter(o=>!o.b&&o.p>ph).length;
  const row=o=>{const x=o.x,a=on.has(x[0]);return `<div class="ptlr"><div><b>${esc(x[1])}</b><small>${ptDose(x)}${o.b?' · Aşama '+o.p+' programından':''}</small><p class="pth">${esc(x[6])}</p><a class="ptyt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[7])}" target="_blank" rel="noopener">Video</a></div><button class="ptad" data-ptadd="${x[0]}" aria-pressed="${a}">${a?'Eklendi':'+ Ekle'}</button></div>`};
- return `<details class="card fold ptlib" id="ptLib"${ptLibO?' open':''}><summary><span><b>Ek hareketler</b><small>${now.length+easy.length} hareket · istediğini bugünün listesine ekle</small></span></summary>
+ return `<details class="card fold ptlib" id="ptLib"${ptLibO?' open':''}><summary><span><b>Ek hareketler</b><small>${now.length+easy.length} hareket · istediğini bugünün listesine ekle</small></span><span class="chev" aria-hidden="true">›</span></summary>
   ${now.length?`<h4>Bu aşamaya uygun</h4>${now.map(row).join('')}`:''}${easy.length?`<h4>Daha kolay · önceki aşamalardan</h4>${easy.map(row).join('')}`:''}
   ${later?`<p class="sm mut" style="margin:10px 0 0">Sonraki aşamalarda ${later} hareket daha açılır.</p>`:''}</details>`}
-document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ptLib')ptLibO=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ptLib')ptLibO=e.target.open;if(e.target&&e.target.id==='ptCr')ptCrO=e.target.open},true);
+document.addEventListener('click',e=>{const h=e.target.closest('[data-pthow]');if(!h)return;const k=h.dataset.pthow;if(ptHow.has(k))ptHow.delete(k);else ptHow.add(k);const r=h.closest('.ptx');r.classList.toggle('op',ptHow.has(k));h.setAttribute('aria-expanded',ptHow.has(k))});
 document.addEventListener('click',e=>{
- const c=e.target.closest('[data-ptc]');if(c){const k=c.dataset.ptc,v=+c.dataset.v,o=D.ptc[T0]||(D.ptc[T0]={});o[k]=v;save();
+ const c=e.target.closest('[data-ptc]');if(c){const k=c.dataset.ptc,v=+c.dataset.v,o=D.ptc[T0]||(D.ptc[T0]={}),Q=['sw','ext','flx','limp','gw'],was=Q.every(q=>o[q]!=null);o[k]=v;save();if(!was&&Q.every(q=>o[q]!=null))ptCkEd=0;
   if(k==='gw'&&v===1)openSheet(`<div class="eyb">Dikkat</div><h2>Diz boşalıyor</h2><p class="sm mut" style="margin:0">Diz boşalıyor ya da kayıyorsa ön çapraz bağ dizi yeterince tutmuyor olabilir. Bugün zorlayıcı egzersiz, dönme ve zıplama yapma; dizliğini tak. Tekrarlıyorsa doktoruna ya da fizyoterapistine danış.</p><button class="btn" data-shx>Anladım</button>`);
   else if(k==='sw'&&v===3)openSheet(`<div class="eyb">Dikkat</div><h2>Dizin çok şiş</h2><p class="sm mut" style="margin:0">Bugün yalnızca hafif hareket egzersizleri yap (ayak bileği pompası, topuk kaydırma, dizi düzleştirme). Buz koy, bacağını yükselt. Şişlik 2–3 günde inmezse ya da diz ısınıp kızarıyorsa doktoruna başvur.</p><button class="btn" data-shx>Anladım</button>`);
   renderPt();renderBugunIf();return}
@@ -2170,11 +2201,11 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
   <button class="pickc" data-ptedit>Bilgileri düzenle</button></div>`;
  const n=X.reduce((a,x)=>a+((L.x[x[0]]||[]).filter(Boolean).length?1:0),0);
  day.innerHTML=`${ptCheckHtml()}<div class="card"><div class="ch"><h3>Bugünün egzersizleri</h3><span>${done.length?'bugün '+done.length+' kez ✓':X.length+' hareket'}</span></div>
-  <p class="sm mut" style="margin:0 0 10px">${P.freq} Set arası ${PTR[ph]} sn, hareketler arası 1 dk; bir seti işaretleyince sayaç kendiliğinden başlar.</p>
+  <p class="sm mut" style="margin:0 0 10px">${P.freq} Seti işaretleyince ${PTR[ph]} sn dinlenme sayacı başlar.</p>
   <div class="ptpain"><span>Başlamadan önce ağrın</span>${painRow('pb',L.pb)}</div>
-  ${X.map((x,j)=>{const st=L.x[x[0]]||[],sets=x[2],dn=st.filter(Boolean).length;return `<div class="ptx${dn>=sets?' fin':''}"><div class="ptt"><b>${j+1}. ${esc(x[1])}${XB.has(x[0])?'':'<span class="ptxa">ek</span>'}</b><small>${ptDose(x)}</small></div>
+  ${X.map((x,j)=>{const st=L.x[x[0]]||[],sets=x[2],dn=st.filter(Boolean).length;return `<div class="ptx${dn>=sets?' fin':''}${ptHow.has(x[0])?' op':''}"><div class="ptt"><b>${j+1}. ${esc(x[1])}${XB.has(x[0])?'':'<span class="ptxa">ek</span>'}</b><small>${ptDose(x)}</small></div>
    <div class="ptsr" role="group" aria-label="${esc(x[1])} setleri">${Array.from({length:sets},(_,i)=>`<button data-ptk="${x[0]}" data-pti="${i}" aria-pressed="${!!st[i]}" aria-label="Set ${i+1}">${st[i]?CK:x[4]==='dk'?'Bitti':i+1}</button>`).join('')}</div>
-   <p class="pth">${esc(x[6])}</p><div class="ptl">${ptCanPlay(x)?`<button class="ptgo2" data-ptplay="${x[0]}">${PLI}Birlikte yap</button>`:''}<a class="ptyt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[7])}" target="_blank" rel="noopener">Video</a>${XB.has(x[0])?'':`<button class="ptrm" data-ptadd="${x[0]}">Listeden çıkar</button>`}</div></div>`}).join('')}
+   <p class="pth">${esc(x[6])}</p><div class="ptl"><button class="pthw" data-pthow="${x[0]}" aria-expanded="${ptHow.has(x[0])}">Nasıl?</button>${ptCanPlay(x)?`<button class="ptgo2" data-ptplay="${x[0]}">${PLI}Birlikte yap</button>`:''}<a class="ptyt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[7])}" target="_blank" rel="noopener">Video</a>${XB.has(x[0])?'':`<button class="ptrm" data-ptadd="${x[0]}">Listeden çıkar</button>`}</div></div>`}).join('')}
   <div class="ptpain"><span>Bitince ağrın</span>${painRow('pa',L.pa)}</div>
   <button class="btn" id="ptDone"${n?'':' disabled'}>${n?`Kaydet · ${n}/${X.length} hareket`:'Hareketleri işaretle'}</button>
   <button class="btn g" data-ptice style="margin-top:10px">Buz zamanlayıcı · 15 dk</button>
@@ -2520,7 +2551,7 @@ function coachPaint(){$('cbub').insertAdjacentHTML('afterbegin',coachSVG(true));
 function coachImg(){const ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#c6f432';
  document.documentElement.style.setProperty('--cimg','url("data:image/svg+xml,'+encodeURIComponent(coachSVG(true).replace(/var\(--ac\)/g,ac).replace(' class="cch"',' xmlns="http://www.w3.org/2000/svg"'))+'")')}
 const coachTalk=on=>document.querySelectorAll('.cch').forEach(x=>x.classList.toggle('talk',on));
-function coachSay(){try{if(localStorage.getItem('bbf-say')===T0)return}catch(e){}
+function coachSay(){return;try{if(localStorage.getItem('bbf-say')===T0)return}catch(e){}
  const t=todayPlan(),done=t.k!=='r'&&sesOn(T0,t.k).length,h=new Date().getHours();
  const msg=done?'Bugün harika iş çıkardın! 💪':t.k==='s'?`${h<12?'Günaydın':'Selam'}! Bugün salon günü: ${t.title}. Hazır mısın?`:t.k==='e'?'Bugün evde Power Twister var. Başlayalım mı?':t.k==='x'?`${h<12?'Günaydın':'Selam'}! Bugün salon mu, ev mi? Sen seç, ben hazırım.`:'Bugün dinlenme günü. Kaslar dinlenirken büyür 😉';
  setTimeout(()=>{const S=$('cbSay'),B=$('cbub');if(!S||document.body.classList.contains('cpOpen'))return;S.textContent=msg;
