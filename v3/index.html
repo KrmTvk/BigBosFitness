@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210140419">
+<meta name="bbf-v" content="20261210141052">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -683,6 +683,22 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
 .ex.fin:not(.op)>:not(.exh){display:none!important}
 .ex.fin .exh{cursor:pointer}
 .ex.fin:not(.op){opacity:.75}
+.rcw{display:grid}
+.rcl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 6px;font-size:13.5px;font-weight:600}
+.rcw>.rcl:first-child{margin-top:0}
+.rcl small{color:var(--mut);font-weight:500;font-size:12px}
+.swst{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.swst i{display:block;height:16px;border-radius:5px;background:var(--s2)}
+.swst i.s0{background:rgba(var(--acr),.55)}
+.swst i.s1{background:#ffd66b}
+.swst i.s2{background:#ffb35c}
+.swst i.s3{background:#ff6b5e}
+.ptbars.fxb{height:72px}
+.ptbars.fxb i{background:#6fb6ff}
+.rcd{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.wsg{align-items:center}
+.wsg i{display:block;height:14px;border-radius:4px;background:var(--s3);transition:background .2s}
+.wsg i.on{background:var(--ac)}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -692,7 +708,7 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
  <section class="view" id="v-ilerleme" hidden>
   
   <div class="stats" id="stats"></div>
-  <div class="card fc" data-fk="kas"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Yeşil alan önerilen aralık: kas başına haftada 10–20 set.</p><div class="bts" style="margin-top:14px"><button class="btn g" data-anat="s" data-atmode="a">Kas anatomisi</button><button class="btn" id="wkRev">Haftam nasıl?</button></div></div>
+  <div class="card fc" data-fk="kas"><div class="ch"><h3>Haftalık kas hacmi</h3><span id="mvS">set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Yeşil alan önerilen aralık: kas başına haftada 10–20 set.</p><div class="bts" style="margin-top:14px"><button class="btn g" data-anat="s" data-atmode="a">Kas anatomisi</button><button class="btn" id="wkRev">Haftam nasıl?</button></div></div>
   <div class="card fc" data-fk="kar"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
   <div class="card fc" data-fk="roz"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
   <div class="card fc" data-fk="isi"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
@@ -839,7 +855,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
   <div class="card"><div class="ch"><h3>Su takibi</h3><span id="fsSu"></span></div>
    <div class="set"><span>Günlük hedef</span><select id="wT" aria-label="Günlük su hedefi"></select></div>
    <div class="set"><span>Bardak boyutu</span><select id="wG" aria-label="Bardak boyutu"></select></div></div>
-  <form class="card stack" id="pf"><div class="ch" style="margin:0"><h3>Profilim</h3><span>koç bunu kullanır</span></div>
+  <form class="card stack" id="pf"><div class="ch" style="margin:0"><h3>Profilim</h3><span id="fsP">koç bunu kullanır</span></div>
    <label class="f">Dambıllarım<input class="t" id="pDb" placeholder="2×5 kg, 2×10 kg, ayarlı 16 kg"></label>
    <label class="f">Sakatlık / ağrı<input class="t" id="pInj" placeholder="Sağ diz hassas"></label>
    <label class="f">Hedefim<input class="t" id="pGoal" placeholder="Yağ yakmak, omuz geliştirmek"></label>
@@ -1408,7 +1424,7 @@ function renderTop(){
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z"/></svg>';
 const lit=ml=>(ml/1000).toLocaleString('tr-TR',{maximumFractionDigits:2});
 function renderWater(){const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
- $('wat').innerHTML=`${DROP}<span class="wt"><b>${lit(n*g)}</b> / ${lit(T*1000)} L</span><div class="wsg" style="--n:${tg}" role="group" aria-label="Su bardakları">${Array.from({length:tg},(_,i)=>`<button data-wi="${i}" class="${i<n?'on':''}" aria-label="${i+1}. bardak"></button>`).join('')}</div><button class="wb" data-wa="-1" aria-label="Bir bardak çıkar">−</button><button class="wb p" data-wa="1" aria-label="Bir bardak su ekle">+</button>`}
+ $('wat').innerHTML=`${DROP}<span class="wt"><b>${lit(n*g)}</b> / ${lit(T*1000)} L</span><div class="wsg" style="--n:${tg}" aria-hidden="true">${Array.from({length:tg},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="wb" data-wa="-1" aria-label="Bir bardak çıkar">−</button><button class="wb p" data-wa="1" aria-label="Bir bardak su ekle">+</button>`}
 function setWater(n){const g=+D.set.wG||250,tg=Math.round((+D.set.wT||2)*1000/g),was=D.water[T0]||0;n=Math.max(0,Math.min(30,n));D.water[T0]=n;Object.keys(D.water).sort().slice(0,-60).forEach(k=>delete D.water[k]);save();renderWater();if(was<tg&&n>=tg)toast('Günlük su hedefin tamam')}
 $('wat').addEventListener('click',e=>{const a=e.target.closest('[data-wa]'),i=e.target.closest('[data-wi]'),n=D.water[T0]||0;if(a)setWater(n+(+a.dataset.wa));else if(i){const v=+i.dataset.wi+1;setWater(v===n?v-1:v)}});
 /* ---------- rest timer ---------- */
@@ -1969,6 +1985,7 @@ function renderProgress(){
  $('stats').innerHTML=[[thisW,'bu hafta'],[D.ses.filter(s=>s.t!=='k').length,'toplam antrenman'],[dayStreak(),'gün seri'],[mMin,'dakika bu ay']].map(x=>`<div><div class="n">${x[0]}</div><span>${x[1]}</span></div>`).join('');
  const MV={};D.ses.filter(s=>s.d>=wk&&(s.t==='s'||s.t==='e')&&!s.tab).forEach(s=>s.ex.forEach(x=>{const mm=s.t==='s'?musOne('s',x.n):(TWM[x.k]||{});for(const q in mm)MV[q]=(MV[q]||0)+x.sets.length*(mm[q]>=.7?1:.5)}));
  $('mvol').innerHTML=Object.keys(MN).map(k=>{const v=Math.round((MV[k]||0)*2)/2,kl=kneeOn()&&LOWM.includes(k);return `<div class="mv${kl?' kl':''}"><span>${MN[k]}</span><div class="tr2"><i class="${v<10&&!kl?'lo':''}" style="width:${Math.min(100,v/20*100)}%"></i></div><b>${kl&&!v?'FT':v.toLocaleString('tr-TR')}</b></div>`}).join('')+(kneeOn()?'<p class="sm mut" style="margin:2px 0 0">Diz koruması açık: bacak kasları Fizik Tedavi’de (FT) çalışıyor, burada hedefe sayılmaz.</p>':'');
+ {const ks=Object.keys(MN).filter(k=>!(kneeOn()&&LOWM.includes(k))),ok=ks.filter(k=>(MV[k]||0)>=10).length;if($('mvS'))$('mvS').textContent=ok+' / '+ks.length+' kas hedefte'}
  let h='';const start=new Date(m.getFullYear(),m.getMonth(),m.getDate()-77);
  for(let r=0;r<7;r++)for(let c=0;c<12;c++){const d=iso(new Date(start.getFullYear(),start.getMonth(),start.getDate()+c*7+r)),ss=sesOn(d),hs=ss.some(s=>s.t==='s'),he=ss.some(s=>s.t==='e'),hk=ss.some(s=>s.t==='k');h+=`<i class="${hs&&he?'b':hs?'s':he?'e':hk?'k':''}${d===today()?' t':''}" title="${d}"></i>`}
  $('heat').innerHTML=h;
@@ -2245,11 +2262,21 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
    <li><b>Yapma:</b> dönme (pivot), ani yön değiştirme ve zıplama içeren hareketler; futbol, basketbol. Fizyoterapistin izin verene kadar.</li>
    <li><b>Dur ve doktora başvur:</b> diz boşalıyor (kayma hissi), kilitleniyor, belirgin şişiyor ya da ısınıp kızarıyorsa.</li>
    <li>Bu program genel bir rehberdir; doktorunun ve fizyoterapistinin verdiği program önceliklidir.</li></ul></details>`;
- const R=D.pts.slice(-60),days=[];const t=pd(T0);for(let i=13;i>=0;i--){const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)),xs=R.filter(p=>p.d===d&&p.pa!=null);days.push({d,v:xs.length?Math.max(...xs.map(p=>+p.pa)):null})}
- const vals=days.filter(x=>x.v!=null),trend=vals.length>=4?(vals.slice(-2).reduce((a,x)=>a+x.v,0)/2)-(vals.slice(0,2).reduce((a,x)=>a+x.v,0)/2):0;
- lg.innerHTML=`<div class="card fc${fOp('ptLog')?' op':''}" data-fk="ptLog"><div class="ch"><h3>Ağrı günlüğü</h3><span>${vals.length?'son: '+vals[vals.length-1].v+'/10':'son 14 gün'}</span></div>
-  ${vals.length?`<div class="ptbars">${days.map(x=>`<div title="${fmtD(x.d)}"><i style="height:${x.v==null?0:Math.max(6,x.v*10)}%" class="${x.v==null?'':x.v>=5?'hi':x.v>=4?'md':''}"></i><span>${x.v==null?'':x.v}</span></div>`).join('')}</div>
-  <p class="sm mut" style="margin:8px 0 0">${trend<=-1?'Ağrın azalıyor, iyi gidiyorsun.':trend>=1?'Ağrın artıyor. Bir önceki aşamaya dön ya da birkaç gün hafif tut; geçmezse doktoruna danış.':'Ağrın sabit.'}</p>`:'<p class="sm mut" style="margin:0">Egzersizden sonra ağrını işaretledikçe burada grafik çıkar.</p>'}</div>`}
+ const R=D.pts.slice(-60),days=[];const t=pd(T0);for(let i=13;i>=0;i--){const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)),xs=R.filter(p=>p.d===d&&p.pa!=null),c=(D.ptc||{})[d]||{};days.push({d,v:xs.length?Math.max(...xs.map(p=>+p.pa)):null,sw:c.sw!=null?+c.sw:null,fx:c.flx!=null?+c.flx:null})}
+ const vals=days.filter(x=>x.v!=null),sws=days.filter(x=>x.sw!=null),fxs=days.filter(x=>x.fx!=null),trend=vals.length>=4?(vals.slice(-2).reduce((a,x)=>a+x.v,0)/2)-(vals.slice(0,2).reduce((a,x)=>a+x.v,0)/2):0;
+ const SWN=['yok','az','orta','çok'],FXS={80:'<90',100:'90',120:'110',135:'130'},FXL={80:'<90°',100:'90–110°',120:'110–130°',135:'130°+'},L1=a=>a[a.length-1];
+ const sumT=[vals.length?'ağrı '+L1(vals).v:'',sws.length?'şişlik '+SWN[L1(sws).sw]:'',fxs.length?FXL[L1(fxs).fx]:''].filter(Boolean).join(' · ')||'son 14 gün';
+ const notes=[vals.length?(trend<=-1?'Ağrın azalıyor, iyi gidiyorsun.':trend>=1?'Ağrın artıyor: bir önceki aşamaya dön ya da birkaç gün hafif tut; geçmezse doktoruna danış.':'Ağrın sabit.'):'',
+  sws.length>=2?(L1(sws).sw<sws[0].sw?'Şişlik azalıyor.':L1(sws).sw>sws[0].sw?'Şişlik arttı: yükü azalt, buz koy ve bacağını yükselt.':''):'',
+  fxs.length>=2&&L1(fxs).fx!==fxs[0].fx?(L1(fxs).fx>fxs[0].fx?`Diz bükmen arttı: ${FXL[fxs[0].fx]} → ${FXL[L1(fxs).fx]}.`:`Diz bükmen azaldı: ${FXL[fxs[0].fx]} → ${FXL[L1(fxs).fx]}.`):''].filter(Boolean).join(' ');
+ const any=vals.length||sws.length||fxs.length;
+ lg.innerHTML=`<div class="card fc${fOp('ptLog')?' op':''}" data-fk="ptLog"><div class="ch"><h3>İyileşme</h3><span>${sumT}</span></div>
+  ${any?`<div class="rcw">${vals.length?`<div class="rcl"><span>Ağrı</span><small>egzersizden sonra, 0–10</small></div><div class="ptbars">${days.map(x=>`<div title="${fmtD(x.d)}"><i style="height:${x.v==null?0:Math.max(6,x.v*10)}%" class="${x.v==null?'':x.v>=5?'hi':x.v>=4?'md':''}"></i><span>${x.v==null?'':x.v}</span></div>`).join('')}</div>`:''}
+  ${sws.length?`<div class="rcl"><span>Şişlik</span><small>yok · az · orta · çok</small></div><div class="swst">${days.map(x=>`<i class="s${x.sw==null?'n':x.sw}" title="${fmtD(x.d)}${x.sw!=null?': '+SWN[x.sw]:''}"></i>`).join('')}</div>`:''}
+  ${fxs.length?`<div class="rcl"><span>Diz bükme</span><small>derece</small></div><div class="ptbars fxb">${days.map(x=>`<div title="${fmtD(x.d)}"><i style="height:${x.fx==null?0:Math.round((x.fx-60)/80*100)}%"></i><span>${x.fx==null?'':FXS[x.fx]}</span></div>`).join('')}</div>`:''}
+  <div class="rcd"><span>${fmtD(days[0].d)}</span><span>bugün</span></div></div>
+  ${notes?`<p class="sm mut" style="margin:10px 0 0">${notes}</p>`:''}${!sws.length?'<p class="sm mut" style="margin:8px 0 0">Günlük diz kontrolünü doldurdukça şişlik ve diz bükme de burada görünür.</p>':''}`
+  :'<p class="sm mut" style="margin:0">Egzersizden sonra ağrını işaretledikçe ve her gün diz kontrolünü doldurdukça burada iyileşme grafiğin çıkar.</p>'}</div>`}
 const PTR={1:30,2:45,3:60,4:60},PTRX=60;
 /* rest between sets: short in stage 1, longer later; a minute between moves; nothing after timed moves or the very last set */
 function ptRest(key){const L=ptL(),X=ptList(),j=X.findIndex(x=>x[0]===key);if(j<0)return;const x=X[j],cnt=q=>(L.x[q[0]]||[]).filter(Boolean).length;
@@ -2340,7 +2367,7 @@ function renderKoc(){
 }
 function renderAyar(){if($('ntB'))renderNt();
  if($('fsG')){const r=+D.set.rS||90;$('fsG').textContent=({d:'Koyu',l:'Açık',a:'Otomatik'}[D.set.th]||'Koyu')+' · '+(ACC[D.set.ac]||ACC.lime).n;$('fsW').textContent=wkGoal()+' gün';
-  $('fsS').textContent=kneeOn()?'diz koruması açık':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
+  $('fsS').textContent=kneeOn()?'diz koruması açık':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L';const pg=String(D.prof&&D.prof.goal||'').trim();$('fsP').textContent=pg?(pg.length>26?pg.slice(0,25)+'…':pg):'koç bunu kullanır'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -2377,7 +2404,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
   h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})();
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah','09:00 · diz kontrolü ve 5 dakikalık hareket turu'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
+const NTS=[['sabah','Sabah ve haftalık özet','09:00 · diz kontrolü ve kısa hareket turu · pazar 18:15 haftalık özet'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2436,6 +2463,9 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':''),v:'fizik'}
   :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
+  hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
+   const body=[W.length?`${W.length} antrenman (${[ns?ns+' salon':'',ne?ne+' ev':''].filter(Boolean).join(', ')})`:'Bu hafta antrenman yok',pt&&P.length?`fizik tedavi ${P.length} kez`:'',pa.length?'ortalama ağrı '+(pa.reduce((a,b)=>a+b,0)/pa.length).toLocaleString('tr-TR',{maximumFractionDigits:1})+'/10':''].filter(Boolean).join(' · ');
+   return {title:'Haftan bitti · '+(W.length>=g?'hedef tamam 👏':W.length+' / '+g+' gün'),body:body+'. Ayrıntılar İlerleme’de.',v:'ilerleme'}})(),
   ogle:pt?{title:'Kısa fizik tedavi turu',body:'5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme. Uzun süre oturduysan dizini aç.',v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'},
   antrenman:noon,aksam:eve,fizik:ptE}}}
 function pushSoon(){try{if(!onGH||!NT.code)return;clearTimeout(psT);psT=setTimeout(()=>pushSync(),800)}catch(e){}}

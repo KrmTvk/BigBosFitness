@@ -10,7 +10,10 @@ const SLOTS = {
   '7 12 * * *': ['fizik', 'ogle'],         // 15:07 every day: short physio round
   '55 16 * * *': ['fizik', 'fizik'],       // 19:55 every day: full physio session and ice
   '47 18 * * 0,6': ['aksam', 'aksam'],     // 21:47 Saturday–Sunday: home workout
+  '17 15 * * 0': ['sabah', 'hafta'],       // 18:17 Sunday: the week's summary (rides on the morning switch)
 };
+// a message that belongs to another switch the user can turn on or off
+const TYPE = { ogle: 'fizik', hafta: 'sabah' };
 
 // Shown when the phone has no fresh plan for today (the app was not opened today)
 const FALLBACK = {
@@ -19,6 +22,7 @@ const FALLBACK = {
   aksam: { title: 'Ev antrenmanı zamanı', body: 'Power Twister programın BigBos’ta hazır.', v: 'ev' },
   ogle: { title: 'Kısa fizik tedavi turu', body: '5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme.', v: 'fizik' },
   fizik: { title: 'Akşam fizik tedavisi', body: 'Bugünün bütün egzersizleri, sonra 15 dk buz.', v: 'fizik' },
+  hafta: { title: 'Haftan bitti', body: 'Haftalık özetin BigBos’ta: İlerleme’ye bak.', v: 'ilerleme' },
   test: { title: 'BigBos Fitness', body: 'Deneme bildirimi: bildirimler çalışıyor 👍', v: 'bugun' },
 };
 
@@ -35,7 +39,7 @@ async function main() {
   if (!c) { console.log('BBF_PUSH yok ya da okunamadı; bildirim gönderilmedi.'); return; }
   const sl = SLOTS[(process.env.SCHED || '').trim()] || [];
   const m = (process.env.K || '').trim() || sl[1] || '';
-  const k = m === 'ogle' ? 'fizik' : (process.env.K || '').trim() || sl[0] || '';
+  const k = sl[0] || TYPE[m] || m;
   if (!k) { console.log('Bu çalışma bir bildirim saatine denk gelmiyor.'); return; }
   if (k !== 'test' && Array.isArray(c.t) && !c.t.includes(k)) { console.log(`"${k}" bildirimi uygulamada kapalı.`); return; }
   if (!FALLBACK[m]) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
