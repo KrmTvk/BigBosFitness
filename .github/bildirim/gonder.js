@@ -3,12 +3,13 @@
 // {"v":1,"pub":"<VAPID public>","priv":"<VAPID private>","sub":{endpoint,keys},"t":["sabah",...]}
 const webpush = require('web-push');
 
-// GitHub cron line → notification slot (times are UTC; Istanbul is UTC+3 all year)
+// GitHub cron line → [type the user switches on or off, which message] (times are UTC; Istanbul is UTC+3 all year)
 const SLOTS = {
-  '3 6 * * *': 'sabah',        // 09:03 every day: knee check and a short mobility round
-  '17 9 * * 1-5': 'antrenman', // 12:17 Monday–Friday: gym
-  '55 16 * * *': 'fizik',      // 19:55 every day: full physio session and ice
-  '47 18 * * 0,6': 'aksam',    // 21:47 Saturday–Sunday: home workout
+  '3 6 * * *': ['sabah', 'sabah'],         // 09:03 every day: knee check and a short mobility round
+  '17 9 * * 1-5': ['antrenman', 'antrenman'], // 12:17 Monday–Friday: gym
+  '7 12 * * *': ['fizik', 'ogle'],         // 15:07 every day: short physio round
+  '55 16 * * *': ['fizik', 'fizik'],       // 19:55 every day: full physio session and ice
+  '47 18 * * 0,6': ['aksam', 'aksam'],     // 21:47 Saturday–Sunday: home workout
 };
 
 // Shown when the phone has no fresh plan for today (the app was not opened today)
@@ -16,6 +17,7 @@ const FALLBACK = {
   sabah: { title: 'Günaydın', body: 'Diz kontrolünü doldur ve 5 dakikalık hareket turunu yap.', v: 'fizik' },
   antrenman: { title: 'Antrenman zamanı 💪', body: 'Bugün salon mu ev mi? Programın BigBos’ta.', v: 'bugun' },
   aksam: { title: 'Ev antrenmanı zamanı', body: 'Power Twister programın BigBos’ta hazır.', v: 'ev' },
+  ogle: { title: 'Kısa fizik tedavi turu', body: '5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme.', v: 'fizik' },
   fizik: { title: 'Akşam fizik tedavisi', body: 'Bugünün bütün egzersizleri, sonra 15 dk buz.', v: 'fizik' },
   test: { title: 'BigBos Fitness', body: 'Deneme bildirimi: bildirimler çalışıyor 👍', v: 'bugun' },
 };
@@ -31,15 +33,17 @@ function readCode(raw) {
 async function main() {
   const c = readCode(process.env.BBF_PUSH);
   if (!c) { console.log('BBF_PUSH yok ya da okunamadı; bildirim gönderilmedi.'); return; }
-  const k = (process.env.K || '').trim() || SLOTS[(process.env.SCHED || '').trim()] || '';
+  const sl = SLOTS[(process.env.SCHED || '').trim()] || [];
+  const m = (process.env.K || '').trim() || sl[1] || '';
+  const k = m === 'ogle' ? 'fizik' : (process.env.K || '').trim() || sl[0] || '';
   if (!k) { console.log('Bu çalışma bir bildirim saatine denk gelmiyor.'); return; }
   if (k !== 'test' && Array.isArray(c.t) && !c.t.includes(k)) { console.log(`"${k}" bildirimi uygulamada kapalı.`); return; }
-  if (!FALLBACK[k]) { console.log('Bilinmeyen bildirim türü: ' + k); return; }
+  if (!FALLBACK[m]) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
   if (!c.sub || !c.sub.endpoint || !c.pub || !c.priv) { console.log('Kod eksik; uygulamadan yeniden kur.'); return; }
   webpush.setVapidDetails('https://krmtvk.github.io/BigBosFitness/v3/', c.pub, c.priv);
   try {
-    const r = await webpush.sendNotification(c.sub, JSON.stringify({ k, fb: FALLBACK[k] }), { TTL: 3 * 3600, urgency: 'normal' });
-    console.log(`"${k}" gönderildi (${r.statusCode}).`);
+    const r = await webpush.sendNotification(c.sub, JSON.stringify({ k, s: m, fb: FALLBACK[m] }), { TTL: 3 * 3600, urgency: 'normal' });
+    console.log(`"${m}" gönderildi (${r.statusCode}).`);
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) {
       console.log('::warning::Telefonun aboneliği artık geçerli değil. Uygulamada Ayarlar → Bildirimler’den yeniden kur ve yeni kodu BBF_PUSH olarak kaydet.');

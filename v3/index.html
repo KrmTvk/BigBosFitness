@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210131923">
+<meta name="bbf-v" content="20261210132229">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -2301,7 +2301,7 @@ document.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+
 $('knT').onclick=()=>kneeSet(!kneeOn());
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah','09:00 · diz kontrolü ve 5 dakikalık hareket turu'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','19:55 · bütün egzersizler ve buz']];
+const NTS=[['sabah','Sabah','09:00 · diz kontrolü ve 5 dakikalık hareket turu'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2360,6 +2360,7 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':''),v:'fizik'}
   :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
+  ogle:pt?{title:'Kısa fizik tedavi turu',body:'5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme. Uzun süre oturduysan dizini aç.',v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'},
   antrenman:noon,aksam:eve,fizik:ptE}}}
 function pushSoon(){try{if(!onGH||!NT.code)return;clearTimeout(psT);psT=setTimeout(()=>pushSync(),800)}catch(e){}}
 async function pushSync(force){try{if(!onGH||!('caches' in window))return;const j=JSON.stringify(pushTexts());if(!force&&j===psLast)return;psLast=j;
