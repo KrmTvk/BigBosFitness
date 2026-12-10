@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210114955">
+<meta name="bbf-v" content="20261210120544">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -616,6 +616,15 @@ html[data-theme=light] .knb.l2 svg,html[data-theme=light] .knb.l2 b,html[data-th
 .pickw.knw b{color:#ff8a7e}
 html[data-theme=light] .pickw.knw svg{stroke:#c9362c}
 html[data-theme=light] .pickw.knw b{color:#c9362c}
+.ntch{display:grid;gap:8px;margin:0 0 12px}
+.ntch button{display:grid;gap:2px;text-align:left;padding:11px 14px;border-radius:14px;border:1.5px solid var(--s3);min-height:48px}
+.ntch button b{font-size:14.5px}
+.ntch button small{font-size:12.5px;color:var(--mut)}
+.ntch button[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.ntl{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.ntol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.ntol code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--s2);padding:1px 6px;border-radius:6px}
+.ntcode{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.4;word-break:break-all;resize:none;height:auto}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -757,6 +766,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
   <div class="card"><div class="ch"><h3>Sakatlık</h3></div>
    <button class="set" data-gopt style="width:100%;text-align:left"><span>Fizik tedavi<small id="ayPt"></small></span><span class="mut" aria-hidden="true">›</span></button>
    <div class="set"><span>Diz koruması<small>Alt Vücut günü kapanır, bacak hareketleri gizlenir, dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
+  <div class="card" id="ntCard"><div class="ch"><h3>Bildirimler</h3><span id="ntSt"></span></div><div id="ntB"></div></div>
   <div class="card"><div class="ch"><h3>Antrenman</h3></div>
    <div class="set"><span>Salon dinlenme süresi</span><select id="rS" aria-label="Salon dinlenme süresi"></select></div>
    <div class="set"><span>Ev dinlenme süresi</span><select id="rE" aria-label="Ev dinlenme süresi"></select></div>
@@ -1311,7 +1321,7 @@ const saveLive=()=>LS('bbf-live',live);
 let dbDoc=null,saving=false,pend=false;
 const SK='bbf-sync',GF='bigbos-fitness.json';let SY=LS(SK)||{},syBusy=false,syT=null,syAgain=false;
 let aiCfg=LS('bbf-ai')||{};if(aiCfg.k&&!aiCfg.p)aiCfg.p='cl';
-async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
+async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();pushSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
 
 /* ---------- toast ---------- */
 let tt,undoFn=null;
@@ -2268,7 +2278,7 @@ function renderKoc(){
  const p=D.prof,bits=[p.db&&'dambıl: '+p.db,p.inj&&'sakatlık: '+p.inj,p.goal&&'hedef: '+p.goal].filter(Boolean);
  if($('profSum'))$('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
 }
-function renderAyar(){if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
+function renderAyar(){if($('ntB'))renderNt();if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -2289,6 +2299,78 @@ $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.p
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
 document.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
+/* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
+const onGH=/\.github\.io$/.test(location.hostname);
+const NTS=[['sabah','Sabah','09:00 · günaydın, diz kontrolü, sabah fizik tedavisi'],['antrenman','Antrenman','hafta içi 12:15 · hafta sonu 21:45'],['fizik','Fizik tedavi','15:05 ve 20:35']];
+let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
+const PKEY=location.origin+'/__bbf_push_today';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ntStand=()=>{try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){return false}};
+const ntIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ntRepo=()=>{const o=location.hostname.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0]||'';return `https://github.com/${o}/${r}`};
+function ntWhy(){if(!onGH)return 'app';if(ntIOS()&&!ntStand())return 'home';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return 'nosup';if(Notification.permission==='denied')return 'denied';return ''}
+const ntSel=()=>Array.isArray(NT.s)?NT.s:['sabah','antrenman'].concat(ptOn()?['fizik']:[]);
+const ntSlots=sel=>sel.flatMap(k=>k==='antrenman'?['antrenman','aksam']:[k]);
+const ntSave=()=>LS('bbf-push',NT);
+function renderNt(){const why=ntWhy(),on=!!NT.code&&NT.ok&&!ntLost,half=!!NT.code&&!NT.ok&&!ntLost,sel=ntSel();
+ $('ntSt').textContent=on?'açık':half?'son adım kaldı':'kapalı';
+ const chips=`<div class="ntch" role="group" aria-label="Hangi bildirimler">${NTS.map(([k,n,t])=>`<button data-ntk="${k}" aria-pressed="${sel.includes(k)}"><b>${n}</b><small>${t}</small></button>`).join('')}</div>`;
+ const MSG={app:'Bildirimler telefonundaki BigBos’ta çalışır: ana ekrandaki BigBos simgesinden aç, Ayarlar → Bildirimler.',
+  home:'Bildirim için BigBos’u ana ekrandaki simgesinden aç. Safari sekmesinde bildirim açılamaz.',
+  nosup:'Bu telefon web bildirimlerini desteklemiyor. iPhone’da iOS 16.4 ya da üstü gerekir.',
+  denied:'Bildirim izni kapalı. iPhone Ayarlar → Bildirimler → BigBos’tan izin ver, sonra buraya dön.'};
+ if(why){$('ntB').innerHTML=`<p class="sm mut" style="margin:0">${MSG[why]}</p>`;return}
+ if(on){$('ntB').innerHTML=`<p class="sm mut" style="margin:0 0 10px">Bildirimler uygulamanın kendisinden gelir; dokununca ilgili sayfa açılır. Saatler yaklaşık: GitHub birkaç dakika geç başlatabilir.</p>${chips}
+  <div style="display:grid;gap:8px"><button class="btn g sm" data-nttest>Bu telefonda dene</button><a class="btn g sm" href="${ntRepo()}/actions/workflows/bildirim.yml" target="_blank" rel="noopener" style="text-decoration:none">GitHub’dan gerçek bildirim gönder</a></div>
+  <p class="sm mut" style="margin:8px 0 0">GitHub’dan denemek için açılan sayfada <b>Run workflow</b>’a, sonra yeşil <b>Run workflow</b>’a dokun.</p>
+  <div class="ntl"><button class="pickc" data-ntcode>Kodu göster</button><button class="pickc" data-ntoff>Bildirimleri kapat</button></div>`;return}
+ if(half){$('ntB').innerHTML=`<p class="sm" style="margin:0 0 10px">Son adım: kodu GitHub’a <b>BBF_PUSH</b> adıyla kaydet. Kaydetmeden bildirim gelmez.</p><button class="btn" data-ntcode>Kodu göster</button><div class="ntl"><button class="pickc" data-ntoff>Vazgeç</button></div>`;return}
+ $('ntB').innerHTML=`${ntLost?'<p class="sm" style="margin:0 0 10px;color:#ff8a7e">Telefon bildirim aboneliğini bıraktı. Yeniden aç ve yeni kodu kaydet.</p>':'<p class="sm mut" style="margin:0 0 10px">Anımsatıcı yerine bildirimler doğrudan BigBos’tan gelsin. Hangilerini istediğini seç.</p>'}${chips}
+  <button class="btn" data-nton>Bildirimleri aç</button>`;
+ ntCheck()}
+let ntChk=0;
+async function ntCheck(){if(!NT.code||!NT.ok||ntWhy()||Date.now()-ntChk<5000)return;ntChk=Date.now();try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription(),c=JSON.parse(NT.code);const lost=!sub||sub.endpoint!==c.sub.endpoint;if(lost!==ntLost){ntLost=lost;renderNt()}}catch(e){}}
+async function ntOn(btn){if(ntWhy()){renderNt();return}
+ btn.disabled=true;btn.textContent='Hazırlanıyor…';
+ try{const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(perm!=='granted'){toast('Bildirim izni verilmedi');renderNt();return}
+  const reg=await navigator.serviceWorker.ready,kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const pub=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)),jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);
+  const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub});
+  const sel=ntSel(),prev=!!NT.done;NT={s:sel,at:Date.now(),ok:0,done:prev,code:JSON.stringify({v:1,pub:b64u(pub),priv:jwk.d,sub:sub.toJSON(),t:ntSlots(sel)})};ntLost=false;ntSave();pushSync(1);renderNt();ntCodeSheet()}
+ catch(e){toast('Bildirim açılamadı: '+String(e&&e.message||e).slice(0,70));renderNt()}}
+function ntCodeSheet(){const upd=!!NT.done,url=ntRepo()+'/settings/secrets/actions/'+(upd?'BBF_PUSH':'new');
+ openSheet(`<div class="eyb">Son adım</div><h2>Kodu GitHub’a kaydet</h2>
+  <p class="sm mut" style="margin:0">Bildirimleri GitHub’daki zamanlayıcı gönderiyor. Bu kodu oraya bir kez kaydetmen yeterli.</p>
+  <ol class="ntol"><li><b>Kodu kopyala</b>’ya dokun.</li>${upd?'<li><b>GitHub’ı aç</b>’a dokun; açılan sayfada <b>Value</b> kutusunu temizleyip yapıştır, <b>Update secret</b>’a dokun.</li>':'<li><b>GitHub’ı aç</b>’a dokun; <b>Name</b> kutusuna <code>BBF_PUSH</code> yaz.</li><li><b>Secret</b> kutusuna yapıştır, <b>Add secret</b>’a dokun.</li>'}<li>Buraya dön, <b>Kaydettim</b>’e dokun.</li></ol>
+  <textarea class="t ntcode" id="ntCode" readonly rows="3" aria-label="Bildirim kodu">${esc(NT.code)}</textarea>
+  <div class="bts"><button class="btn g" data-ntcp style="width:100%">Kodu kopyala</button><a class="btn g" href="${url}" target="_blank" rel="noopener" style="width:100%;text-decoration:none">GitHub’ı aç</a></div>
+  <button class="btn" data-ntok>Kaydettim</button>
+  <p class="sm mut" style="margin:0">Kod yalnız bu telefona bildirim göndermeye yarar; kimseyle paylaşma.</p>`)}
+/* what each notification says today; the service worker reads this when a push arrives */
+function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm:''),done=sesOn(T0).filter(x=>x.t!=='k').length>0,pk=todayType(),sd=PROG()[todayIdx()],ev=evpCur();
+ const kS=knNeed('s'),kE=knNeed('e'),sal='Salon önerisi: '+dayLbl(sd)+(kS.length?' · Dizliğini al: '+kS.join(', '):''),evT='Power Twister · '+ev.n+(kE.length?' · Dizliğini al: '+kE.join(', '):'');
+ const pt=ptOn(),n=pt?ptToday().length:0,ck=pt&&!(D.ptc&&D.ptc[T0]),g=+D.set.wG||250,T=+D.set.wT||2,w=(D.water[T0]||0)*g;
+ const tr=wk=>done?{title:'Bugünkü antrenman tamam 👏',body:'Su içmeyi ve esnemeyi unutma.',v:'bugun'}:pk==='r'?{title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'}
+  :pk==='e'||(pk==='x'&&wk)?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
+ return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur ve ':'')+'sabah fizik tedavini yap · '+PTPH[ptPh()].n+'.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
+  antrenman:tr(0),aksam:tr(1),
+  fizik:pt?{title:'Fizik tedavi zamanı',body:(n?`Bugün ${n} kez yaptın. `:'')+PTPH[ptPh()].n+' · '+ptList().length+' hareket'+(ck?' · Diz kontrolünü de doldur.':'.'),v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'}}}}
+function pushSoon(){try{if(!onGH||!NT.code)return;clearTimeout(psT);psT=setTimeout(()=>pushSync(),800)}catch(e){}}
+async function pushSync(force){try{if(!onGH||!('caches' in window))return;const j=JSON.stringify(pushTexts());if(!force&&j===psLast)return;psLast=j;
+ const c=await caches.open('push-bbf');await c.put(new Request(PKEY),new Response(j,{headers:{'content-type':'application/json'}}))}catch(e){}}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('[data-ntk]');if(k){let sel=ntSel().slice();const v=k.dataset.ntk;sel=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);if(!sel.length){toast('En az birini seç');return}NT.s=sel;
+  if(NT.code){const c=JSON.parse(NT.code);c.t=ntSlots(sel);NT.code=JSON.stringify(c);if(NT.ok){NT.ok=0;NT.done=1}}ntSave();renderNt();if(NT.code&&!NT.ok)ntCodeSheet();return}
+ const b=e.target.closest('[data-nton]');if(b){ntOn(b);return}
+ if(e.target.closest('[data-ntcode]')){ntCodeSheet();return}
+ if(e.target.closest('[data-ntcp]')){const t=$('ntCode');try{navigator.clipboard.writeText(NT.code).then(()=>toast('Kod kopyalandı'),()=>{t.select();document.execCommand('copy');toast('Kod kopyalandı')})}catch(x){t.select();try{document.execCommand('copy')}catch(y){}toast('Kod kopyalandı')}return}
+ if(e.target.closest('[data-ntok]')){NT.ok=1;NT.done=1;ntSave();closeSheet();renderNt();pushSync(1);toast('Bildirimler hazır');return}
+ if(e.target.closest('[data-nttest]')){pushSync(1);navigator.serviceWorker.ready.then(r=>r.showNotification('BigBos Fitness',{body:'Deneme: bildirimler bu telefonda görünüyor 👍',icon:'icon-192.png',tag:'bbf-test',data:{v:'ayar'}})).then(()=>toast('Deneme bildirimi gönderildi'),()=>toast('Gösterilemedi; bildirim iznini kontrol et'));return}
+ if(e.target.closest('[data-ntoff]')){(async()=>{try{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(x){}NT={s:NT.s,done:NT.done};ntLost=false;ntSave();renderNt();toast('Bildirimler kapandı')})();return}
+});
+if(onGH&&'serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const v=e.data&&e.data.go;if(v){show(v);try{history.replaceState(null,'','#'+v)}catch(x){}}});
 $('wkD').onchange=e=>{D.set.wkD=+e.target.value;save();renderTop();renderBugunIf()};
 $('pf').onsubmit=e=>{e.preventDefault();D.prof={db:$('pDb').value.trim(),inj:$('pInj').value.trim(),goal:$('pGoal').value.trim()};save();renderKoc();toast('Profil kaydedildi')};
 ['rS','rE','kH','tmp','wT','wG'].forEach(id=>$(id).onchange=()=>{D.set[id]=+$(id).value;save();renderSalon();renderEv();renderWater()});
@@ -2514,7 +2596,7 @@ function renderAll(){applyLook();renderTop();renderSalon();renderEv();renderKoc(
  try{const r=localStorage.getItem('roller');if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.sessions)&&o.sessions.length)importText(r,1)}}catch(e){}
 })();
 
-checkBadges(true);renderAll();show(location.hash.slice(1));
+checkBadges(true);renderAll();show(location.hash.slice(1));setTimeout(()=>pushSync(1),1500);
 setTimeout(()=>loadLib(),1200);
 
 /* ---------- AI: Claude inside claude.ai, or the user's own API key elsewhere ---------- */
