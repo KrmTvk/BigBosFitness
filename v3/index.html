@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210100118">
+<meta name="bbf-v" content="20261210114955">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -611,6 +611,11 @@ html[data-theme=light] .knb.l2 svg,html[data-theme=light] .knb.l2 b,html[data-th
 .ptci.m i{border:1.5px dashed var(--s3);background:transparent}
 .ptci.m[aria-pressed=true] i{border:0}
 .ptci small{grid-column:2;font-size:12px;color:var(--mut)}
+.pickw.knw{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
+.pickw.knw svg{flex:none;width:17px;height:17px;margin-top:1px;fill:none;stroke:#ff8a7e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pickw.knw b{color:#ff8a7e}
+html[data-theme=light] .pickw.knw svg{stroke:#c9362c}
+html[data-theme=light] .pickw.knw b{color:#c9362c}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -749,7 +754,8 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
   </div>
   <div class="card"><div class="ch"><h3>Haftalık hedef</h3></div>
    <div class="set"><span>Haftada kaç gün antrenman?<small>Salon mu ev mi, her gün Bugün'de seçersin</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
-  <div class="card"><div class="ch"><h3>Diz koruması</h3></div>
+  <div class="card"><div class="ch"><h3>Sakatlık</h3></div>
+   <button class="set" data-gopt style="width:100%;text-align:left"><span>Fizik tedavi<small id="ayPt"></small></span><span class="mut" aria-hidden="true">›</span></button>
    <div class="set"><span>Diz koruması<small>Alt Vücut günü kapanır, bacak hareketleri gizlenir, dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
   <div class="card"><div class="ch"><h3>Antrenman</h3></div>
    <div class="set"><span>Salon dinlenme süresi</span><select id="rS" aria-label="Salon dinlenme süresi"></select></div>
@@ -955,6 +961,7 @@ function recentWhy(){const {F,src}=recentLoad(),top=Object.keys(F).filter(q=>F[q
  const sd=smartDay(),d=PROG()[sd.i];if(sd.done)return '';
  return sd.ov<=.25?`${when} ${wh}${nm} çalıştın; bugün bunları dinlendiren gün seçildi.`:`${when} ${wh}${nm} çalıştın; bu bölgelerde ağırlığı hafif tut.`}
 const gifOf=e=>e[6]||GIF[e[0]]||'';
+const dayLbl=d=>d?(/^(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar)$/.test(d.n)?d.t:d.n):'';
 const exByName=n=>{for(const d of PROG0())for(const e of d.ex)if(e[0]===n)return e;return null};
 const MN={gog:'Göğüs',omz:'Omuz',bic:'Pazı',tri:'Arka kol',kar:'Karın',qua:'Ön bacak',ham:'Arka bacak',glu:'Kalça',cal:'Baldır',sir:'Sırt',trp:'Trapez',bel:'Bel'};
 const RINFO={gog:'İtme hareketlerinin ana gücü. Omuzlar geride, dirsekler gövdeye yaklaşık 45° açıda kalsın.',omz:'Kolları yana ve yukarı kaldırır. Hareketi sallanmadan, kontrollü yap. Ağrı olursa ağırlığı azalt.',bic:'Ön kolu büker. Dirsekleri gövdeye sabitle, ağırlığı sallayarak kaldırma.',tri:'Kolun düzleşmesini sağlar, kol kütlesinin büyük kısmı bu kas. Dirsekleri sabit tut, tam aç.',kar:'Gövdeyi sabitler, bel ağrısını azaltır. Nefes ver, boynunu çekme, belini kontrollü tut.',qua:'Squat ve lunge ana kasıdır. Dizler ayak ucu yönünde, topuklar yerde kalsın.',ham:'Dizi büker, kalçayı geri iter. Sırtı düz tut, kalçanı geriye doğru it.',glu:'Vücudun en büyük kası. Üst noktada kalçanı sık, belinden değil kalçandan it.',cal:'Yürüme ve zıplama gücü. Tam aşağı in, tam yukarı çık; hızlı değil, kontrollü yap.',sir:'Çekme hareketleri ve duruş. Kürek kemiklerini birleştir, kolla değil sırtla çek.',trp:'Boyun ile omuz arasındaki kas. Omuzları kulağa doğru kaldır, yavaş indir, döndürme.',bel:'Omurgayı destekler. Sırtı aşırı kıvırma; ağrı varsa hemen bırak.'};
@@ -1410,6 +1417,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wpre]');if
 function doneCard(t){const ss=sesOn(T0,t);if(!ss.length)return '';const s=ss[ss.length-1],n=s.ex.reduce((a,x)=>a+x.sets.length,0);
  return `<div class="donec"><span class="ck">${CK}</span><div><b>Bugün tamamlandı</b><small>${esc(s.title)} · ${n} set${s.min?' · '+s.min+' dk':''}</small></div></div>`}
 /* knee info at the top of a salon day: what was taken out and which moves need the brace */
+function knNeed(k){if(!kneeOn())return [];if(k==='s')return PROG()[todayIdx()].ex.filter(e=>{const i=knInfo(e[0]);return i&&i.lv>1}).map(e=>e[0]);
+ if(k==='e'){const p=evpCur();return p.tab?[]:p.x.filter(x=>{const i=knInfo(x[0],1);return i&&i.lv>1}).map(x=>TW[x[0]].n)}return []}
+function knNeedHtml(k){if(!kneeOn())return '';const n=knNeed(k);return `<p class="pickw knw">${KNI}<span>${n.length?`<b>Dizliğini al</b> · ${n.map(esc).join(', ')}`:'Bugün dizlik gerektiren hareket yok'}</span></p>`}
 function knTop(day){if(!kneeOn())return '';const need=day.ex.filter(e=>{const k=knInfo(e[0]);return k&&k.lv>1}).map(e=>e[0]);
  return `<div class="khid">${KNI}<div><b>Diz koruması açık</b>${day.hid&&day.hid.length?`<small>Bu günden ${day.hid.length} bacak hareketi çıkarıldı: ${day.hid.map(esc).join(', ')}. Bacaklarını <button class="lnk2" data-gopt>Fizik Tedavi</button>’de dizine uygun şekilde çalıştır.</small>`:''}
   <small>${need.length?`Dizlik gereken hareketler: <em>${need.map(esc).join(', ')}</em>. Ne yapacağın kartların altında yazıyor.`:'Bu günde dizlik gerektiren hareket yok.'}</small>
@@ -1719,7 +1729,7 @@ $('sEd').addEventListener('click',e=>{const d=D.prog[sDay];
  if(e.target.closest('[data-lib]')){openLib();return}
  if(e.target.closest('[data-edone]')){sEdit=false;renderSalon();renderBugunIf();scrollTo({top:0});toast('Program kaydedildi');return}
  if(e.target.closest('[data-dreset]')){const old=JSON.parse(JSON.stringify(d));edOp(()=>{D.prog[sDay]=sDay<SALON.length?JSON.parse(JSON.stringify(SALON[sDay])):{n:d.n,t:d.t,ex:[]}});renderSalon();toast('Gün sıfırlandı',()=>{edOp(()=>{D.prog[sDay]=old});renderSalon()});return}
- if(e.target.closest('[data-ddel]')){if(D.prog.length<2)return;const i=sDay,old=D.prog[i];D.prog.splice(i,1);delete live.s[i];saveLive();sDay=Math.max(0,i-1);live.sDay=sDay;save();renderSalon();toast(old.n+' silindi',()=>{D.prog.splice(i,0,old);sDay=i;save();renderSalon()})}});
+ if(e.target.closest('[data-ddel]')){if(D.prog.length<2)return;const i=sDay,old=D.prog[i];D.prog.splice(i,1);const ns={};Object.keys(live.s).forEach(k=>{const n=+k;if(n<i)ns[n]=live.s[k];else if(n>i)ns[n-1]=live.s[k]});live.s=ns;saveLive();sDay=Math.max(0,i-1);live.sDay=sDay;save();renderSalon();toast(old.n+' silindi',()=>{D.prog.splice(i,0,old);sDay=i;save();renderSalon()})}});
 
 let LIB=null,LQ={q:'',m:'all',e:'all'},LLIM=40;
 async function loadLib(){if(LIB)return LIB;try{const r=await fetch('lib.json');LIB=await r.json()}catch(e){LIB=[]}return LIB}
@@ -1796,7 +1806,7 @@ function todayType(){const pk=(D.pick||{})[T0];if(pk)return pk;const ss=sesOn(T0
  const p=D.plan[wd(new Date())];if(p&&p!=='x')return p;if(anyTick(live.s[todayIdx()]))return 's';if(anyTick(live.e[evpCur().id]))return 'e';return 'x'}
 function pOf(dt){const k=iso(dt);return k===T0?todayType():((D.pick||{})[k]||D.plan[wd(dt)]||'x')}
 const wkGoal=()=>Math.min(7,Math.max(1,+D.set.wkD||D.plan.filter(p=>p==='s'||p==='e').length||5));
-function todayPlan(){const p=todayType();if(p==='x')return {k:'x'};if(p==='s'){const idx=todayIdx(),day=PROG()[idx],st=live.s[idx]||{};let tot=0,dn=0;day.ex.forEach((e,j)=>{const r=st[j];tot+=r?r.length:e[1];dn+=r?r.filter(x=>x.k).length:0});return {k:'s',title:day.t,eyb:'Salon · '+day.n,tot,dn,th:day.ex.slice(0,4).map(e=>gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy">`:'<span></span>'),more:day.ex.length-4,rest:+D.set.rS}}
+function todayPlan(){const p=todayType();if(p==='x')return {k:'x'};if(p==='s'){const idx=todayIdx(),day=PROG()[idx],st=live.s[idx]||{};let tot=0,dn=0;day.ex.forEach((e,j)=>{const r=st[j];tot+=r?r.length:e[1];dn+=r?r.filter(x=>x.k).length:0});return {k:'s',title:dayLbl(day),eyb:'Salon · '+day.n,tot,dn,th:day.ex.slice(0,4).map(e=>gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy">`:'<span></span>'),more:day.ex.length-4,rest:+D.set.rS}}
  if(p==='e'){const pr=evpCur(),st=live.e[pr.id]||{};let tot=0,dn=0;pr.x.forEach((x,j)=>{const r=st[j];tot+=r?r.length:x[2];dn+=r?r.filter(y=>y.k).length:0});return {k:'e',title:'Power Twister · '+pr.n,eyb:'Ev',tot:pr.tab?8:tot,dn:pr.tab?0:dn,th:[],more:0,rest:+D.set.rE,tab:pr.tab}}
  return {k:'r'}}
 function ruleNote(){const t=todayPlan(),f=feelT(),now=new Date(),h=now.getHours(),W=D.ses.filter(s=>s.t!=='k'),last=W[W.length-1];
@@ -1839,7 +1849,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-nud]'),x=e
 document.addEventListener('click',e=>{if(e.target.closest('[data-gopt]')){scrollTo(0,0);show('fizik');try{history.replaceState(null,'','#fizik')}catch(x){}}});
 function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
  return `<div class="eyb">Bugün · ${DF[wd(new Date())]}</div><h2>Bugün nerede çalışıyorsun?</h2>
-  <div class="pick"><button data-pick="s"><b>Salon</b><small>Önerilen: ${esc(sd?sd.t:'')}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
+  <div class="pick"><button data-pick="s"><b>Salon</b><small>Önerilen: ${esc(dayLbl(sd))}</small></button><button data-pick="e"><b>Ev</b><small>Power Twister · ${esc(ev.n)}</small></button></div>
   <button class="pickr" data-pick="r">Bugün dinleneceğim</button>`}
 function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&!sesOn(T0).filter(s=>s.t!=='k').length?'<button class="pickc" data-pick="x">Değiştir</button>':'';
  $('bNudge').innerHTML=nudgeHtml();
@@ -1848,13 +1858,13 @@ function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&
  else if(t.k==='r')$('bTd').innerHTML=`<div class="eyb">Bugün · Dinlenme günü</div><h2>Toparlanma zamanı</h2><div class="sub">Kasların dinlenirken güçlenir. Hafif bir yürüyüş ya da esneme iyi gelir.</div><div class="bts"><button class="btn g sm" data-play="cds" style="width:100%">Esneme · ${durS(COOL.s)}</button><button class="btn g sm" data-kadd style="width:100%">Kardiyo ekle</button></div>${chg}`;
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
   const sub=S?`Tamamlandı · ${S.ex.reduce((a,x)=>a+x.sets.length,0)} set${S.min?' · '+S.min+' dk':''}`:t.tab?'8 tur · 4 dk':t.dn?`${t.dn} / ${t.tot} set tamamlandı`:`${t.tot} set · ~${estMin(t.tot,t.rest)} dk`;
-  $('bTd').innerHTML=`<div class="eyb">Bugün · ${t.k==='s'?'Salon':'Ev'}</div><h2>${esc(t.title)}</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${sub}</div>${t.k==='s'&&!S&&!t.dn&&recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}${t.th.length?`<div class="thr">${t.th.join('')}${t.more>0?`<span>+${t.more}</span>`:''}</div>`:''}<button class="btn" data-go="${t.k==='s'?'salon':'ev'}">${S?'Antrenmana bak':t.dn?'Devam et':'Antrenmana başla'}</button>${t.dn||S?'':chg}`}
+  $('bTd').innerHTML=`<div class="eyb">Bugün · ${t.k==='s'?'Salon':'Ev'}</div><h2>${esc(t.title)}</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${sub}</div>${t.k==='s'&&!S&&!t.dn&&recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}${!S?knNeedHtml(t.k):''}${t.th.length?`<div class="thr">${t.th.join('')}${t.more>0?`<span>+${t.more}</span>`:''}</div>`:''}<button class="btn" data-go="${t.k==='s'?'salon':'ev'}">${S?'Antrenmana bak':t.dn?'Devam et':'Antrenmana başla'}</button>${t.dn||S?'':chg}`}
  renderNote();
  const m=monday(now),wk=iso(m);let done=0;for(let i=0;i<7;i++){if(sesOn(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))).length)done++}
  const wkK=D.ses.filter(s=>s.t==='k'&&s.d>=wk).reduce((a,s)=>a+(s.min||0),0);
  $('bTiles').innerHTML=`<div><div class="n">${dayStreak()}</div><span>gün seri</span></div><div><div class="n">${kcN(burnSum(7).kcal)}</div><span>kcal · 7 gün</span></div><button data-kadd><div class="n">${wkK}</div><span>dk kardiyo · ekle</span></button>`;
  renderWater();
- const tw=(wd(now)+1)%7,tp=pOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),tt=tp==='s'?PROG()[todayIdx()].t:tp==='e'?'Power Twister · '+(evpCur()).n:tp==='r'?'Dinlenme günü':'Salon ya da ev, sen seç';
+ const tw=(wd(now)+1)%7,tp=pOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),tt=tp==='s'?dayLbl(PROG()[todayIdx()]):tp==='e'?'Power Twister · '+(evpCur()).n:tp==='r'?'Dinlenme günü':'Salon ya da ev, sen seç';
  $('bTmr').innerHTML=`<span><small>Yarın · ${DF[tw]}</small><b>${esc(tt)}</b></span><span class="mut" aria-hidden="true" style="width:22px;height:22px">${WI[tp]||''}</span>`;
  $('bTmr').querySelector('svg')&&($('bTmr').querySelector('svg').style.cssText='width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:2');}
 document.addEventListener('click',e=>{if(e.target.closest('[data-kadd]')){cardioSheet();return}if(e.target.closest('[data-renote]')&&!noteBusy){genNote()}});
@@ -2258,7 +2268,7 @@ function renderKoc(){
  const p=D.prof,bits=[p.db&&'dambıl: '+p.db,p.inj&&'sakatlık: '+p.inj,p.goal&&'hedef: '+p.goal].filter(Boolean);
  if($('profSum'))$('profSum').textContent=bits.length?bits.join(' · '):'Profilini doldurursan koç daha isabetli cevap verir.';
 }
-function renderAyar(){
+function renderAyar(){if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -2326,9 +2336,8 @@ $('quick').onclick=e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)
 
 /* ---------- coach writes programs ---------- */
 const PSPEC=`PROGRAM YAZMA: Kullanıcı yeni program isterse ya da programında değişiklik isterse önce 2-3 kısa cümleyle ne yaptığını anlat, sonra cevabın EN SONUNA tek bir kod bloğu koy. Blok \`\`\`bigbos satırıyla başlasın, içinde yalnızca şu yapıda JSON olsun:
-{"ad":"Program adı","hafta":[{"gun":"Pazartesi","tip":"salon","baslik":"Göğüs ve arka kol","hareketler":[{"id":"Dumbbell_Bench_Press","ad":"Dumbbell Bench Press","set":3,"tekrar":10,"kg":10,"birim":"tekrar"}]},{"gun":"Salı","tip":"dinlenme"},{"gun":"Cumartesi","tip":"ev"}],"ev":{"ad":"Ev programı","hareketler":[{"k":"gs","kademe":6,"set":3,"tekrar":12}]}}
-Kurallar: "hafta" yedi günün hepsini Pazartesi'den Pazar'a sırayla içersin; tip salon, ev ya da dinlenme. Bir salon günü 5-8 hareket. birim: "tekrar", "sn" (süreli hareket, tekrar yerine saniye), "tekrar / kol" ya da "tekrar / bacak". Vücut ağırlığıyla yapılan harekette kg "". Kullanıcının dambıl ağırlıklarına ve sakatlığına uy. Ev (Power Twister) hareket anahtarları: gs Göğüs önü sıkıştırma, ug Üst göğüs, ag Alt göğüs, om Baş üstü (omuz), bk Tek kol bükme (pazı), sr Bel arkası (arka kol), ab Diz üstü ab roller; kademe 1-15. Yalnızca salonu değiştiriyorsan "ev" yazma, yalnızca ev programını değiştiriyorsan "hafta" yazma. Program istenmiyorsa blok koyma. Kod bloğu cevap uzunluğu sınırına dahil değil.
-BÖLGE GÜNLERİ: Kullanıcı salon programını gün adlarına göre değil Üst Vücut / Alt Vücut / Tüm Vücut diye ayırmak istiyor; hangi gün salona gideceğini kendisi seçiyor. Bu yüzden salon programı yazarken "hafta" yerine "gunler" kullan: {"ad":"Program","gunler":[{"ad":"Üst Vücut","bolge":"ust","baslik":"Göğüs, sırt, omuz ve kollar","hareketler":[...]},{"ad":"Alt Vücut","bolge":"alt","baslik":"Bacak ve kalça","hareketler":[...]},{"ad":"Tüm Vücut","bolge":"tum","baslik":"Bütün vücut","hareketler":[...]}]}. Diz koruması açıksa uygulama Alt Vücut gününü kilitler ve diğer günlerdeki bacak hareketlerini gizler; yine de iyileşince kullanması için Alt Vücut gününü yazabilirsin.`;
+{"ad":"Program adı","gunler":[{"ad":"Üst Vücut","bolge":"ust","baslik":"Göğüs, sırt, omuz ve kollar","hareketler":[{"id":"Dumbbell_Bench_Press","ad":"Dumbbell Bench Press","set":3,"tekrar":10,"kg":10,"birim":"tekrar"}]},{"ad":"Alt Vücut","bolge":"alt","baslik":"Bacak, kalça ve baldır","hareketler":[{"id":"Goblet_Squat","ad":"Goblet Squat","set":3,"tekrar":12,"kg":12,"birim":"tekrar"}]},{"ad":"Tüm Vücut","bolge":"tum","baslik":"Bütün vücut","hareketler":[{"id":"Plank","ad":"Plank","set":3,"tekrar":30,"kg":"","birim":"sn"}]}],"ev":{"ad":"Ev programı","hareketler":[{"k":"gs","kademe":6,"set":3,"tekrar":12}]}}
+Kurallar: Salon programı Üst Vücut, Alt Vücut ve Tüm Vücut diye üç gün olsun; günlere hafta günü adı verme, hangi gün salona ya da eve gideceğini kullanıcı kendisi seçiyor. Bir salon günü 5-8 hareket. birim: "tekrar", "sn" (süreli hareket, tekrar yerine saniye), "tekrar / kol" ya da "tekrar / bacak". Vücut ağırlığıyla yapılan harekette kg "". Kullanıcının dambıl ağırlıklarına ve sakatlığına uy. Diz koruması açıksa uygulama Alt Vücut gününü kilitler ve öteki günlerdeki bacak hareketlerini gizler: Alt Vücut gününü yine yaz (iyileşince kullanacak), ama Üst ve Tüm Vücut günlerine dizi zorlayan hareket koyma. Ev (Power Twister) hareket anahtarları: gs Göğüs önü sıkıştırma, ug Üst göğüs, ag Alt göğüs, om Baş üstü (omuz), bk Tek kol bükme (pazı), sr Bel arkası (arka kol), ab Diz üstü ab roller; kademe 1-15. Yalnızca salonu değiştiriyorsan "ev" yazma, yalnızca ev programını değiştiriyorsan "gunler" yazma. Program istenmiyorsa blok koyma. Kod bloğu cevap uzunluğu sınırına dahil değil.`;
 function progNow(){return 'Şu anki salon programı:\n'+PROG0().map((d,i)=>`${d.n} (${d.t})${kneeOn()&&dayReg(d)==='l'?' [diz koruması: kapalı]':''}: `+(d.ex.length?d.ex.map(e=>`${e[0]}${kneeOn()&&isLow(e)?' [gizli]':''} ${e[1]}×${e[2]}${String(e[5]).startsWith('sn')?' sn':''}${e[4]?' '+e[4]+' kg':''}`).join('; '):'—')).join('\n')
  +'\nŞu anki ev programı ('+evpCur().n+'): '+evpCur().x.map(x=>`${TW[x[0]]?TW[x[0]].n:x[0]} K${x[1]} ${x[2]}×${x[3]}`).join('; ')}
 function libCat(){return (LIB||[]).filter(x=>x.c!=='s').map(x=>`${x.i} | ${x.t||x.n} | ${x.e==='d'?'dambıl':'vücut ağırlığı'} | ${topM(x)}`).join('\n')}
