@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210135012">
+<meta name="bbf-v" content="20261210140419">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -374,7 +374,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div id="bPt"></div>
   <div class="tiles" id="bTiles"></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
-  <div class="card cn" id="bNote"></div>
+  <div class="card cn" id="bNote" role="button" tabindex="0" aria-label="Koç notunu aç ya da kapat"></div>
   <div id="bNudge"></div>
   <div class="card tmr" id="bTmr" hidden></div>
   <details class="card fold" id="askC"><summary><span><b>Koça sor</b><small>Programını ve son antrenmanlarını bilerek cevap verir</small></span><span class="chev" aria-hidden="true">›</span></summary>
@@ -667,6 +667,22 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
 #v-ayar > .card.fc:not(.op) > :not(.ch){display:none!important}
 #v-ayar > .card.fc.op > .ch{margin-bottom:14px}
 #v-ayar > .card.fc:not(.op){padding-top:18px;padding-bottom:18px}
+.fc[data-fk]>.ch{cursor:pointer;margin:0;align-items:center;-webkit-tap-highlight-color:transparent}
+.fc[data-fk]>.ch h3{flex:1;margin:0}
+.fc[data-fk]>.ch>span{text-align:right}
+.fc[data-fk]>.ch::after{content:'›';font-size:22px;line-height:1;color:var(--mut);transition:transform .2s;margin-left:2px}
+.fc[data-fk].op>.ch::after{transform:rotate(90deg)}
+.fc[data-fk]:not(.op)>:not(.ch){display:none!important}
+.fc[data-fk].op>.ch{margin-bottom:14px}
+.pthd>.ch{align-items:flex-start}
+.pthd .ptsm{display:block;margin-top:6px;font-size:13px;color:var(--mut);line-height:1.4}
+.pthd .ptsm b{color:var(--ac)}
+.pthd.op .ptsm{display:none}
+#bNote{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bNote:not(.op) #bNoteT{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ex.fin:not(.op)>:not(.exh){display:none!important}
+.ex.fin .exh{cursor:pointer}
+.ex.fin:not(.op){opacity:.75}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -676,15 +692,15 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
  <section class="view" id="v-ilerleme" hidden>
   
   <div class="stats" id="stats"></div>
-  <div class="card"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Yeşil alan önerilen aralık: kas başına haftada 10–20 set.</p><div class="bts" style="margin-top:14px"><button class="btn g" data-anat="s" data-atmode="a">Kas anatomisi</button><button class="btn" id="wkRev">Haftam nasıl?</button></div></div>
-  <div class="card"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
-  <div class="card"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
-  <div class="card"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
-  <div class="card"><div class="ch"><h3>Rekorlar</h3><span>dokun: gelişim grafiği</span></div><div class="segc" id="recSeg"><button data-r="s" aria-pressed="true">Salon · kg</button><button data-r="e" aria-pressed="false">Ev · kademe</button></div><div id="recs"></div></div>
-  <div class="card"><div class="ch"><h3>Vücut ölçüleri</h3><span id="mLast"></span></div><div class="mgrid" id="mGrid" role="group" aria-label="Ölçü seç"></div><div class="fig" id="mFig"><svg id="mSvg"></svg></div><p class="mchg" id="mChg" hidden></p>
+  <div class="card fc" data-fk="kas"><div class="ch"><h3>Haftalık kas hacmi</h3><span>set / hafta</span></div><div class="mvol" id="mvol"></div><p class="sm mut" style="margin:12px 0 0">Yeşil alan önerilen aralık: kas başına haftada 10–20 set.</p><div class="bts" style="margin-top:14px"><button class="btn g" data-anat="s" data-atmode="a">Kas anatomisi</button><button class="btn" id="wkRev">Haftam nasıl?</button></div></div>
+  <div class="card fc" data-fk="kar"><div class="ch"><h3>Kardiyo</h3><span id="kSum"></span></div><div class="kbar"><i id="kBar"></i></div><p class="sm mut" id="kTxt" style="margin:0 0 14px"></p><button class="btn g" id="kAdd">+ Kardiyo ekle</button></div>
+  <div class="card fc" data-fk="roz"><div class="ch"><h3>Rozetler</h3><span id="bgN"></span></div><div class="bdg" id="bdg"></div></div>
+  <div class="card fc" data-fk="isi"><div class="ch"><h3>Son 12 hafta</h3><span>her kare bir gün</span></div><div class="heat" id="heat"></div><div class="leg"><span><i style="background:var(--ink)"></i>Salon</span><span><i style="background:#6e6e76"></i>Ev</span><span><i style="box-shadow:inset 0 0 0 2px #6e6e76"></i>Kardiyo</span><span><i style="box-shadow:0 0 0 2px var(--ac)"></i>Bugün</span></div></div>
+  <div class="card fc" data-fk="rek"><div class="ch"><h3>Rekorlar</h3><span>dokun: gelişim grafiği</span></div><div class="segc" id="recSeg"><button data-r="s" aria-pressed="true">Salon · kg</button><button data-r="e" aria-pressed="false">Ev · kademe</button></div><div id="recs"></div></div>
+  <div class="card fc" data-fk="olc"><div class="ch"><h3>Vücut ölçüleri</h3><span id="mLast"></span></div><div class="mgrid" id="mGrid" role="group" aria-label="Ölçü seç"></div><div class="fig" id="mFig"><svg id="mSvg"></svg></div><p class="mchg" id="mChg" hidden></p>
    <button class="btn w" id="mAdd" type="button">+ Ölçü ekle</button></div>
-  <div class="card" id="kcCard"></div>
-  <div class="card"><div class="ch"><h3>Geçmiş</h3></div><div id="hist"></div></div>
+  <div class="card fc" id="kcCard" data-fk="kal"></div>
+  <div class="card fc" data-fk="gec"><div class="ch"><h3>Geçmiş</h3></div><div id="hist"></div></div>
  </section>
 
 <style>
@@ -964,6 +980,9 @@ function dayReg(d){if(d.r)return d.r;const t=String(d.n+' '+d.t).toLocaleLowerCa
  const n=d.ex.length;if(!n)return '';const lo=d.ex.filter(isLow).length;return lo/n>=.6?'l':lo?'f':'u'}
 const PROG=()=>{const P=PROG0();if(!kneeOn())return P;
  return P.map(d=>{if(dayReg(d)==='l')return Object.assign({},d,{ex:[],lock:1});const lo=d.ex.filter(isLow);return lo.length?Object.assign({},d,{ex:d.ex.filter(e=>!isLow(e)),hid:lo.map(e=>e[0])}):d})};
+function fOp(k){try{return !!(JSON.parse(localStorage.getItem('bbf-fold')||'{}')||{})[k]}catch(e){return false}}
+function fSet(k,on){try{const o=JSON.parse(localStorage.getItem('bbf-fold')||'{}')||{};if(on)o[k]=1;else delete o[k];localStorage.setItem('bbf-fold',JSON.stringify(o))}catch(e){}}
+const exOpen=new Set();
 const ucf=t=>t.charAt(0).toLocaleUpperCase('tr-TR')+t.slice(1);
 const KNI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 2.5v7.6c0 1.7 1.3 3 3 3"/><path d="M11.5 13.1L9.8 21.5"/><path d="M14.4 12.4l1.4 9.1"/><circle cx="13" cy="11" r="2.6"/></svg>';
 const LKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -1498,7 +1517,7 @@ function renderSalon(){
   const last=t.L?`Geçen: <em>${t.L.e.sets.map(x=>(num(x.w)?num(x.w)+'×':'')+num(x.r)).join('  ')}</em>${t.up&&!tired.length?' · <em class="up">+1–2 kg dene</em>':''}`:'İlk kez: önce formu otur.';
   const kr=kneeOn()?null:kneeRisk(e[0]),kneeTxt=kr?`<span class="tired kn${kr.hard?' hard':''}">${esc(kr.t)}</span>`:'';
   const tiredTxt=tired.length?`<span class="tired">${tired.map(q=>MN[q]).join(', ')} yakın zamanda çalıştı · hafif tut</span>`:'';
-  return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
+  return `<article class="ex${cur?' cur':''}${all?' fin':''}${all&&exOpen.has('s'+sDay+':'+j)?' op':''}" data-j="${j}">
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${e[1]} × ${e[2]} ${esc(e[5])}${e[4]?` · ${esc(e[4])} kg`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}${kneeTxt}${tiredTxt}</span>${exnAdd('s:'+e[0])}</div>${exnNote('s:'+e[0])}
    ${setRows(rows,{kg,sec:e[5].startsWith('sn'),tg:e[2],cur})}
@@ -1537,7 +1556,7 @@ function renderEv(){
   const rows=st[j]||(st[j]=Array.from({length:x[2]},()=>({r:'',k:0})));rows.forEach(r=>{tot++;if(r.k)dn++});
   const all=rows.every(r=>r.k),cur=!all&&curJ<0;if(cur)curJ=j;
   const last=c.L?`Geçen: <em>K${c.L.e.lvl} · ${c.L.e.sets.map(s=>num(s.r)).join('  ')}</em>${c.up?' · <em class="up">bir kademe yukarı</em>':''}`:esc(m.t);
-  return `<article class="ex${cur?' cur':''}${all?' fin':''}" data-j="${j}">
+  return `<article class="ex${cur?' cur':''}${all?' fin':''}${all&&exOpen.has('e'+evpCur().id+':'+j)?' op':''}" data-j="${j}">
    <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${twSvg(x[0])}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${x[2]} × ${x[3]} tekrar</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="kd"><div class="kdt"><span><b>Kademe</b><small>${band(lv)[2]}</small></span><div class="stp"><button data-lv="-1" aria-label="Kademe azalt">−</button><div class="n">${lv}</div><button data-lv="1" aria-label="Kademe artır">+</button></div></div>
     <div class="seg15" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i class="${i+1<lv?'on':i+1===lv?'cur':''}"></i>`).join('')}</div></div>
@@ -2061,7 +2080,7 @@ document.addEventListener('input',e=>{if(e.target.closest('#kcF'))kcPrev()});doc
 document.addEventListener('submit',e=>{if(e.target.id!=='kcF')return;e.preventDefault();const o=kcForm(),r=kcCalc(o);if(!r){toast('Yaş, boy ve kiloyu kontrol et');return}
  D.kc={sex:o.sex,age:Math.round(num(o.age)),h:Math.round(num(o.h)),g:num(o.g)>0?num(o.g):0,act:o.act,pace:o.pace};
  const kg=num(o.kg);if(kg&&Math.abs(kg-lastKg())>.01){const t=D.meas.find(x=>x.d===T0);if(t)t.kilo=kg;else{D.meas.push({d:T0,kilo:kg});D.meas.sort((a,b)=>a.d<b.d?-1:1)}}
- save();closeSheet();renderProgress();toast('Günlük hedefin: '+kcN(r.tgt)+' kcal');setTimeout(()=>{const c=$('kcCard');c&&c.scrollIntoView({behavior:'smooth',block:'center'})},350)});
+ save();closeSheet();renderProgress();toast('Günlük hedefin: '+kcN(r.tgt)+' kcal');setTimeout(()=>{const c=$('kcCard');if(c){c.classList.add('op');fSet('kal',1)}c&&c.scrollIntoView({behavior:'smooth',block:'center'})},350)});
 /* ---------- Fizik Tedavi: phased knee program (non-operative ACL sprain guidelines), pain monitoring ---------- */
 const PTS={1:'Hareket',2:'Güç',3:'Tek bacak',4:'Koşu'};
 const PTPH={1:{n:'Aşama 1',w:'0–2. hafta',t:'Şişliği azalt, hareketi aç',goal:'Şişliği ve ağrıyı azaltmak, dizi tam düzleştirmek, bükmeyi artırmak, ön bacağı yeniden çalıştırmak.',freq:'Hareket egzersizlerini günde 3–5 kez, kasma egzersizlerini günde 1 kez yap.',next:'Şişlik azaldıysa, diz tam düzleşiyorsa, düz bacak kaldırırken diz bükülmüyorsa ve topallamadan yürüyorsan Aşama 2’ye geç.'},
@@ -2205,7 +2224,7 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
    <label class="f">Sakatlık ya da MR tarihi<input class="t" name="d0" type="date" value="${T0}" max="${T0}"></label>
    <button class="btn">Programı başlat</button></form></div>`;return}
  const ph=ptPh(),P=PTPH[ph],w=ptWeek(),L=ptL(),X=ptList(),XB=new Set(PTX[ph].map(x=>x[0])),done=ptToday();
- top.innerHTML=`<div class="tdy pthd"><div class="eyb">${esc(kneeSide())}${w?' · '+w+'. hafta':''}</div><h2>${esc(D.pt.dx||'Diz')}</h2>
+ top.innerHTML=`<div class="tdy pthd fc${fOp('ptTop')?' op':''}" data-fk="ptTop"><div class="ch"><div><div class="eyb">${esc(kneeSide())}${w?' · '+w+'. hafta':''}</div><h2>${esc(D.pt.dx||'Diz')}</h2><small class="ptsm">${P.n} · ${PTS[ph]} · ${P.w}${w&&ptSug()>ph?` · <b>Aşama ${ptSug()}’ye hazır olabilirsin</b>`:''}</small></div></div>
   <div class="ptph" role="group" aria-label="Aşama">${[1,2,3,4].map(i=>`<button data-ptph="${i}" aria-pressed="${i===ph}"><b>${i}</b><small>${PTS[i]}</small></button>`).join('')}</div>
   <p class="sm mut" style="margin:8px 0 0"><b style="color:var(--ink)">${P.n} · ${P.w}.</b> ${P.goal}${w&&ptSug()>ph?` <b style="color:var(--ac)">Haftana göre Aşama ${ptSug()}’ye geçmeye hazır olabilirsin; aşağıdaki koşullara bak.</b>`:''}</p>
   <button class="pickc" data-ptedit>Bilgileri düzenle</button></div>`;
@@ -2228,7 +2247,7 @@ function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)re
    <li>Bu program genel bir rehberdir; doktorunun ve fizyoterapistinin verdiği program önceliklidir.</li></ul></details>`;
  const R=D.pts.slice(-60),days=[];const t=pd(T0);for(let i=13;i>=0;i--){const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)),xs=R.filter(p=>p.d===d&&p.pa!=null);days.push({d,v:xs.length?Math.max(...xs.map(p=>+p.pa)):null})}
  const vals=days.filter(x=>x.v!=null),trend=vals.length>=4?(vals.slice(-2).reduce((a,x)=>a+x.v,0)/2)-(vals.slice(0,2).reduce((a,x)=>a+x.v,0)/2):0;
- lg.innerHTML=`<div class="card"><div class="ch"><h3>Ağrı günlüğü</h3><span>son 14 gün</span></div>
+ lg.innerHTML=`<div class="card fc${fOp('ptLog')?' op':''}" data-fk="ptLog"><div class="ch"><h3>Ağrı günlüğü</h3><span>${vals.length?'son: '+vals[vals.length-1].v+'/10':'son 14 gün'}</span></div>
   ${vals.length?`<div class="ptbars">${days.map(x=>`<div title="${fmtD(x.d)}"><i style="height:${x.v==null?0:Math.max(6,x.v*10)}%" class="${x.v==null?'':x.v>=5?'hi':x.v>=4?'md':''}"></i><span>${x.v==null?'':x.v}</span></div>`).join('')}</div>
   <p class="sm mut" style="margin:8px 0 0">${trend<=-1?'Ağrın azalıyor, iyi gidiyorsun.':trend>=1?'Ağrın artıyor. Bir önceki aşamaya dön ya da birkaç gün hafif tut; geçmezse doktoruna danış.':'Ağrın sabit.'}</p>`:'<p class="sm mut" style="margin:0">Egzersizden sonra ağrını işaretledikçe burada grafik çıkar.</p>'}</div>`}
 const PTR={1:30,2:45,3:60,4:60},PTRX=60;
@@ -2342,6 +2361,13 @@ $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.p
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
 document.querySelectorAll('.tgl[data-k]').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
+/* cards that fold to their title: open ones are remembered */
+document.querySelectorAll('.fc[data-fk]').forEach(c=>c.classList.toggle('op',fOp(c.dataset.fk)));
+const fTog=h=>{const c=h.parentNode,on=!c.classList.contains('op');c.classList.toggle('op',on);fSet(c.dataset.fk,on)};
+document.addEventListener('click',e=>{const h=e.target.closest('.fc[data-fk] > .ch');if(h){fTog(h);return}
+ const n=e.target.closest('#bNote');if(n&&!e.target.closest('button,a')){n.classList.toggle('op');return}
+ const x=e.target.closest('.ex.fin .exh');if(x&&!e.target.closest('.th')){const a=x.closest('.ex'),k=(a.closest('#sEx')?'s'+sDay:'e'+evpCur().id)+':'+a.dataset.j;if(exOpen.has(k))exOpen.delete(k);else exOpen.add(k);a.classList.toggle('op',exOpen.has(k))}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const h=e.target.closest&&e.target.closest('.fc[data-fk] > .ch');if(h&&e.target===h){e.preventDefault();fTog(h)}});
 /* settings cards fold to their title; the open ones are remembered */
 (function(){const O=LS('bbf-ayo')||{};
  document.querySelectorAll('#v-ayar > .card').forEach(c=>{const h=c.querySelector(':scope > .ch'),t=h&&h.querySelector('h3');if(!t)return;const k=t.textContent.trim();
