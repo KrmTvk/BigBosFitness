@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261209175448">
+<meta name="bbf-v" content="20261210092821">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -445,6 +445,9 @@ details summary::-webkit-details-marker{display:none}
 .log b{display:block;font-weight:600;font-size:15px}.log small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 .x{min-width:44px;min-height:44px;color:var(--dim);font-size:22px}
 .empty{padding:20px 6px;text-align:center;color:var(--mut);font-size:15px}
+#aiPSeg button{font-size:13px;padding-inline:4px}
+.aich{display:grid;gap:10px}.aich button{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:18px;background:var(--s2);border:1.5px solid var(--s3);color:var(--ink)}
+.aich button:first-child{border-color:rgba(var(--acr),.55);background:rgba(var(--acr),.08)}.aich b{font-size:16px}.aich small{color:var(--mut);font-size:13px;line-height:1.4}
 /* compact 6-tab bar */
 .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;padding:5px!important;border-radius:24px!important}
 .nav a{gap:2px!important;padding:6px 0 5px!important;font-size:10px!important;border-radius:18px!important;letter-spacing:-.02em}
@@ -726,7 +729,9 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
     <button class="btn" id="ghGo">Bağlan</button></div>
    <div id="ghOn" class="stack" hidden><p class="sm mut" style="margin:0" id="ghInfo"></p><div class="bts"><button class="btn g" id="ghNow">Şimdi eşitle</button><button class="btn g" id="ghOut">Bağlantıyı kes</button></div></div></div>
   <div class="card stack" id="aiCard" hidden><div class="ch" style="margin:0"><h3>Yapay zekâ koçu</h3><span id="aiSt"></span></div>
-   <p class="sm mut" style="margin:0" id="aiTx">Koç sohbetinin cevabını burada görmek ve her gün sana özel koç notu almak için Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça çok küçük bir ücret ödenir.</p>
+   <div class="segc" id="aiPSeg" role="group" aria-label="Koç servisi"><button data-v="pol">Ücretsiz</button><button data-v="gem">Gemini</button><button data-v="cl">Claude API</button><button data-v="ho">Kapalı</button></div>
+   <p class="sm mut" style="margin:0" id="aiTx"></p>
+   <div id="aiGem" class="stack" hidden><ol class="sm mut" style="margin:0;padding-left:18px;line-height:1.5"><li>“Anahtar al”a dokun, Google hesabınla gir.</li><li><b>Create API key</b>’e bas, oluşan anahtarı kopyala.</li><li>Aşağı yapıştır, “Kaydet ve dene”ye dokun.</li></ol><input class="t" id="aiG" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Gemini API anahtarı"><div class="bts"><a class="btn g" style="text-decoration:none" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Anahtar al</a><button class="btn" id="aiGSave">Kaydet ve dene</button></div></div>
    <div id="aiOff" class="stack"><input class="t" id="aiK" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" aria-label="Claude API anahtarı">
     <div class="bts"><a class="btn g" style="text-decoration:none" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anahtar al</a><button class="btn" id="aiSave">Kaydet ve dene</button></div></div>
    <button class="btn g" id="aiDel" hidden>Anahtarı kaldır</button></div>
@@ -1199,7 +1204,7 @@ if(!live||live.d!==T0)live={d:T0,s:{},e:{}};
 const saveLive=()=>LS('bbf-live',live);
 let dbDoc=null,saving=false,pend=false;
 const SK='bbf-sync',GF='bigbos-fitness.json';let SY=LS(SK)||{},syBusy=false,syT=null,syAgain=false;
-let aiCfg=LS('bbf-ai')||{};
+let aiCfg=LS('bbf-ai')||{};if(aiCfg.k&&!aiCfg.p)aiCfg.p='cl';
 async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
 
 /* ---------- toast ---------- */
@@ -1621,7 +1626,7 @@ function openLibDet(id){const x=(LIB||[]).find(z=>z.i===id);if(!x)return;const t
   ${tr?`<p style="color:#d3d7d5;line-height:1.55;margin:0" id="ldT"></p>`:''}${x.s.length?`<details class="ldet"><summary class="sm mut" style="cursor:pointer">Adım adım (İngilizce)</summary><ol>${x.s.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}
   <div class="bts"><a class="btn g" style="text-decoration:none" href="${yt((x.t||x.n)+(x.e==='d'&&!/dumbbell|dambıl/i.test(x.t||x.n)?' dumbbell':'')+' nasıl yapılır')}" target="_blank" rel="noopener">YouTube'da izle</a><button class="btn"${have?' disabled':''} data-la="${x.i}">${have?'Programda':'Programa ekle'}</button></div>`,libClick);if(tr)$('ldT').textContent=tr;LDET=x}
 let LDET=null;
-async function trText(t){if(!aiOn())return '';const r=await ai([{role:'user',content:'Aşağıdaki egzersiz talimatını Türkçeye çevir. En fazla 3 kısa cümle, sade ve anlaşılır bir dil kullan. Sadece çeviriyi yaz.\n\n'+t}],{});return String(r&&r.text||'').trim()}
+async function trText(t){if(!aiOn()||aiSlow())return '';const r=await ai([{role:'user',content:'Aşağıdaki egzersiz talimatını Türkçeye çevir. En fazla 3 kısa cümle, sade ve anlaşılır bir dil kullan. Sadece çeviriyi yaz.\n\n'+t}],{});return String(r&&r.text||'').trim()}
 function libClick(e){
  const lm=e.target.closest('[data-lm]');if(lm){LQ.m=lm.dataset.lm;lm.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===lm));LLIM=40;renderLibRes();return}
  const le=e.target.closest('[data-le]');if(le){LQ.e=le.dataset.le;le.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===le));LLIM=40;renderLibRes();return}
@@ -1704,7 +1709,7 @@ function ruleNote(){const t=todayPlan(),f=feelT(),now=new Date(),h=now.getHours(
  return out.slice(0,2).join(' ')}
 function renderNote(){const n=D.note||{},txt=n.d===T0&&n.t?n.t:ruleNote();
  $('bNote').innerHTML=`<span class="av">${COACHI}</span><div style="flex:1"><div class="eyb" style="margin-bottom:6px">Koç notu</div><p id="bNoteT"></p>${aiOn()?`<small><button class="add" data-renote${noteBusy?' disabled':''}>${noteBusy?'Koç yazıyor…':'Yeni not yaz'}</button></small>`:''}</div>`;$('bNoteT').textContent=txt;
- if(aiOn()&&n.d!==T0&&!noteBusy)genNote()}
+ if(aiOn()&&!aiSlow()&&n.d!==T0&&!noteBusy)genNote()}
 async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await ai([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, zorluk puanlarını, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -2102,11 +2107,11 @@ function bubble(c,t){const d=document.createElement('div');d.className='msg '+c;
 function handoff(q){const p=ctx()+'\n\n'+PSPEC+' Hareket adlarını yaygın salon adlarıyla yaz; id alanı gerekmez. Kullanıcı bu bloğu kopyalayıp BigBos uygulamasındaki "Programı yapıştır" düğmesiyle uygulayacak.\n\n'+progNow()+'\n\n---\nKullanıcı: '+q;try{navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{})}catch(e){}
  bubble('u',q);bubble('a','Sorunu Claude\'da açtım; programın ve son antrenmanların da içinde. Sayfa boş açılırsa metin panoda, yapıştırıp gönder. Claude program yazarsa cevabını kopyala, sonra aşağıdaki “Claude\'dan gelen programı yapıştır”a dokun.');
  try{window.open('https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000)),'_blank','noopener')}catch(e){location.href='https://claude.ai/new?q='+encodeURIComponent(p.slice(0,12000))}}
-async function ask(q){q=q.trim();if(!q||busy)return;if(!aiOn()){handoff(q);return}busy=true;$('askB').disabled=true;
+async function ask(q){q=q.trim();if(!q||busy)return;if(!aiOn()){if(aiCfg.p==='ho')handoff(q);else aiChoice(q);return}busy=true;$('askB').disabled=true;
  msgs.push({role:'user',content:q});bubble('u',q);const a=bubble('a','Düşünüyor…');coachTalk(true);await loadLib();
  const sys=ctx()+'\n\n'+PSPEC+'\n\n'+progNow()+'\n\nKullanabileceğin salon hareketleri (id | ad | ekipman | ana kas). Programda bunları kullan ve id alanını doldur:\n'+libCat();
  const input=msgs.map((m,i)=>i===0?{role:'user',content:sys+'\n\n---\nKullanıcı: '+m.content}:m);
- try{const r=await ai(input,{max:3500,onText:({text})=>{a.textContent=shownText(text)}});a.textContent=shownText(r.text);msgs.push({role:'assistant',content:r.text});
+ try{const r=await ai(input,{max:3500,onWait:s=>{a.textContent=`Ücretsiz sunucuda sıradasın… ~${s} sn`},onText:({text})=>{a.textContent=shownText(text)}});a.textContent=shownText(r.text);msgs.push({role:'assistant',content:r.text});
   const P=buildProg(getBlock(r.text));if(P)progCard(P,a);else if(/```\s*bigbos/i.test(r.text))a.textContent+='\n\n(Program okunamadı; “programı tekrar yaz” de.)'}
  catch(e){msgs.pop();a.textContent=aiErr(e)}
  busy=false;coachTalk(false);$('askB').disabled=false;a.scrollIntoView({block:'nearest'})}
@@ -2232,7 +2237,7 @@ function coachSay(){try{if(localStorage.getItem('bbf-say')===T0)return}catch(e){
  B.addEventListener('pointerup',end);B.addEventListener('pointercancel',()=>{if(st&&st.m){st.m=false;place()}st=null;B.classList.remove('drag')});
  B.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCoach()}});
  window.openCoach=()=>{P.hidden=false;$('cbSay').classList.remove('on');coachImg();document.body.classList.add('cpOpen');document.body.style.overflow='hidden';$('cbDot').hidden=true;
-  $('cpSub').textContent=aiOn()?'Programını ve antrenmanlarını biliyor':'Sorduğun soru Claude\'da açılır';
+  $('cpSub').textContent=aiOn()||aiCfg.p!=='ho'?'Programını ve antrenmanlarını biliyor':'Sorduğun soru Claude\'da açılır';
   requestAnimationFrame(()=>{P.classList.add('on');$('cpB').scrollTop=$('cpB').scrollHeight})};
  window.closeCoach=()=>{P.classList.remove('on');document.body.classList.remove('cpOpen');document.body.style.overflow='';setTimeout(()=>{if(!P.classList.contains('on'))P.hidden=true},380)};
  $('cpX').onclick=closeCoach;
@@ -2296,9 +2301,10 @@ setTimeout(()=>loadLib(),1200);
 
 /* ---------- AI: Claude inside claude.ai, or the user's own API key elsewhere ---------- */
 const AIM='claude-haiku-5-5';
-function aiOn(){return !!(smp||aiCfg.k)}
-function aiErr(e){const c=e&&e.code;return c==='rate_limited'?'Biraz yoğunluk var, birkaç dakika sonra tekrar dene.':c==='not_granted'?'Koç sohbeti için izin verilmedi.':c==='bad_key'?'API anahtarı geçersiz. Ayarlar\'dan kontrol et.':c==='credit'?'API hesabında kredi bitmiş görünüyor.':!navigator.onLine?'İnternet yok; bağlanınca tekrar dene.':'Cevap alınamadı, tekrar dene.'}
-async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o.onText?{onText:o.onText}:{});if(!aiCfg.k){const e=new Error('nokey');e.code='nokey';throw e}
+function aiOn(){return !!(smp||aiCfg.p==='pol'||(aiCfg.p==='gem'&&aiCfg.g)||(aiCfg.p==='cl'&&aiCfg.k))}
+const aiSlow=()=>!smp&&aiCfg.p==='pol';
+function aiErr(e){const c=e&&e.code;return c==='free_busy'?`Ücretsiz sunucu sırada; ${e.wait||30} sn sonra tekrar sor.`:c==='free_down'?'Ücretsiz sunucuya şu an ulaşılamadı. Biraz sonra tekrar dene ya da Ayarlar → Yapay zekâ koçu’ndan ücretsiz Gemini anahtarı ekle.':c==='model'?'Gemini modeli bulunamadı; Ayarlar’dan anahtarı yeniden kaydet.':c==='rate_limited'?'Biraz yoğunluk var, birkaç dakika sonra tekrar dene.':c==='not_granted'?'Koç sohbeti için izin verilmedi.':c==='bad_key'?'API anahtarı geçersiz. Ayarlar\'dan kontrol et.':c==='credit'?'API hesabında kredi bitmiş görünüyor.':!navigator.onLine?'İnternet yok; bağlanınca tekrar dene.':'Cevap alınamadı, tekrar dene.'}
+async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o.onText?{onText:o.onText}:{});if(aiCfg.p==='pol')return aiPol(msgs,o);if(aiCfg.p==='gem')return aiGem(msgs,o);if(!aiCfg.k){const e=new Error('nokey');e.code='nokey';throw e}
  const stream=!!(o.onText&&window.ReadableStream&&window.TextDecoder);
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiCfg.k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:aiCfg.m||AIM,max_tokens:o.max||800,messages:msgs,stream})});
  if(!r.ok){let j={};try{j=await r.json()}catch(x){}const msg=(j.error&&j.error.message)||'http '+r.status,e=new Error(msg);e.code=r.status===401||r.status===403?'bad_key':r.status===429||r.status===529?'rate_limited':/credit|billing/i.test(msg)?'credit':'err';throw e}
@@ -2308,13 +2314,59 @@ async function ai(msgs,o){o=o||{};if(smp)return smp(msgs,o.onText?{onText:o.onTe
   while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5))}catch(x){continue}
    if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.text){t+=ev.delta.text;o.onText({text:t})}else if(ev.type==='error'){const e=new Error(ev.error&&ev.error.message||'err');e.code=ev.error&&ev.error.type==='overloaded_error'?'rate_limited':'err';throw e}}}
  return {text:t}}
-function updAsk(){$('askF').hidden=false;$('quick').hidden=false;$('askNa').hidden=aiOn();$('pPaste').parentNode.hidden=aiOn()}
-function renderAiCard(){const c=$('aiCard');if(!c)return;c.hidden=!!smp;if(smp)return;const on=!!aiCfg.k;$('aiOff').hidden=on;$('aiDel').hidden=!on;$('aiSt').textContent=on?'açık':'';
- $('aiTx').textContent=on?'Koç sohbeti ve günlük koç notu bu cihazda Claude ile çalışıyor. Anahtar yalnızca bu cihazda saklanır.':'Koç sohbetinin cevabını burada görmek ve her gün sana özel koç notu almak için Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça çok küçük bir ücret ödenir.'}
-$('aiSave').onclick=async()=>{const k=$('aiK').value.trim();if(!k){$('aiK').focus();return}const b=$('aiSave');b.disabled=true;b.textContent='Deniyorum…';const old=aiCfg;aiCfg={k};
+/* free, keyless: one request at a time, at least 30 s apart (per IP) */
+let polLast=+(sessionStorage.getItem('bbf-pol')||0);
+async function aiPol(msgs,o){const wait=polLast+31000-Date.now();if(wait>0){o.onWait&&o.onWait(Math.ceil(wait/1000));await new Promise(r=>setTimeout(r,wait))}
+ polLast=Date.now();try{sessionStorage.setItem('bbf-pol',polLast)}catch(x){}
+ let r;try{r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'openai',messages:msgs,max_tokens:o.max||800,private:true,referrer:'bigbosfitness'})})}catch(x){const e=new Error('net');e.code='free_down';throw e}
+ if(r.status===402||r.status===429){const ra=Math.min(120,+r.headers.get('retry-after')||30);polLast=Date.now()+ra*1000-31000;const e=new Error('busy');e.code='free_busy';e.wait=ra;throw e}
+ if(!r.ok){const e=new Error('http '+r.status);e.code='free_down';throw e}
+ let j;try{j=await r.json()}catch(x){const e=new Error('json');e.code='free_down';throw e}
+ const t=String((j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();if(!t){const e=new Error('empty');e.code='free_down';throw e}
+ o.onText&&o.onText({text:t});return {text:t}}
+/* Google Gemini with the user's own free AI Studio key */
+const gemText=j=>(((j&&j.candidates||[])[0]||{}).content||{parts:[]}).parts.filter(p=>!p.thought).map(p=>p.text||'').join('');
+async function aiGem(msgs,o){if(!aiCfg.g){const e=new Error('nokey');e.code='nokey';throw e}
+ const stream=!!(o.onText&&window.ReadableStream&&window.TextDecoder),contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)}]}));
+ const models=[aiCfg.gm||'gemini-flash-latest','gemini-flash-latest','gemini-3.5-flash-lite','gemini-3.8-flash'].filter((x,i,a)=>a.indexOf(x)===i);let r,last;
+ for(const md of models){try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${md}:${stream?'streamGenerateContent?alt=sse&':'generateContent?'}key=${encodeURIComponent(aiCfg.g)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents,generationConfig:{maxOutputTokens:Math.max(2048,(o.max||800)*3)}})})}catch(x){const e=new Error('net');e.code='err';throw e}
+  if(r.status===404){last=r;continue}if(r.ok&&aiCfg.gm!==md){aiCfg.gm=md;LS('bbf-ai',aiCfg)}break}
+ if(!r.ok){let j={};try{j=await r.json()}catch(x){}const msg=(j.error&&j.error.message)||'http '+r.status,e=new Error(msg);e.code=r.status===404?'model':(r.status===400&&/api key|API_KEY/i.test(msg))||r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':'err';throw e}
+ if(!stream||!r.body||!r.body.getReader){const j=await r.json();return {text:gemText(j)}}
+ const rd=r.body.getReader(),dec=new TextDecoder();let t='',buf='';
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;let ev;try{ev=JSON.parse(ln.slice(5))}catch(x){continue}const d=gemText(ev);if(d){t+=d;o.onText({text:t})}}}
+ return {text:t}}
+let aiPend='';
+function aiChoice(q){aiPend=q;openSheet(`<div class="eyb">Koç</div><h2>Koç uygulamanın içinde cevap versin</h2>
+  <div class="aich"><button data-aip="pol"><b>Hemen başla · ücretsiz</b><small>Kurulum yok. Cevaplar ücretsiz bir yapay zekâ sunucusundan (Pollinations) gelir. İki soru arasında en az 30 sn olmalı.</small></button>
+  <button data-aip="gem"><b>Google Gemini · ücretsiz anahtar</b><small>Daha hızlı ve güçlü. Google hesabınla 2 dakikada ücretsiz anahtar alırsın, kart gerekmez.</small></button>
+  <button data-aip="ho"><b>Claude’da aç</b><small>Şimdiki gibi: soru Claude uygulamasında açılır.</small></button></div>
+  <p class="sm mut" style="margin:0">Sorun ve antrenman bilgilerin (ölçüler ve diz durumu dahil) cevap için seçtiğin servise gönderilir. Ücretsiz servisler bu içerikleri kendi hizmetlerini geliştirmek için kullanabilir.</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aip]');if(!b)return;const v=b.dataset.aip,q=aiPend;aiPend='';closeSheet();
+ if(v==='pol'){aiCfg=Object.assign({},aiCfg,{p:'pol'});LS('bbf-ai',aiCfg);updAsk();renderAiCard();if(q)setTimeout(()=>ask(q),250);return}
+ if(v==='gem'){aiPend=q;if(window.closeCoach)closeCoach();setTimeout(()=>{show('ayar');try{history.replaceState(null,'','#ayar')}catch(x){}const ad=$('adv');if(ad)ad.open=true;aiCfg=Object.assign({},aiCfg,{pv:'gem'});renderAiCard();const c=$('aiCard');c&&c.scrollIntoView({block:'start'});},300);return}
+ aiCfg=Object.assign({},aiCfg,{p:'ho'});LS('bbf-ai',aiCfg);renderAiCard();if(q)handoff(q)});
+function updAsk(){$('askF').hidden=false;$('quick').hidden=false;$('askNa').hidden=aiOn()||aiCfg.p!=='ho';$('pPaste').parentNode.hidden=aiOn();if($('cpSub'))$('cpSub').textContent=aiOn()||aiCfg.p!=='ho'?'Programını ve antrenmanlarını biliyor':'Sorduğun soru Claude\'da açılır'}
+function renderAiCard(){const c=$('aiCard');if(!c)return;c.hidden=!!smp;if(smp)return;const v=aiCfg.pv||aiCfg.p||'none';
+ $('aiPSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ const gOn=!!aiCfg.g,cOn=!!aiCfg.k;$('aiGem').hidden=v!=='gem'||(gOn&&aiCfg.p==='gem');$('aiOff').hidden=v!=='cl'||(cOn&&aiCfg.p==='cl');$('aiDel').hidden=!((v==='gem'&&gOn)||(v==='cl'&&cOn));
+ $('aiSt').textContent=aiOn()?'açık':'';
+ $('aiTx').textContent=v==='pol'?'Koç ücretsiz ve anahtarsız bir yapay zekâ sunucusuyla (Pollinations) uygulamanın içinde cevap verir. Ücretsiz olduğu için iki soru arasında en az 30 sn olmalı; sunucu yoğunsa birkaç saniye bekletir. Sorduğun sorular ve antrenman bilgilerin bu servise gönderilir.'
+  :v==='gem'?(gOn&&aiCfg.p==='gem'?'Koç senin ücretsiz Google Gemini anahtarınla çalışıyor; günlük koç notu da açık. Anahtar yalnızca bu cihazda saklanır. Google, ücretsiz katmandaki içerikleri ürünlerini geliştirmek için kullanabilir.':'Google AI Studio’dan ücretsiz Gemini anahtarı al: kart gerekmez, günlük ücretsiz kullanım hakkı var. Anahtar yalnızca bu cihazda saklanır.')
+  :v==='cl'?(cOn&&aiCfg.p==='cl'?'Koç sohbeti ve günlük koç notu bu cihazda Claude ile çalışıyor. Anahtar yalnızca bu cihazda saklanır.':'Claude API anahtarı ekle. Anahtar yalnızca bu cihazda saklanır; kullandıkça küçük bir ücret ödenir.')
+  :v==='ho'?'Koç kapalı: sorduğun soru Claude uygulamasında açılır.':'Koçun uygulamanın içinde cevap vermesi için bir servis seç. “Ücretsiz” kurulum istemez.'}
+$('aiPSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
+ if(v==='pol'||v==='ho'||(v==='gem'&&aiCfg.g)||(v==='cl'&&aiCfg.k)){aiCfg=Object.assign({},aiCfg,{p:v,pv:null});LS('bbf-ai',aiCfg);D.note={};toast(v==='pol'?'Ücretsiz koç açıldı':v==='ho'?'Koç kapandı; sorular Claude’da açılacak':'Koç açıldı')}else aiCfg=Object.assign({},aiCfg,{pv:v});
+ updAsk();renderAiCard();renderBugunIf()};
+$('aiGSave').onclick=async()=>{const k=$('aiG').value.trim();if(!k){$('aiG').focus();return}const b=$('aiGSave');b.disabled=true;b.textContent='Deniyorum…';const old=aiCfg;aiCfg=Object.assign({},aiCfg,{p:'gem',g:k,pv:null});
+ try{await ai([{role:'user',content:'Sadece "Hazır" yaz.'}],{max:10});LS('bbf-ai',aiCfg);$('aiG').value='';D.note={};updAsk();renderAiCard();renderBugunIf();
+  if(aiPend){const q=aiPend;aiPend='';toast('Gemini koç hazır. Sorun cevaplanıyor…');setTimeout(()=>{window.openCoach&&openCoach();setTimeout(()=>ask(q),400)},300)}else toast('Gemini koç hazır')}
+ catch(e){aiCfg=old;toast(aiErr(e))}b.disabled=false;b.textContent='Kaydet ve dene'};
+$('aiSave').onclick=async()=>{const k=$('aiK').value.trim();if(!k){$('aiK').focus();return}const b=$('aiSave');b.disabled=true;b.textContent='Deniyorum…';const old=aiCfg;aiCfg=Object.assign({},aiCfg,{p:'cl',k,pv:null});
  try{await ai([{role:'user',content:'Sadece "Hazır" yaz.'}],{max:10});LS('bbf-ai',aiCfg);$('aiK').value='';D.note={};toast('Yapay zekâ koçu açıldı');updAsk();renderAiCard();renderBugunIf()}
  catch(e){aiCfg=old;toast(aiErr(e))}b.disabled=false;b.textContent='Kaydet ve dene'};
-$('aiDel').onclick=()=>{aiCfg={};LS('bbf-ai',aiCfg);updAsk();renderAiCard();renderBugunIf();toast('Anahtar kaldırıldı')};
+$('aiDel').onclick=()=>{const v=aiCfg.pv||aiCfg.p;aiCfg=Object.assign({},aiCfg,v==='gem'?{g:null,gm:null}:{k:null});if(aiCfg.p===v)aiCfg.p=null;LS('bbf-ai',aiCfg);updAsk();renderAiCard();renderBugunIf();toast('Anahtar kaldırıldı')};
 
 /* ---------- sync through the user's own GitHub (secret gist) ---------- */
 function gh(p,o){o=o||{};return fetch(p.startsWith('http')?p:'https://api.github.com'+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok},o.body?{'Content-Type':'application/json'}:{})})).then(async r=>{if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()})}
