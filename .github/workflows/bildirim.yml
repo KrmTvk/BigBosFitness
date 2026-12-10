@@ -10,6 +10,9 @@ on:
     - cron: '37 17 * * *'     # 20:37 fizik tedavi
     - cron: '47 18 * * 0,6'   # 21:47 hafta sonu ev antrenmanı
     - cron: '23 3 1 * *'      # her ayın 1'i: zamanlayıcı kapanmasın diye
+  push:
+    branches: [main]
+    paths: ['.github/bildirim/deneme.txt']   # bu dosya değişince deneme bildirimi gider
   workflow_dispatch:
     inputs:
       k:
@@ -40,7 +43,7 @@ jobs:
         env:
           BBF_PUSH: ${{ secrets.BBF_PUSH }}
           SCHED: ${{ github.event.schedule }}
-          K: ${{ github.event.inputs.k }}
+          K: ${{ github.event_name == 'push' && 'test' || github.event.inputs.k }}
         run: |
           npm install --no-save --no-audit --no-fund web-push@3 >/dev/null
           node gonder.js
