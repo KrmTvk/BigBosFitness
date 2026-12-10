@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210120544">
+<meta name="bbf-v" content="20261210131923">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -2301,7 +2301,7 @@ document.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+
 $('knT').onclick=()=>kneeSet(!kneeOn());
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah','09:00 · günaydın, diz kontrolü, sabah fizik tedavisi'],['antrenman','Antrenman','hafta içi 12:15 · hafta sonu 21:45'],['fizik','Fizik tedavi','15:05 ve 20:35']];
+const NTS=[['sabah','Sabah','09:00 · diz kontrolü ve 5 dakikalık hareket turu'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','19:55 · bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2349,14 +2349,18 @@ function ntCodeSheet(){const upd=!!NT.done,url=ntRepo()+'/settings/secrets/actio
   <button class="btn" data-ntok>Kaydettim</button>
   <p class="sm mut" style="margin:0">Kod yalnız bu telefona bildirim göndermeye yarar; kimseyle paylaşma.</p>`)}
 /* what each notification says today; the service worker reads this when a push arrives */
-function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm:''),done=sesOn(T0).filter(x=>x.t!=='k').length>0,pk=todayType(),sd=PROG()[todayIdx()],ev=evpCur();
+function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm:''),done=sesOn(T0).filter(x=>x.t!=='k').length>0,pk=todayType(),sd=PROG()[todayIdx()],ev=evpCur(),we=[0,6].includes(new Date().getDay());
  const kS=knNeed('s'),kE=knNeed('e'),sal='Salon önerisi: '+dayLbl(sd)+(kS.length?' · Dizliğini al: '+kS.join(', '):''),evT='Power Twister · '+ev.n+(kE.length?' · Dizliğini al: '+kE.join(', '):'');
- const pt=ptOn(),n=pt?ptToday().length:0,ck=pt&&!(D.ptc&&D.ptc[T0]),g=+D.set.wG||250,T=+D.set.wT||2,w=(D.water[T0]||0)*g;
- const tr=wk=>done?{title:'Bugünkü antrenman tamam 👏',body:'Su içmeyi ve esnemeyi unutma.',v:'bugun'}:pk==='r'?{title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'}
-  :pk==='e'||(pk==='x'&&wk)?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
- return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur ve ':'')+'sabah fizik tedavini yap · '+PTPH[ptPh()].n+'.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
-  antrenman:tr(0),aksam:tr(1),
-  fizik:pt?{title:'Fizik tedavi zamanı',body:(n?`Bugün ${n} kez yaptın. `:'')+PTPH[ptPh()].n+' · '+ptList().length+' hareket'+(ck?' · Diz kontrolünü de doldur.':'.'),v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'}}}}
+ const pt=ptOn(),n=pt?ptToday().length:0,ck=pt&&!(D.ptc&&D.ptc[T0]),g=+D.set.wG||250,T=+D.set.wT||2,w=(D.water[T0]||0)*g,eveHome=!we&&pk==='e'&&!done;
+ const rest={title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'},fin={title:'Bugünkü antrenman tamam 👏',body:'Su içmeyi ve esnemeyi unutma.',v:'bugun'};
+ // noon on weekdays: the gym; a home day is done in the evening, so only say so
+ const noon=done?fin:pk==='r'?rest:pk==='e'?{title:'Bugün ev antrenmanı',body:'Akşam evde '+evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
+ // weekend evening: home by default, the gym if that was picked
+ const eve=done?fin:pk==='r'?rest:pk==='s'?{title:'Antrenman zamanı 💪',body:sal,v:'salon'}:{title:'Ev antrenmanı zamanı',body:evT,v:'ev'};
+ const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':''),v:'fizik'}
+  :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
+ return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.',v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal,v:'bugun'},
+  antrenman:noon,aksam:eve,fizik:ptE}}}
 function pushSoon(){try{if(!onGH||!NT.code)return;clearTimeout(psT);psT=setTimeout(()=>pushSync(),800)}catch(e){}}
 async function pushSync(force){try{if(!onGH||!('caches' in window))return;const j=JSON.stringify(pushTexts());if(!force&&j===psLast)return;psLast=j;
  const c=await caches.open('push-bbf');await c.put(new Request(PKEY),new Response(j,{headers:{'content-type':'application/json'}}))}catch(e){}}

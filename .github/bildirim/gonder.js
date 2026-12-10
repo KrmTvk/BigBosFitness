@@ -5,19 +5,18 @@ const webpush = require('web-push');
 
 // GitHub cron line → notification slot (times are UTC; Istanbul is UTC+3 all year)
 const SLOTS = {
-  '3 6 * * *': 'sabah',        // 09:03 every day
-  '17 9 * * 1-5': 'antrenman', // 12:17 Monday–Friday
-  '7 12 * * *': 'fizik',       // 15:07 every day
-  '37 17 * * *': 'fizik',      // 20:37 every day
-  '47 18 * * 0,6': 'aksam',    // 21:47 Saturday–Sunday
+  '3 6 * * *': 'sabah',        // 09:03 every day: knee check and a short mobility round
+  '17 9 * * 1-5': 'antrenman', // 12:17 Monday–Friday: gym
+  '55 16 * * *': 'fizik',      // 19:55 every day: full physio session and ice
+  '47 18 * * 0,6': 'aksam',    // 21:47 Saturday–Sunday: home workout
 };
 
 // Shown when the phone has no fresh plan for today (the app was not opened today)
 const FALLBACK = {
-  sabah: { title: 'Günaydın', body: 'Bugünkü programın BigBos’ta hazır.', v: 'bugun' },
+  sabah: { title: 'Günaydın', body: 'Diz kontrolünü doldur ve 5 dakikalık hareket turunu yap.', v: 'fizik' },
   antrenman: { title: 'Antrenman zamanı 💪', body: 'Bugün salon mu ev mi? Programın BigBos’ta.', v: 'bugun' },
   aksam: { title: 'Ev antrenmanı zamanı', body: 'Power Twister programın BigBos’ta hazır.', v: 'ev' },
-  fizik: { title: 'Fizik tedavi zamanı', body: 'Dizin için egzersizlerini yap. Hareket egzersizleri günde 3–5 kez.', v: 'fizik' },
+  fizik: { title: 'Akşam fizik tedavisi', body: 'Bugünün bütün egzersizleri, sonra 15 dk buz.', v: 'fizik' },
   test: { title: 'BigBos Fitness', body: 'Deneme bildirimi: bildirimler çalışıyor 👍', v: 'bugun' },
 };
 
