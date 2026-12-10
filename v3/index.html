@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210145143">
+<meta name="bbf-v" content="20261210151107">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -371,6 +371,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 <main class="wrap">
  <section class="view" id="v-bugun" hidden>
   <div class="tdy" id="bTd"></div>
+  <div id="bRec"></div>
   <div id="bPt"></div>
   <div class="tiles" id="bTiles"></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
@@ -703,6 +704,17 @@ html body[data-v] button.cbub.away.L{translate:-120px 0}
 .khid.rtb{border-color:rgba(111,182,255,.35)}
 .khid.rtb>svg{color:#6fb6ff}
 html[data-theme=light] .knl.rt,html[data-theme=light] .khid.rtb>svg{color:#1f6fd1}
+.rcv .rci{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);color:var(--ink)}
+.rcv .ch+.rci{border-top:0;padding-top:0}
+.rci i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--s3);display:grid;place-items:center;margin-top:1px}
+.rci i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.rci[aria-pressed=true] i{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.rci[aria-pressed=true] i svg{opacity:1}
+.rci b{display:block;font-size:14.5px}
+.rci small{display:block;font-size:13px;color:var(--mut);line-height:1.45;margin-top:2px}
+.rci[aria-pressed=true] b{color:var(--mut);text-decoration:line-through}
+.rcv.ok{display:grid;gap:2px}
+.rcv.ok small{color:var(--mut);font-size:13px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1433,7 +1445,7 @@ const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.5 6
 const lit=ml=>(ml/1000).toLocaleString('tr-TR',{maximumFractionDigits:2});
 function renderWater(){const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
  $('wat').innerHTML=`${DROP}<span class="wt"><b>${lit(n*g)}</b> / ${lit(T*1000)} L</span><div class="wsg" style="--n:${tg}" aria-hidden="true">${Array.from({length:tg},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="wb" data-wa="-1" aria-label="Bir bardak çıkar">−</button><button class="wb p" data-wa="1" aria-label="Bir bardak su ekle">+</button>`}
-function setWater(n){const g=+D.set.wG||250,tg=Math.round((+D.set.wT||2)*1000/g),was=D.water[T0]||0;n=Math.max(0,Math.min(30,n));D.water[T0]=n;Object.keys(D.water).sort().slice(0,-60).forEach(k=>delete D.water[k]);save();renderWater();if(was<tg&&n>=tg)toast('Günlük su hedefin tamam')}
+function setWater(n){const g=+D.set.wG||250,tg=Math.round((+D.set.wT||2)*1000/g),was=D.water[T0]||0;n=Math.max(0,Math.min(30,n));D.water[T0]=n;Object.keys(D.water).sort().slice(0,-60).forEach(k=>delete D.water[k]);save();renderWater();if($('bRec'))$('bRec').innerHTML=recHtml();pushSoon();if(was<tg&&n>=tg)toast('Günlük su hedefin tamam')}
 $('wat').addEventListener('click',e=>{const a=e.target.closest('[data-wa]'),i=e.target.closest('[data-wi]'),n=D.water[T0]||0;if(a)setWater(n+(+a.dataset.wa));else if(i){const v=+i.dataset.wi+1;setWater(v===n?v-1:v)}});
 /* ---------- rest timer ---------- */
 let rEnd=0,rDur=1,rTick=null,actx=null;
@@ -1956,6 +1968,7 @@ function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
   const sub=S?`Tamamlandı · ${S.ex.reduce((a,x)=>a+x.sets.length,0)} set${S.min?' · '+S.min+' dk':''}`:t.tab?'8 tur · 4 dk':t.dn?`${t.dn} / ${t.tot} set tamamlandı`:`${t.tot} set · ~${estMin(t.tot,t.rest)} dk`;
   $('bTd').innerHTML=`<div class="eyb">Bugün · ${t.k==='s'?'Salon':'Ev'}</div><h2>${esc(t.title)}</h2><div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${sub}</div>${t.k==='s'&&!S&&!t.dn&&recentWhy()?`<p class="pickw">${recentWhy()}</p>`:''}${!S?knNeedHtml(t.k):''}${t.th.length?`<div class="thr">${t.th.join('')}${t.more>0?`<span>+${t.more}</span>`:''}</div>`:''}<button class="btn" data-go="${t.k==='s'?'salon':'ev'}">${S?'Antrenmana bak':t.dn?'Devam et':'Antrenmana başla'}</button>${t.dn||S?'':chg}`}
+ $('bRec').innerHTML=recHtml();
  renderNote();
  const m=monday(now),wk=iso(m);let done=0;for(let i=0;i<7;i++){if(sesOn(iso(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))).length)done++}
  const wkK=D.ses.filter(s=>s.t==='k'&&s.d>=wk).reduce((a,s)=>a+(s.min||0),0);
@@ -2401,6 +2414,30 @@ $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.p
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
 document.querySelectorAll('.tgl[data-k]').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
+/* ---------- after a workout: what to do for the rest of the day ---------- */
+const RECM={gog:['Göğüs','kapı kenarında göğüs esnetme'],omz:['Omuz','kolunu göğüs önünden çapraz çek'],sir:['Sırt','kollar önde, sırtını yuvarla'],trp:['Trapez','başını yana eğip boynunu esnet'],
+ bic:['Pazı','avucun duvarda, gövdeni dışa çevir'],tri:['Arka kol','elin sırtında, dirseği diğer elinle it'],bel:['Bel','ayakta ellerin belinde, hafifçe geriye esne'],kar:['Karın','kollar yukarıda, boyunu uzat'],
+ qua:['Ön bacak','duvara tutunup ön bacak esnetme'],ham:['Arka bacak','topuk önde, kalçadan eğilerek arka bacak esnetme'],glu:['Kalça','sırtüstü 4 şeklinde kalça esnetme'],cal:['Baldır','duvara yaslanıp baldır esnetme']};
+const andJ=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
+function recMus(){const F={};sesOn(T0).forEach(x=>{if((x.t!=='s'&&x.t!=='e')||x.tab)return;(x.ex||[]).forEach(e=>{const mm=x.t==='s'?musOne('s',e.n):(TWM[e.k]||{});for(const q in mm)if(mm[q]>=.7)F[q]=(F[q]||0)+Math.max(1,(e.sets||[]).length)})});return Object.keys(F).sort((a,b)=>F[b]-F[a]).filter(q=>RECM[q])}
+function recPlan(){const W=sesOn(T0).filter(x=>x.t==='s'||x.t==='e');if(!W.length)return null;
+ const ms=recMus().slice(0,3),nm=ms.map(q=>RECM[q][0].toLocaleLowerCase('tr-TR')),g=+D.set.wG||250,T=(+D.set.wT||2)*1000,drunk=(D.water[T0]||0)*g;
+ let sw=0;W.forEach(x=>{const r=sweat(x);if(r)sw+=r.real?r.kg:(r.lo+r.hi)/2});
+ const need=Math.max(0,T-drunk)+Math.round(sw*1000*.5/250)*250,kg=lastKg(),kc=D.kc&&D.kc.age?kcCalc(Object.assign({kg},D.kc)):null,prot=kc?kc.prot:Math.round(1.6*(kg||80)),knee=kneeOn()||ptOn();
+ const L=[['su','Su',need>0?`${lit(need)} L daha iç${sw?'; terle giden su da buna dahil':''}.`:'Su hedefin tamam; akşama kadar ara ara iç.'],
+  ['pro','Protein',`Bugün yaklaşık ${prot} g. Antrenmandan sonraki 2 saat içinde bir öğünde 30–40 g: tavuk, yumurta, yoğurt ya da ton balığı.`],
+  ms.length?['mas','Masaj',`${ucf(andJ(nm))}: elle ya da masaj topuyla bölge başına 1–2 dk.${knee?' Dizine bastırarak masaj yapma.':''}`]:null,
+  ms.length?['es','Esneme',ucf(ms.map(q=>RECM[q][1]).join(' · '))+'. Her biri 2 × 30 sn, acıtmadan.']:null,
+  ['yur','Hafif yürüyüş','10–20 dk; kan dolaşımı kasların toparlanmasını hızlandırır.'+(knee?' Düz zeminde, topallamadan yürü.':'')],
+  ptOn()?['ft','Fizik tedavi','Akşam bütün egzersizler, ardından 15 dk buz.']:null,
+  ['uy','Uyku','7–9 saat; kaslar asıl uykuda onarılır.']].filter(Boolean);
+ const short=[need>0?lit(need)+' L su daha':'',nm.length?andJ(nm)+' için esneme ve masaj':'',prot+' g protein'].filter(Boolean).join(' · ');
+ return {L,ms,need,prot,short:ucf(short)+'.'}}
+function recHtml(){const p=recPlan();if(!p)return '';const R=LS('bbf-rec')||{},on=R.d===T0&&Array.isArray(R.k)?R.k:[],dn=p.L.filter(x=>on.includes(x[0])).length;
+ if(dn>=p.L.length)return '<div class="card rcv ok"><b>Toparlanma tamam 👏</b><small>Bugünkü listenin hepsini yaptın.</small></div>';
+ return `<div class="card rcv"><div class="ch"><h3>Bugün toparlanma</h3><span>${dn} / ${p.L.length}</span></div>
+  ${p.L.map(([k,t,b])=>`<button class="rci" data-rec="${k}" aria-pressed="${on.includes(k)}"><i>${CK}</i><span><b>${t}</b><small>${esc(b)}</small></span></button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;const R=LS('bbf-rec')||{},k=b.dataset.rec;let on=R.d===T0&&Array.isArray(R.k)?R.k.slice():[];on=on.includes(k)?on.filter(x=>x!==k):on.concat(k);LS('bbf-rec',{d:T0,k:on});$('bRec').innerHTML=recHtml()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-evall]')){evAll=true;renderEv()}});
 /* cards that fold to their title: open ones are remembered */
 document.querySelectorAll('.fc[data-fk]').forEach(c=>c.classList.toggle('op',fOp(c.dataset.fk)));
@@ -2469,13 +2506,13 @@ function ntCodeSheet(){const upd=!!NT.done,url=ntRepo()+'/settings/secrets/actio
 function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm:''),done=sesOn(T0).filter(x=>x.t!=='k').length>0,pk=todayType(),sd=PROG()[todayIdx()],ev=evpCur(),we=[0,6].includes(new Date().getDay());
  const kS=knNeed('s'),kE=knNeed('e'),sal='Salon önerisi: '+dayLbl(sd)+(kS.length?' · Dizliğini al: '+kS.join(', '):''),evT='Power Twister · '+ev.n+(kE.length?' · Dizliğini al: '+kE.join(', '):'');
  const pt=ptOn(),n=pt?ptToday().length:0,ck=pt&&!(D.ptc&&D.ptc[T0]),g=+D.set.wG||250,T=+D.set.wT||2,w=(D.water[T0]||0)*g,eveHome=!we&&pk==='e'&&!done;
- const rest={title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'},fin={title:'Bugünkü antrenman tamam 👏',body:'Su içmeyi ve esnemeyi unutma.',v:'bugun'};
+ const rest={title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'},rp=done?recPlan():null,fin={title:'Bugünkü antrenman tamam 👏',body:rp?'Toparlanma: '+rp.short:'Su içmeyi ve esnemeyi unutma.',v:'bugun'};
  // noon on weekdays: the gym; a home day is done in the evening, so only say so
  const noon=done?fin:pk==='r'?rest:pk==='e'?{title:'Bugün ev antrenmanı',body:'Akşam evde '+evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
  // weekend evening: home by default, the gym if that was picked
  const eve=done?fin:pk==='r'?rest:pk==='s'?{title:'Antrenman zamanı 💪',body:sal,v:'salon'}:{title:'Ev antrenmanı zamanı',body:evT,v:'ev'};
- const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':''),v:'fizik'}
-  :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
+ const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':'')+(rp?' Antrenman sonrası: '+rp.short:''),v:'fizik'}
+  :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:rp?{title:'Toparlanma zamanı',body:rp.short,v:'bugun'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
  const sun=new Date().getDay()===0?' Bugün pazar: tartıl ve belini ölç.':'';
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.'+sun,v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal+'.'+sun,v:'bugun'},
   hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
