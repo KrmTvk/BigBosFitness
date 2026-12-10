@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261210133405">
+<meta name="bbf-v" content="20261210134153">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -657,6 +657,8 @@ html body[data-v] button.cbub.L{translate:-44px 0}
 html body button.cbub.drag{translate:0 0}
 html body[data-v] button.cbub.away{translate:120px 0}
 html body[data-v] button.cbub.away.L{translate:-120px 0}
+.ntsw{margin:0 0 12px}
+.ntsw .set:first-child{border-top:0;padding-top:0}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -2320,7 +2322,7 @@ function renderAyar(){if($('ntB'))renderNt();if($('ayPt'))$('ayPt').textContent=
  const opt=cur=>[30,45,60,75,90,120,150,180].map(x=>`<option value="${x}"${x==cur?' selected':''}>${mmss(x)}</option>`).join('');
  $('rS').innerHTML=opt(D.set.rS);$('rE').innerHTML=opt(D.set.rE);$('tmp').innerHTML=[1500,2000,2500,3000,3500,4000].map(x=>`<option value="${x}"${x==D.set.tmp?' selected':''}>${(x/1000).toLocaleString('tr-TR')} sn</option>`).join('');$('wT').innerHTML=[1.5,2,2.5,3,3.5].map(x=>`<option value="${x}"${x==D.set.wT?' selected':''}>${x.toLocaleString('tr-TR')} L</option>`).join('');$('wG').innerHTML=[200,250,330,500].map(x=>`<option value="${x}"${x==D.set.wG?' selected':''}>${x} ml</option>`).join('');
  $('kH').innerHTML=[75,150,225,300].map(x=>`<option value="${x}"${x==D.set.kH?' selected':''}>${x} dk</option>`).join('');
- document.querySelectorAll('.tgl').forEach(t=>t.setAttribute('aria-checked',!!+D.set[t.dataset.k]));
+ document.querySelectorAll('.tgl[data-k]').forEach(t=>t.setAttribute('aria-checked',!!+D.set[t.dataset.k]));
  $('pDb').value=D.prof.db;$('pInj').value=D.prof.inj;$('pGoal').value=D.prof.goal;
 }
 $('acSw').onclick=e=>{const b=e.target.closest('[data-ac]');if(!b)return;D.set.ac=b.dataset.ac;save();applyLook();renderAyar()};
@@ -2328,7 +2330,7 @@ $('thSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.t
 $('fsSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.fs=b.dataset.v;save();applyLook();renderAyar()};
 $('phSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.set.ph=b.dataset.v;save();applyLook();renderAyar()};
 $('nm').addEventListener('input',()=>{D.set.name=$('nm').value.trim().slice(0,24);save();renderTop()});
-document.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
+document.querySelectorAll('.tgl[data-k]').forEach(t=>t.onclick=()=>{D.set[t.dataset.k]=+D.set[t.dataset.k]?0:1;save();renderAyar()});
 $('knT').onclick=()=>kneeSet(!kneeOn());
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
@@ -2345,7 +2347,7 @@ const ntSlots=sel=>sel.flatMap(k=>k==='antrenman'?['antrenman','aksam']:[k]);
 const ntSave=()=>LS('bbf-push',NT);
 function renderNt(){const why=ntWhy(),on=!!NT.code&&NT.ok&&!ntLost,half=!!NT.code&&!NT.ok&&!ntLost,sel=ntSel();
  $('ntSt').textContent=on?'açık':half?'son adım kaldı':'kapalı';
- const chips=`<div class="ntch" role="group" aria-label="Hangi bildirimler">${NTS.map(([k,n,t])=>`<button data-ntk="${k}" aria-pressed="${sel.includes(k)}"><b>${n}</b><small>${t}</small></button>`).join('')}</div>`;
+ const chips=`<div class="ntsw">${NTS.map(([k,n,t])=>`<div class="set"><span>${n}<small>${t}</small></span><button class="tgl" role="switch" data-ntk="${k}" aria-checked="${sel.includes(k)}" aria-label="${n} bildirimi"></button></div>`).join('')}</div>`;
  const MSG={app:'Bildirimler telefonundaki BigBos’ta çalışır: ana ekrandaki BigBos simgesinden aç, Ayarlar → Bildirimler.',
   home:'Bildirim için BigBos’u ana ekrandaki simgesinden aç. Safari sekmesinde bildirim açılamaz.',
   nosup:'Bu telefon web bildirimlerini desteklemiyor. iPhone’da iOS 16.4 ya da üstü gerekir.',
@@ -2397,7 +2399,7 @@ function pushSoon(){try{if(!onGH||!NT.code)return;clearTimeout(psT);psT=setTimeo
 async function pushSync(force){try{if(!onGH||!('caches' in window))return;const j=JSON.stringify(pushTexts());if(!force&&j===psLast)return;psLast=j;
  const c=await caches.open('push-bbf');await c.put(new Request(PKEY),new Response(j,{headers:{'content-type':'application/json'}}))}catch(e){}}
 document.addEventListener('click',e=>{
- const k=e.target.closest('[data-ntk]');if(k){let sel=ntSel().slice();const v=k.dataset.ntk;sel=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);if(!sel.length){toast('En az birini seç');return}NT.s=sel;
+ const k=e.target.closest('[data-ntk]');if(k){let sel=ntSel().slice();const v=k.dataset.ntk;sel=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);if(!sel.length){toast('En az birini açık bırak; hepsini kapatmak için “Bildirimleri kapat”');return}NT.s=sel;
   if(NT.code){const c=JSON.parse(NT.code);c.t=ntSlots(sel);NT.code=JSON.stringify(c);if(NT.ok){NT.ok=0;NT.done=1}}ntSave();renderNt();if(NT.code&&!NT.ok)ntCodeSheet();return}
  const b=e.target.closest('[data-nton]');if(b){ntOn(b);return}
  if(e.target.closest('[data-ntcode]')){ntCodeSheet();return}
