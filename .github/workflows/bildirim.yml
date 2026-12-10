@@ -1,0 +1,60 @@
+name: BigBos bildirimleri
+
+# Sends the app's notifications to the phone at fixed Istanbul times.
+# Times are UTC (Istanbul is UTC+3). GitHub may start a run a few minutes late.
+on:
+  schedule:
+    - cron: '3 6 * * *'       # 09:03 sabah
+    - cron: '17 9 * * 1-5'    # 12:17 hafta içi antrenman
+    - cron: '7 12 * * *'      # 15:07 fizik tedavi
+    - cron: '37 17 * * *'     # 20:37 fizik tedavi
+    - cron: '47 18 * * 0,6'   # 21:47 hafta sonu ev antrenmanı
+    - cron: '23 3 1 * *'      # her ayın 1'i: zamanlayıcı kapanmasın diye
+  workflow_dispatch:
+    inputs:
+      k:
+        description: 'Bildirim türü: test, sabah, antrenman, aksam, fizik'
+        default: 'test'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bildirim
+  cancel-in-progress: false
+
+jobs:
+  gonder:
+    if: github.event.schedule != '23 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/bildirim
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Bildirimi gönder
+        working-directory: .github/bildirim
+        env:
+          BBF_PUSH: ${{ secrets.BBF_PUSH }}
+          SCHED: ${{ github.event.schedule }}
+          K: ${{ github.event.inputs.k }}
+        run: |
+          npm install --no-save --no-audit --no-fund web-push@3 >/dev/null
+          node gonder.js
+
+  # GitHub pauses scheduled runs in a repository with no activity for 60 days.
+  canli-tut:
+    if: github.event.schedule == '23 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boş commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m 'Bildirim zamanlayıcısını açık tut'
+          git push
