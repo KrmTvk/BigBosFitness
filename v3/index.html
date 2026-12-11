@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261211162431">
+<meta name="bbf-v" content="20261212002043">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -943,6 +943,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <div class="set"><span>Haftalık kardiyo hedefi</span><select id="kH" aria-label="Haftalık kardiyo hedefi"></select></div>
    <div class="set"><span>Antrenman sonunda zorluk sor<small>Koç bir sonrakini buna göre ayarlar</small></span><button class="tgl" role="switch" data-k="rpe" aria-label="Antrenman sonunda zorluk sor"></button></div>
    <div class="set"><span>Sesli koç<small>Eller serbest modda tekrarları sayar, setleri söyler</small></span><button class="tgl" role="switch" data-k="voice" aria-label="Sesli koç"></button></div>
+   <div class="set"><span>Ekran açık kalsın<small>Uygulama açıkken telefon kararmaz</small></span><button class="tgl" role="switch" data-k="awake" aria-label="Ekran açık kalsın"></button></div>
    <div class="set"><span>Tekrar temposu<small>Eller serbest modda iki tekrar arası</small></span><select id="tmp" aria-label="Tekrar temposu"></select></div>
    <div class="set"><span>Sonraki harekete kaydır<small>Bir hareketin setleri bitince</small></span><button class="tgl" role="switch" data-k="auto" aria-label="Sonraki harekete kaydır"></button></div>
   </div>
@@ -1465,7 +1466,7 @@ function ring(done,tot,label,ctr){const n=60,on=tot?Math.round(done/tot*n):0;let
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g>${a}</g><g class="lit">${b}</g></svg><div class="c"><div class="n">${ctr!=null?ctr:done}</div><span>${ctr!=null?label:'/ '+tot+' '+(label||'set')}</span></div>`}
 
 /* ---------- state ---------- */
-const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:1,voice:1,tmp:2500,anO:1,wT:2,wG:250}};
+const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:1,voice:1,awake:1,tmp:2500,anO:1,wT:2,wG:250}};
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),okD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 function sane(d){
  d.plan=d.plan.map(x=>['s','e','r','x'].includes(x)?x:'x');if(!isO(d.pick))d.pick={};
@@ -2222,6 +2223,18 @@ function doneCmp(s){if(!s||(s.t!=='s'&&s.t!=='e'))return '';const before=x=>x.d<
  if(pv>0&&v>0){const c=Math.round((v/pv-1)*100);parts.push(c>0?`geçen sefere göre +%${c}`:c<0?`geçen sefere göre −%${-c}`:'geçen seferle aynı')}
  if(pr.length)parts.push(`${pr.length} rekor: ${pr.slice(0,3).join(', ')}${pr.length>3?'…':''}`);
  return parts.length?`<small class="dcmp">${esc(parts.join(' · '))}</small>`:''}
+/* ---------- keep the screen on while the app is open ---------- */
+const AWV='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMxbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlt0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHTbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAT5zdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAQPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAKrAAACqwAAAAYc3R0cwAAAAAAAAABAAAABAAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAABAAAAAEAAAAkc3RzegAAAAAAAAAAAAAABAAAApAAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAADYQAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAKzbWRhdAAAAnoGBf//dtxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0xIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAX///8PRQABPf+AAAAABUGaIBf1AAAABUGaQBf1AAAABUGaYBX1';let awL=null,awV=null;
+async function awakeSync(){const on=+D.set.awake!==0&&document.visibilityState==='visible';
+ if(!on){try{if(awL)awL.release()}catch(e){}awL=null;if(awV)try{awV.pause()}catch(e){}return}
+ if(navigator.wakeLock){if(awL&&!awL.released)return;try{awL=await navigator.wakeLock.request('screen');awL.addEventListener('release',()=>{awL=null});if(awV)try{awV.pause()}catch(e){}return}catch(e){awL=null}}
+ // older iPhones: a tiny muted looping video keeps the screen on (it starts after a tap)
+ if(!awV){awV=document.createElement('video');awV.setAttribute('playsinline','');awV.setAttribute('muted','');awV.muted=true;awV.loop=true;awV.setAttribute('aria-hidden','true');awV.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';awV.src=AWV;document.body.appendChild(awV)}
+ if(awV.paused)try{await awV.play()}catch(e){}}
+document.addEventListener('visibilitychange',awakeSync);
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{if(+D.set.awake!==0&&!(awL&&!awL.released))awakeSync()},{passive:true}));
+document.addEventListener('click',e=>{if(e.target.closest('[data-k="awake"]'))setTimeout(awakeSync,0)});
+awakeSync();
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
