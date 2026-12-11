@@ -11,9 +11,10 @@ const SLOTS = {
   '55 16 * * *': ['fizik', 'fizik'],       // 19:55 every day: full physio session and ice
   '47 18 * * 0,6': ['aksam', 'aksam'],     // 21:47 Saturday–Sunday: home workout
   '17 15 * * 0': ['sabah', 'hafta'],       // 18:17 Sunday: the week's summary (rides on the morning switch)
+  '13 17 28-31 * *': ['sabah', 'ay'],      // 20:13 on the last day of the month: the month's summary (other days are skipped below)
 };
 // a message that belongs to another switch the user can turn on or off
-const TYPE = { ogle: 'fizik', hafta: 'sabah' };
+const TYPE = { ogle: 'fizik', hafta: 'sabah', ay: 'sabah' };
 
 // Shown when the phone has no fresh plan for today (the app was not opened today)
 const FALLBACK = {
@@ -23,8 +24,15 @@ const FALLBACK = {
   ogle: { title: 'Kısa fizik tedavi turu', body: '5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme.', v: 'fizik' },
   fizik: { title: 'Akşam fizik tedavisi', body: 'Bugünün bütün egzersizleri, sonra 15 dk buz.', v: 'fizik' },
   hafta: { title: 'Haftan bitti', body: 'Haftalık özetin BigBos’ta: İlerleme’ye bak.', v: 'ilerleme' },
+  ay: { title: 'Ay bitti', body: 'Aylık özetin BigBos’ta: İlerleme’ye bak.', v: 'ilerleme' },
   test: { title: 'BigBos Fitness', body: 'Deneme bildirimi: bildirimler çalışıyor 👍', v: 'bugun' },
 };
+
+// true when tomorrow in Istanbul (UTC+3, no daylight saving) is the 1st, i.e. today is the month's last day
+function lastDayIstanbul(now = Date.now()) {
+  const t = new Date(now + 3 * 3600e3);
+  return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1)).getUTCDate() === 1;
+}
 
 function readCode(raw) {
   raw = String(raw || '').trim();
@@ -41,6 +49,7 @@ async function main() {
   const m = (process.env.K || '').trim() || sl[1] || '';
   const k = sl[0] || TYPE[m] || m;
   if (!k) { console.log('Bu çalışma bir bildirim saatine denk gelmiyor.'); return; }
+  if (m === 'ay' && (process.env.SCHED || '').trim() && !lastDayIstanbul()) { console.log('Bugün ayın son günü değil; aylık özet gönderilmedi.'); return; }
   if (k !== 'test' && Array.isArray(c.t) && !c.t.includes(k)) { console.log(`"${k}" bildirimi uygulamada kapalı.`); return; }
   if (!FALLBACK[m]) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
   if (!c.sub || !c.sub.endpoint || !c.pub || !c.priv) { console.log('Kod eksik; uygulamadan yeniden kur.'); return; }
@@ -59,4 +68,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { SLOTS, FALLBACK, readCode };
+module.exports = { SLOTS, FALLBACK, readCode, lastDayIstanbul };

@@ -10,6 +10,7 @@ on:
     - cron: '55 16 * * *'     # 19:55 akşam fizik tedavisi ve buz
     - cron: '47 18 * * 0,6'   # 21:47 hafta sonu ev antrenmanı
     - cron: '17 15 * * 0'     # 18:17 pazar haftalık özet
+    - cron: '13 17 28-31 * *' # 20:13 ayın son günü aylık özet (gonder.js öbür günleri atlar)
     - cron: '23 3 1 * *'      # her ayın 1'i: zamanlayıcı kapanmasın diye
   push:
     branches: [main]
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       k:
-        description: 'Bildirim türü: test, sabah, antrenman, aksam, ogle, fizik, hafta'
+        description: 'Bildirim türü: test, sabah, antrenman, aksam, ogle, fizik, hafta, ay'
         default: 'test'
 
 permissions:
