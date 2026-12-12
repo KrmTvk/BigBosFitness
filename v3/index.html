@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212154253">
+<meta name="bbf-v" content="20261212155223">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -810,7 +810,7 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .zr.nx .ck{border-color:var(--ac);color:var(--ac)}
 .zs.uni .zr.pe{margin-bottom:6px}
 .zwl{display:inline-flex;align-items:baseline;gap:2px}
-.zw{width:3.2ch;border:0;border-bottom:1px dashed var(--s3);border-radius:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);text-align:center;padding:0}
+.zw{width:3.4ch;border:0;border-bottom:1px dashed var(--s3);border-radius:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);text-align:center;padding:6px 0;margin:-6px 0}
 .zw:focus{outline:none;border-bottom-color:var(--ac)}
 .zlg{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin:14px 0 4px}
 .zlg>span{font-size:14px;font-weight:600}
@@ -825,7 +825,7 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .zc .zx{color:var(--mut);font-size:13px;font-weight:600;margin:0 1px}
 .zc .zk{display:grid;place-items:center}
 .zc .zk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.zc .zi{position:relative;z-index:1;width:2.4ch;min-width:0;border:0;border-bottom:1px dashed var(--s3);border-radius:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0;text-align:center}
+.zc .zi{position:relative;z-index:1;width:2.6ch;min-height:34px;min-width:0;border:0;border-bottom:1px dashed var(--s3);border-radius:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0;text-align:center}
 .zc .zi:focus{outline:none;border-bottom-color:var(--ac)}
 .zc .zi::placeholder{color:var(--dim)}
 .zc .zu{position:relative;z-index:1;font-size:11px;color:var(--mut)}
@@ -835,6 +835,8 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .zc.on .zi{border-bottom-color:transparent}
 .edv{display:block;font-size:13px;color:var(--mut);padding:10px 0 4px}
 .twi{width:100%;height:100%;object-fit:cover;display:block}
+.zsel .tabs2 button{min-width:44px}
+.card.fc>.ch{min-height:40px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -978,7 +980,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <div class="set"><span>Haftada kaç gün antrenman?<small>Salon mu ev mi, her gün Bugün'de seçersin</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
   <div class="card"><div class="ch"><h3>Sakatlık</h3><span id="fsS"></span></div>
    <button class="set" data-gopt style="width:100%;text-align:left"><span>Fizik tedavi<small id="ayPt"></small></span><span class="mut" aria-hidden="true">›</span></button>
-   <div class="set"><span>Diz koruması<small>Alt Vücut günü kapanır, bacak hareketleri gizlenir, dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
+   <div class="set"><span>Diz koruması<small>Salonda Alt Vücut günü kapanır ve bacak hareketleri gizlenir; evdeki bacak hareketlerinin ve dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
   <div class="card" id="ntCard"><div class="ch"><h3>Bildirimler</h3><span id="ntSt"></span></div><div id="ntB"></div></div>
   <div class="card"><div class="ch"><h3>Antrenman</h3><span id="fsA"></span></div>
    <div class="set"><span>Salon dinlenme süresi</span><select id="rS" aria-label="Salon dinlenme süresi"></select></div>
@@ -1626,8 +1628,10 @@ function zW(e){const b=zBase(e);if(!b)return '';let w=zRnd(b*zLv().p/100);if(e.r
 function zB(){const z=zr();return feelT()==='a'&&z>0?ZL()[z-1].b:ZL()[z].b}
 function evSets(x){return TW[x[0]]&&TW[x[0]].bw?zLv().s:+x[2]}
 function evRep(x){const m=TW[x[0]]||{};return m.sec?zRep([0,0,+x[3]||30,'','','sn']):zLv().r}
-function zHint(){const L=zLv();return `${L.r} tekrar · dambıl normal ağırlığının %${L.p}’i · basınç ${L.b} · şınav, mekik ${L.s} set`}
-function zSel(){return `<div class="zsel"><div class="tabs2" role="group" aria-label="Zorluk">${ZN.map((n,i)=>`<button data-zr="${i}" aria-pressed="${i===zr()}">${n}</button>`).join('')}</div><small>${zHint()}</small></div>`}
+function zHint(){const L=zLv();return `${L.r} tekrar · dambıl %${L.p} · basınç ${L.b} · vücut ağırlığı ${L.s} set`}
+function ekI(n){n=Math.abs(Math.round(+n||0));if(!n)return 'ı';if(n%100===0)return 'ü';const u=n%10,t=Math.floor(n/10)%10;return u?['','i','si','ü','ü','i','sı','si','i','u'][u]:['','u','si','u','ı','si','ı','i','i','ı'][t]}
+function zSel(k){const L=zLv(),h=k==='e'?`${L.r} tekrar · Power Twister basıncı ${L.b} · şınav, mekik gibi hareketlerde ${L.s} set`:`${L.r} tekrar · dambıl normal ağırlığının %${L.p}’${ekI(L.p)}`;
+ return `<div class="zsel"><div class="tabs2" role="group" aria-label="Zorluk">${ZN.map((n,i)=>`<button data-zr="${i}" aria-pressed="${i===zr()}">${n}</button>`).join('')}</div><small>${h}</small></div>`}
 function lvTxt(x){return x&&x.bs?'Basınç '+x.bs+' · ':x&&x.lvl?'K'+x.lvl+' · ':''}
 function zHead(e,u,ub){const w=zW(e),sec=String(e[5]||'').startsWith('sn'),n=+e[1],rp=zRep(e),bw=!w&&e[4]==='';
  return `${ZN[zr()]} · ${bw?'vücut ağırlığı':`<label class="zwl"><input class="zw" data-zw inputmode="decimal" value="${esc(w)}" placeholder="–" aria-label="${esc(e[0])} ağırlığı, kilo">kg</label>`} · ${u?n*2:n}&nbsp;×&nbsp;${rp}${sec?'&nbsp;sn':''}${u?`<br><span class="usp">${uniSpec(n,u,ub.f)}${ub.w?` · ${ub.w} ${u} %${ub.p} geride, önce ${ub.w}`:''}</span>`:''}`}
@@ -1773,7 +1777,7 @@ function renderEv(){
   $('eFin').innerHTML='';saveLive();return}
  if(live.zv!==2){live.zv=2;zApply()}
  let tot=0,dn=0,curJ=-1;
- $('eEx').innerHTML=zSel()+gapTop('e')+p.x.map((x,j)=>{const m=TW[x[0]],cL=lastFor('e',null,x[0]),lv=zB(),rp=evRep(x),ns=evSets(x);
+ $('eEx').innerHTML=zSel('e')+gapTop('e')+p.x.map((x,j)=>{const m=TW[x[0]],cL=lastFor('e',null,x[0]),lv=zB(),rp=evRep(x),ns=evSets(x);
   const u=uniEv(x),ub=u?uniFirst('e',m.n):{f:'R',w:''},mk=()=>({r:String(rp),k:0});if(u)uniFix(st[j],ns,mk);const rows=st[j]||(st[j]=Array.from({length:ns*(u?2:1)},mk));rows.forEach(r=>{tot++;if(r.k)dn++});
   const all=rows.every(r=>r.k),cur=!all&&curJ<0;if(cur)curJ=j;
   const last=cL?`Geçen: <em>${lvTxt(cL.e)}${lastTxt(cL.e.sets,cL.e.u,s=>num(s.r))}</em>`:esc(m.t);
