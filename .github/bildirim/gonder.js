@@ -3,7 +3,26 @@
 // {"v":1,"pub":"<VAPID public>","priv":"<VAPID private>","sub":{endpoint,keys},"t":["sabah",...]}
 const webpush = require('web-push');
 
-// GitHub cron line → [type the user switches on or off, which message] (times are UTC; Istanbul is UTC+3 all year)
+// Istanbul times (UTC+3 all year). GitHub starts scheduled runs up to ~2 hours late, so each run starts early
+// and waits inside the job until the exact minute. days: '*' every day, '1-5' Mon–Fri, '0' Sunday, '0,6' weekend, 'last' last day of the month
+const PLAN = [
+  { s: 'sabah', k: 'sabah', at: '09:03', days: '*' },
+  { s: 'antrenman', k: 'antrenman', at: '12:17', days: '1-5' },
+  { s: 'ogle', k: 'fizik', at: '15:07', days: '*' },
+  { s: 'hafta', k: 'sabah', at: '18:17', days: '0' },
+  { s: 'fizik', k: 'fizik', at: '19:55', days: '*' },
+  { s: 'ay', k: 'sabah', at: '20:13', days: 'last' },
+  { s: 'aksam', k: 'aksam', at: '21:47', days: '0,6' },
+];
+// which messages each early run looks after (cron lines are UTC)
+const WINDOWS = {
+  '0 4 * * *': ['sabah', 'antrenman'],
+  '0 10 * * *': ['ogle', 'hafta'],
+  '30 14 * * *': ['fizik', 'ay', 'aksam'],
+};
+const LATE_MS = 150 * 60e3; // a message more than 2.5 hours late is skipped
+
+// old one-message cron lines, still understood
 const SLOTS = {
   '3 6 * * *': ['sabah', 'sabah'],         // 09:03 every day: knee check and a short mobility round
   '17 9 * * 1-5': ['antrenman', 'antrenman'], // 12:17 Monday–Friday: gym
@@ -42,14 +61,55 @@ function readCode(raw) {
   return null;
 }
 
+// today's Istanbul date parts for a moment in time
+function ist(now = Date.now()) {
+  const t = new Date(now + 3 * 3600e3);
+  return { y: t.getUTCFullYear(), mo: t.getUTCMonth(), d: t.getUTCDate(), dow: t.getUTCDay() };
+}
+function dayOk(days, now) {
+  const { dow } = ist(now);
+  if (days === '*') return true;
+  if (days === 'last') return lastDayIstanbul(now);
+  if (days === '1-5') return dow >= 1 && dow <= 5;
+  return days.split(',').map(Number).includes(dow);
+}
+// the messages this run sends today, with their exact UTC times, in order
+function todaysPlan(sched, now = Date.now()) {
+  const keys = WINDOWS[sched] || [];
+  const { y, mo, d } = ist(now);
+  return PLAN.filter(p => keys.includes(p.s) && dayOk(p.days, now)).map(p => {
+    const [h, mi] = p.at.split(':').map(Number);
+    return Object.assign({ when: Date.UTC(y, mo, d, h - 3, mi) }, p);
+  }).sort((a, b) => a.when - b.when);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hm = t => new Date(t + 3 * 3600e3).toISOString().slice(11, 16);
+
 async function main() {
   const c = readCode(process.env.BBF_PUSH);
   if (!c) { console.log('BBF_PUSH yok ya da okunamadı; bildirim gönderilmedi.'); return; }
-  const sl = SLOTS[(process.env.SCHED || '').trim()] || [];
-  const m = (process.env.K || '').trim() || sl[1] || '';
+  const sched = (process.env.SCHED || '').trim(), K = (process.env.K || '').trim();
+  if (!K && WINDOWS[sched]) {
+    const plan = todaysPlan(sched);
+    if (!plan.length) { console.log('Bu pencerede bugün gönderilecek bildirim yok.'); return; }
+    console.log('Bugünün planı: ' + plan.map(p => p.s + ' ' + p.at).join(', '));
+    for (const p of plan) {
+      const wait = p.when - Date.now();
+      if (wait < -LATE_MS) { console.log(`"${p.s}" çok gecikti (${hm(p.when)}), atlandı.`); continue; }
+      if (wait > 0) { console.log(`"${p.s}" için ${hm(p.when)} bekleniyor…`); await sleep(wait); }
+      await send(c, p.k, p.s);
+    }
+    return;
+  }
+  const sl = SLOTS[sched] || [];
+  const m = K || sl[1] || '';
   const k = sl[0] || TYPE[m] || m;
   if (!k) { console.log('Bu çalışma bir bildirim saatine denk gelmiyor.'); return; }
-  if (m === 'ay' && (process.env.SCHED || '').trim() && !lastDayIstanbul()) { console.log('Bugün ayın son günü değil; aylık özet gönderilmedi.'); return; }
+  if (m === 'ay' && sched && !lastDayIstanbul()) { console.log('Bugün ayın son günü değil; aylık özet gönderilmedi.'); return; }
+  await send(c, k, m);
+}
+
+async function send(c, k, m) {
   if (k !== 'test' && Array.isArray(c.t) && !c.t.includes(k)) { console.log(`"${k}" bildirimi uygulamada kapalı.`); return; }
   if (!FALLBACK[m]) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
   if (!c.sub || !c.sub.endpoint || !c.pub || !c.priv) { console.log('Kod eksik; uygulamadan yeniden kur.'); return; }
@@ -68,4 +128,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { SLOTS, FALLBACK, readCode, lastDayIstanbul };
+module.exports = { SLOTS, PLAN, WINDOWS, FALLBACK, readCode, lastDayIstanbul, todaysPlan };

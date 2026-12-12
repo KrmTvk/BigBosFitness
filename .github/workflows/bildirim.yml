@@ -1,16 +1,13 @@
 name: BigBos bildirimleri
 
-# Sends the app's notifications to the phone at fixed Istanbul times.
-# Times are UTC (Istanbul is UTC+3). GitHub may start a run a few minutes late.
+# Sends the app's notifications to the phone at fixed Istanbul times (Istanbul is UTC+3).
+# GitHub often starts scheduled runs 1–2 hours late, so three runs start early (times below are UTC)
+# and each one waits inside the job until the exact minute of its messages (see PLAN in gonder.js).
 on:
   schedule:
-    - cron: '3 6 * * *'       # 09:03 sabah: diz kontrolü ve kısa hareket turu
-    - cron: '17 9 * * 1-5'    # 12:17 hafta içi salon
-    - cron: '7 12 * * *'      # 15:07 öğleden sonra kısa fizik tedavi turu
-    - cron: '55 16 * * *'     # 19:55 akşam fizik tedavisi ve buz
-    - cron: '47 18 * * 0,6'   # 21:47 hafta sonu ev antrenmanı
-    - cron: '17 15 * * 0'     # 18:17 pazar haftalık özet
-    - cron: '13 17 28-31 * *' # 20:13 ayın son günü aylık özet (gonder.js öbür günleri atlar)
+    - cron: '0 4 * * *'       # 07:00 başlar → 09:03 sabah, 12:17 hafta içi salon
+    - cron: '0 10 * * *'      # 13:00 başlar → 15:07 kısa fizik tedavi, 18:17 pazar haftalık özet
+    - cron: '30 14 * * *'     # 17:30 başlar → 19:55 fizik tedavisi ve buz, 20:13 ay sonu özeti, 21:47 hafta sonu ev
     - cron: '23 3 1 * *'      # her ayın 1'i: zamanlayıcı kapanmasın diye
   push:
     branches: [main]
@@ -24,15 +21,16 @@ on:
 permissions:
   contents: write
 
+# each early run has its own lane, so a test never waits behind a run that is waiting for its minute
 concurrency:
-  group: bildirim
+  group: bildirim-${{ github.event.schedule || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   gonder:
     if: github.event.schedule != '23 3 1 * *'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
