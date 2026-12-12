@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212171527">
+<meta name="bbf-v" content="20261213002918">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -3022,7 +3022,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
   h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})();
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah ve pazar','her gün 09:00 · pazar tartı hatırlatması ve 18:15 haftalık özet · ay sonu 20:15 aylık özet'],['antrenman','Antrenman','hafta içi 12:15 salon · hafta sonu 21:45 ev'],['fizik','Fizik tedavi','15:05 kısa tur · 19:55 bütün egzersizler ve buz']];
+const NTS=[['sabah','Sabah ve pazar','her gün 09:00 · pazar tartı hatırlatması ve 18:00 haftalık özet · ay sonu 21:00 aylık özet'],['antrenman','Antrenman','hafta içi 12:00 salon · hafta sonu 22:00 ev'],['fizik','Fizik tedavi','15:00 kısa tur · 20:00 bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

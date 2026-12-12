@@ -6,16 +6,20 @@ const webpush = require('web-push');
 // Istanbul times (UTC+3 all year). GitHub starts scheduled runs up to ~2 hours late, so each run starts early
 // and waits inside the job until the exact minute. days: '*' every day, '1-5' Mon–Fri, '0' Sunday, '0,6' weekend, 'last' last day of the month
 const PLAN = [
-  { s: 'sabah', k: 'sabah', at: '09:03', days: '*' },
-  { s: 'antrenman', k: 'antrenman', at: '12:17', days: '1-5' },
-  { s: 'ogle', k: 'fizik', at: '15:07', days: '*' },
-  { s: 'hafta', k: 'sabah', at: '18:17', days: '0' },
-  { s: 'fizik', k: 'fizik', at: '19:55', days: '*' },
-  { s: 'ay', k: 'sabah', at: '20:13', days: 'last' },
-  { s: 'aksam', k: 'aksam', at: '21:47', days: '0,6' },
+  { s: 'sabah', k: 'sabah', at: '09:00', days: '*' },
+  { s: 'antrenman', k: 'antrenman', at: '12:00', days: '1-5' },
+  { s: 'ogle', k: 'fizik', at: '15:00', days: '*' },
+  { s: 'hafta', k: 'sabah', at: '18:00', days: '0' },
+  { s: 'fizik', k: 'fizik', at: '20:00', days: '*' },
+  { s: 'ay', k: 'sabah', at: '21:00', days: 'last' },
+  { s: 'aksam', k: 'aksam', at: '22:00', days: '0,6' },
 ];
 // which messages each early run looks after (cron lines are UTC)
 const WINDOWS = {
+  '30 3 * * *': ['sabah', 'antrenman'],   // starts 06:30 → 09:00 morning, 12:00 gym (weekdays)
+  '30 9 * * *': ['ogle', 'hafta'],        // starts 12:30 → 15:00 short physio, 18:00 Sunday summary
+  '15 14 * * *': ['fizik', 'ay', 'aksam'], // starts 17:15 → 20:00 physio, 21:00 month-end summary, 22:00 weekend home workout
+  // earlier start times, still understood if GitHub fires one after the change
   '0 4 * * *': ['sabah', 'antrenman'],
   '0 10 * * *': ['ogle', 'hafta'],
   '30 14 * * *': ['fizik', 'ay', 'aksam'],
