@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212144300">
+<meta name="bbf-v" content="20261212145307">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -816,12 +816,12 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .zlg>span{font-size:14px;font-weight:600}
 .zlg b{font-size:12.5px;color:var(--mut);font-weight:600;text-align:center}
 .zlg input{text-align:center;font-size:16px}
-.zs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;margin-top:10px}
-.zc{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:42px;padding:0 4px;border-radius:12px;background:var(--s2);font-variant-numeric:tabular-nums}
-.zs.uni .zc{height:48px;padding-top:12px}
-.zc .zt{position:static;display:flex;align-items:center;gap:2px;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0;background:none;border:0}
+.zs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (min-width:700px){.zs{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}}
+.zc{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:44px;padding:0 4px;border-radius:12px;background:var(--s2);font-variant-numeric:tabular-nums}
+.zc .zt{position:static;display:flex;align-items:center;gap:2px;color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0;background:none;border:0}
 .zc .zt::before{content:'';position:absolute;inset:0;border-radius:inherit}
-.zc .zt small{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:600;color:var(--mut)}
+.zc .zt small{font-size:13px;font-weight:600;color:var(--mut);margin-right:5px}
 .zc .zx{color:var(--mut);font-size:13px;font-weight:600;margin:0 1px}
 .zc .zk{display:grid;place-items:center}
 .zc .zk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
