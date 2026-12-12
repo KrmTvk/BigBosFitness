@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212155223">
+<meta name="bbf-v" content="20261212165735">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -837,10 +837,42 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .twi{width:100%;height:100%;object-fit:cover;display:block}
 .zsel .tabs2 button{min-width:44px}
 .card.fc>.ch{min-height:40px}
+details.rsk summary::after{content:none;display:none}
+details.rsk{display:block;margin-top:8px;border-radius:14px;background:var(--s2);color:var(--mut)}
+details.rsk summary{display:flex;gap:8px;align-items:center;padding:9px 12px;min-height:38px;cursor:pointer;list-style:none;font-size:13px;line-height:1.4}
+details.rsk summary::-webkit-details-marker{display:none}
+details.rsk summary span{flex:1}
+details.rsk summary b{color:var(--ink);font-weight:600}
+details.rsk summary i{font-style:normal;transition:transform .2s}
+details.rsk[open] summary i{transform:rotate(90deg)}
+details.rsk p{margin:0;padding:0 12px 12px;font-size:13px;line-height:1.5}
+details.rsk .lnk2{display:inline;margin-left:2px}
+details.rsk.act{background:rgba(255,107,94,.11)}
+details.rsk.act summary b{color:#ff8a7e}
+html[data-theme=light] details.rsk.act summary b{color:#c9362c}
+.injc .ch span{font-size:13px}
+.injx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.injx:first-of-type{border-top:0}
+.injx .ck{width:36px;height:36px}
+.injx .ck svg{width:15px;height:15px}
+.injx b{display:block;font-size:14px}
+.injx small{display:block;font-size:12.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.injx.on b{color:var(--mut);text-decoration:line-through}
+.injon{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ac)}
+.injs h4{font-size:14px;margin:16px 0 4px}
+.injs h4.red{color:#ff8a7e}
+html[data-theme=light] .injs h4.red{color:#c9362c}
+.injs p,.injs li{font-size:13.5px;line-height:1.5;color:var(--mut)}
+.injs p{margin:0}
+.injs ul,.injs ol{margin:0;padding-left:20px}
+.injs li{margin:4px 0}
+.injs li b{color:var(--ink)}
+.injs ol span{color:var(--mut)}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
   <div id="ptDay"></div>
+  <div id="ptInj"></div>
   <div id="ptLog"></div>
  </section>
  <section class="view" id="v-ilerleme" hidden>
@@ -980,6 +1012,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <div class="set"><span>Haftada kaç gün antrenman?<small>Salon mu ev mi, her gün Bugün'de seçersin</small></span><select id="wkD" aria-label="Haftalık hedef"></select></div></div>
   <div class="card"><div class="ch"><h3>Sakatlık</h3><span id="fsS"></span></div>
    <button class="set" data-gopt style="width:100%;text-align:left"><span>Fizik tedavi<small id="ayPt"></small></span><span class="mut" aria-hidden="true">›</span></button>
+   <button class="set" data-injg style="width:100%;text-align:left"><span>Sakatlık rehberi<small>Spor sakatlıkları, ilk yardım, ne zaman doktora</small></span><span class="mut" aria-hidden="true">›</span></button>
    <div class="set"><span>Diz koruması<small>Salonda Alt Vücut günü kapanır ve bacak hareketleri gizlenir; evdeki bacak hareketlerinin ve dizini ilgilendiren hareketlerin altında dizlik uyarısı çıkar</small></span><button class="tgl" role="switch" data-k="kn" id="knT" aria-label="Diz koruması"></button></div></div>
   <div class="card" id="ntCard"><div class="ch"><h3>Bildirimler</h3><span id="ntSt"></span></div><div id="ntB"></div></div>
   <div class="card"><div class="ch"><h3>Antrenman</h3><span id="fsA"></span></div>
@@ -1530,7 +1563,7 @@ function ring(done,tot,label,ctr){const n=60,on=tot?Math.round(done/tot*n):0;let
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g>${a}</g><g class="lit">${b}</g></svg><div class="c"><div class="n">${ctr!=null?ctr:done}</div><span>${ctr!=null?label:'/ '+tot+' '+(label||'set')}</span></div>`}
 
 /* ---------- state ---------- */
-const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
+const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},inj:{},injLog:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),okD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 function sane(d){
  d.plan=d.plan.map(x=>['s','e','r','x'].includes(x)?x:'x');if(!isO(d.pick))d.pick={};
@@ -1548,7 +1581,7 @@ function sane(d){
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
  if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.pt))d.pt={};if(d.pt.xa!=null&&!Array.isArray(d.pt.xa))d.pt.xa=[];if(d.pt.ck!=null&&!isO(d.pt.ck))d.pt.ck={};if(!isO(d.ptc))d.ptc={};if(!d.set.p3){if(Array.isArray(d.prog)&&d.prog.length)d.progBk=d.prog;else if(!Array.isArray(d.progBk))d.progBk=JSON.parse(JSON.stringify(SALON5));d.prog=null;d.set.kn=1;d.set.p3=1}if(d.progBk!=null&&!(Array.isArray(d.progBk)&&d.progBk.length))delete d.progBk;d.pts=Array.isArray(d.pts)?d.pts.filter(x=>isO(x)&&okD(x.d)):[];if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
-const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
+const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};if(!isO(d.injLog))d.injLog={};d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
 let live=LS('bbf-live');if(!isO(live)||!isO(live.s)||!isO(live.e))live=null;
 let histN=10;
@@ -1742,7 +1775,7 @@ function renderSalon(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${zHead(e,u,ub)}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}${kneeTxt}${tiredTxt}</span>${exnAdd('s:'+e[0])}</div>${exnNote('s:'+e[0])}
    ${setRows(rows,{sec:e[5].startsWith('sn'),tg:zRep(e),cur,u,f:ub.f})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button>${rows.some(r=>r.k)?'':'<button class="add" data-swap>Değiştir</button>'}<a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}${e.ret?retHtml():''}</article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button>${rows.some(r=>r.k)?'':'<button class="add" data-swap>Değiştir</button>'}<a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}${rskHtml(e[0])}${e.ret?retHtml():''}</article>`}).join('');
  if(zb)save();
  $('sEx').innerHTML=day.ex.length?zSel()+gapTop()+knTop(day)+cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  {const sv=!dn?sesOn(T0,'s').filter(x=>x.title===day.n+' · '+day.t).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('sRing').innerHTML=ring(rd,tot);$('sRing').classList.toggle('full',tot>0&&rd>=tot)}
@@ -1785,7 +1818,7 @@ function renderEv(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${twSvg(x[0])}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${ZN[zr()]} · ${m.bw?'vücut ağırlığı':'basınç&nbsp;'+lv} · ${u?ns*2:ns}&nbsp;×&nbsp;${rp}${m.sec?'&nbsp;sn':''}${u?`<br><span class="usp">${uniSpec(ns,u,ub.f)}${ub.w?` · ${ub.w} ${u} %${ub.p} geride, önce ${ub.w}`:''}</span>`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}</span>${exnAdd('e:'+x[0])}</div>${exnNote('e:'+x[0])}
    ${setRows(rows,{ev:1,tg:rp,sec:!!m.sec,cur,u,f:ub.f})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(TWQ[x[0]])}" target="_blank" rel="noopener" aria-label="${esc(m.n)} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(x[0],1))}</article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(TWQ[x[0]])}" target="_blank" rel="noopener" aria-label="${esc(m.n)} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(x[0],1))}${rskHtml(TW[x[0]].n,x[0])}</article>`}).join('');
  {const sv=!dn?sesOn(T0,'e').filter(x=>!x.tab&&x.title==='Power Twister · '+p.n).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('eRing').innerHTML=ring(rd,tot);$('eRing').classList.toggle('full',tot>0&&rd>=tot)}
  $('eMeta').innerHTML=`<span>${p.x.length} hareket</span>${clkSpan(st,dn)||`<span>~${estMin(tot,+D.set.rE)} dk</span>`}<span><a class="ytl" href="${yt(TWALL)}" target="_blank" rel="noopener">Videolar</a></span>`;
  $('eFin').innerHTML=`${wRow('e',st)}<textarea id="eNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="eDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
@@ -1877,7 +1910,7 @@ function cmpLine(S){const P=D.ses.filter(x=>x.id!==S.id&&x.t===S.t&&x.title===S.
  return ''}
 /* ---------- bottom sheet ---------- */
 let shOn=null;
-function openSheet(h,cb){$('shb').innerHTML=h;shOn=cb||null;$('sh').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('sh').classList.add('on'))}
+function openSheet(h,cb){$('shb').innerHTML=h;try{$('shb').scrollTop=0;if($('shb').parentElement)$('shb').parentElement.scrollTop=0}catch(err){}shOn=cb||null;$('sh').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('sh').classList.add('on'))}
 function closeSheet(){if(sEdit)renderSalon();if(eEdit&&!$('eEd').hidden)renderEEd();$('sh').classList.remove('on');document.body.style.overflow='';setTimeout(()=>{if(!$('sh').classList.contains('on'))$('sh').hidden=true},260)}
 $('sh').addEventListener('click',e=>{if(e.target.id==='sh'||e.target.closest('[data-shx]')){closeSheet();return}
  const r=e.target.closest('[data-rpe]');if(r){const s=D.ses.find(x=>x.id===rpeId),v=+r.dataset.rpe;if(s){s.rpe=v;save()}closeSheet();renderAll();toast(v===4?'Not aldım. Koç bir dahakine artırmayacak.':v===3?'Tam kıvamında zorlanmışsın.':v===1?'Kolay geldiyse koç seni yukarı taşıyacak.':'Doğru yoğunlukta çalışıyorsun.');return}
@@ -2344,6 +2377,152 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-zled]'))zlSheet
  ['v','l'].forEach(id=>{const V=EVP.find(p=>p.id===id);if(V&&!D.evps.some(p=>p.id===id)){const t=D.evps.findIndex(p=>p.tab);const c=JSON.parse(JSON.stringify(V));if(t>=0)D.evps.splice(t,0,c);else D.evps.push(c)}});
  [['b',[['es',0,2,10],['mk',0,2,12]]],['o',[['sn',0,3,12],['pl',0,3,30]]],['i',[['sn',0,4,12],['mk',0,4,15],['pl',0,4,30]]]].forEach(([id,a])=>{const p=D.evps.find(q=>q.id===id);if(p&&!p.tab)add(p,a)})}
  D.set.bw1=1;try{save()}catch(e){}})();
+/* ---------- gym injuries: catalog, per-move risks, follow-up, guide ---------- */
+const INJ=[
+ {id:'omuz',n:'Omuz sıkışması',a:'Omuz',s:'Rotator manşet zorlanması',
+  b:'Kolunu yana ya da başının üstüne kaldırırken omzunun önünde veya yanında batma; o tarafa yatınca gece ağrısı.',
+  ne:'Bench press, omuz press ve yana açışta ağır ağırlık ya da bozuk form; omuz kaslarını ısıtmadan yüklenmek.',
+  kc:'Ağrı yapan baş üstü hareketler, dik kürek, derin fly ve dips. Bench press’te dirseklerini gövdeden yaklaşık 45° açık tut.',
+  ex:[['Sarkaç','2 × 30 sn','Öne eğil, sağlam elinle masaya dayan. Ağrıyan kolunu serbest bırak, küçük daireler çiz.','omuz sarkaç egzersizi'],
+   ['Kürek kemiği sıkıştırma','2 × 10 · 5 sn tut','Dik dur, omuzlarını geri ve aşağı çek, kürek kemiklerini birbirine yaklaştır.','kürek kemiği sıkıştırma egzersizi'],
+   ['Yan yatarak dış rotasyon','3 × 12','Yan yat, üstteki dirseğin beline yapışık ve 90° bükük. 1–2 kg dambılı yukarı döndür, yavaşça indir.','side lying external rotation dumbbell'],
+   ['Ayakta tek kol row','3 × 12','Bir elinle sehpaya dayan, iki ayağın yerde. Hafif dambılı dirseğinle geriye çek, kürek kemiğini sık.','one arm dumbbell row standing'],
+   ['Çapraz omuz esnetme','3 × 30 sn','Kolunu göğsünün önünden çapraz çek, omzunun arkasında esneme hisset.','cross body shoulder stretch']],
+  dr:'Kolunu kaldıramıyorsan, düşme ya da ani çekilmeden sonra güç kaybı olduysa, kola uyuşma yayılıyorsa ya da 2–3 haftada düzelmiyorsa.'},
+ {id:'bel',n:'Bel zorlanması',a:'Bel',s:'Bel kası ya da bağı',
+  b:'Belde yaygın, hareketle artan ağrı ve tutulma; eğilip doğrulmakta zorlanma.',
+  ne:'Sırtı yuvarlayarak ağırlık kaldırmak (row, deadlift), plank ya da ab roller’da belin çukurlaşması.',
+  kc:'İlk günlerde ağır eğilme ve kaldırma. Tamamen yatmak yerine kısa yürüyüşlerle hareketli kal.',
+  ex:[['Yürüyüş','10–20 dk','Rahat tempoda yürü; ağrı artmıyorsa süreyi her gün biraz uzat.','bel ağrısı yürüyüş'],
+   ['Pelvik tilt','2 × 10','Sırtüstü, dizler bükük. Belini yere bastır, 3 sn tut, bırak.','pelvic tilt exercise'],
+   ['Kedi-deve','2 × 10','Dört ayak üstünde sırtını yavaşça yuvarla, sonra hafifçe çukurlaştır. Dizlerinin altına mat koy.','kedi deve egzersizi'],
+   ['Kalça köprüsü','3 × 10','Sırtüstü, dizler bükük. Kalçanı sıkarak kaldır, 2 sn tut, indir.','glute bridge exercise'],
+   ['Kuş-köpek','3 × 8 her taraf','Dört ayak üstünde karşı kol ve bacağı uzat, sırtın düz kalsın. Dizlerinin altına mat koy.','bird dog exercise']],
+  dr:'Ağrı bacağa yayılıyor ve uyuşma ya da güçsüzlük varsa, idrar ya da dışkı kontrolünde değişiklik olursa, ateş, gece terlemesi ya da açıklanamayan kilo kaybı eşlik ediyorsa, düşme ya da darbeden sonra başladıysa ya da 2–3 haftada düzelmiyorsa.'},
+ {id:'dis_dirsek',n:'Tenisçi dirseği',a:'Dirsek',s:'Dirseğin dış tarafında ağrı',
+  b:'Dirseğin dış tarafında, kavrarken ya da bileğini yukarı kaldırırken artan ağrı.',
+  ne:'Curl ve row’larda dambılı çok sıkı kavramak, bileği bükerek kaldırmak, ters tutuş curl.',
+  kc:'Ağır kavrama ve ters tutuş curl. Bileğini düz tut, dambılı gereğinden fazla sıkma.',
+  ex:[['İzometrik bilek kaldırma','5 × 30 sn','Önkolun masada, avucun aşağı. Öbür elinle elinin üstüne bastır, bileğini kıpırdatmadan karşı koy.','isometric wrist extension tennis elbow'],
+   ['Yavaş bilek indirme','3 × 15','Önkolun masada, avucun aşağı, elinde 1–2 kg. Öbür elinle kaldır, ağrıyan elinle 3–4 saniyede yavaşça indir.','eccentric wrist extension tennis elbow'],
+   ['Önkol arkası esnetme','3 × 30 sn','Kolun önde düz, avucun aşağı. Öbür elinle elini aşağı doğru bük.','wrist extensor stretch'],
+   ['Top sıkma','3 × 10','Yumuşak bir topu 3 sn sık, bırak.','grip ball squeeze exercise']],
+  dr:'Dirsek şişip kızardıysa ve ısındıysa, eline uyuşma yayılıyorsa ya da 6–8 haftada düzelmiyorsa.'},
+ {id:'ic_dirsek',n:'Golfçü dirseği',a:'Dirsek',s:'Dirseğin iç tarafında ağrı',
+  b:'Dirseğin iç tarafında, kavrarken ya da bileğini bükerken artan ağrı.',
+  ne:'Curl, barfiks ve row’da sıkı kavrama; ağır ağırlıkla bileği bükerek curl.',
+  kc:'Ağır curl ve sıkı kavrama. Dirseklerini sabit tut, bileğini bükmeden kaldır.',
+  ex:[['İzometrik bilek bükme','5 × 30 sn','Önkolun masada, avucun yukarı. Öbür elinle avucuna bastır, bileğini kıpırdatmadan karşı koy.','isometric wrist flexion golfers elbow'],
+   ['Yavaş bilek bükme','3 × 15','Önkolun masada, avucun yukarı, elinde 1–2 kg. Öbür elinle kaldır, ağrıyan elinle yavaşça indir.','eccentric wrist flexion golfers elbow'],
+   ['Önkol içi esnetme','3 × 30 sn','Kolun önde düz, avucun yukarı. Öbür elinle parmaklarını aşağı ve geriye çek.','wrist flexor stretch'],
+   ['Top sıkma','3 × 10','Yumuşak bir topu 3 sn sık, bırak.','grip ball squeeze exercise']],
+  dr:'Dirsek şişip kızardıysa, küçük parmağına doğru uyuşma yayılıyorsa ya da 6–8 haftada düzelmiyorsa.'},
+ {id:'bilek',n:'Bilek zorlanması',a:'Bilek',s:'Bilek ağrısı',
+  b:'Şınavda ya da press’te bileğini bükünce ağrı, bazen hafif şişlik.',
+  ne:'Şınavda bileğin aşırı geriye bükülmesi, press’te bileği geriye kırmak.',
+  kc:'Bileğe yük bindiren şınav ve plank. Şınavı dambıl tutarak (bilek düz) yap, press’te bileğini düz tut.',
+  ex:[['Bilek daireleri','2 × 10 her yöne','Bileğini ağrısız açıklıkta yavaşça iki yöne çevir.','wrist circles exercise'],
+   ['Bilek esnetme','3 × 20 sn','Kolun önde düz; öbür elinle elini önce yukarı, sonra aşağı hafifçe bük.','wrist stretch'],
+   ['Top sıkma','3 × 10','Yumuşak bir topu 3 sn sık, bırak.','grip ball squeeze exercise'],
+   ['Hafif bilek curl','2 × 15','Oturup önkolunu uyluğuna koy, elinde 1 kg. Bileğini yavaşça yukarı ve aşağı oynat.','light wrist curl rehab']],
+  dr:'Düşüp eline yaslandıktan sonra başladıysa (kırık olabilir), başparmak tarafında belirgin hassasiyet, şekil bozukluğu ya da uyuşma varsa.'},
+ {id:'boyun',n:'Boyun ve trapez tutulması',a:'Boyun',s:'Boyunla omuz arasında ağrı',
+  b:'Boyunla omuz arasında gerginlik, başını çevirmekte zorlanma.',
+  ne:'Shrug’da başı öne itmek, mekikte elleriyle başı çekmek, ağır ağırlığı omuzları kaldırarak taşımak.',
+  kc:'Ağır shrug ve boynu zorlayan mekik. Mekikte ellerin göğsünde olsun.',
+  ex:[['Çene içe çekme','2 × 10 · 5 sn tut','Dik dur, çeneni düz geriye çek, başını öne ya da aşağı eğme.','chin tuck exercise'],
+   ['Üst trapez esnetme','3 × 30 sn','Başını yana eğ, aynı taraftaki elinle hafifçe çek, öbür omzunu aşağıda tut.','upper trapezius stretch'],
+   ['Omuz çevirme','2 × 10','Omuzlarını yukarı, geri ve aşağı doğru yavaşça çevir.','shoulder rolls exercise'],
+   ['Kürek kemiği sıkıştırma','2 × 10 · 5 sn tut','Omuzlarını geri ve aşağı çek, kürek kemiklerini birbirine yaklaştır.','kürek kemiği sıkıştırma egzersizi']],
+  dr:'Ağrı ya da uyuşma kola yayılıyorsa, baş dönmesi, şiddetli baş ağrısı ya da görme bozukluğu varsa, darbe ya da düşmeden sonra başladıysa.'},
+ {id:'hamstring',n:'Arka bacak zorlanması',a:'Arka bacak',s:'Hamstring',
+  b:'Uyluğun arkasında ani çekilme ya da batma; eğilirken ve yürürken ağrı, bazen morarma.',
+  ne:'Romanian deadlift’te ağırlığı fazla indirmek, ısınmadan hızlı hareket, yorgunken devam etmek.',
+  kc:'Ağrı yapan esnetme ve eğilmeler, koşu ve ani hızlanma. Romanian deadlift’i ağrın geçene kadar bırak.',
+  ex:[['Topuk bastırma','5 × 10 sn','Sırtüstü, dizler bükük. Topuğunu yere bastırıp kendine doğru çekmeye çalış, kıpırdatmadan tut.','isometric hamstring heel dig'],
+   ['Kalça köprüsü','3 × 10','Sırtüstü, dizler bükük. Kalçanı sıkarak kaldır, 2 sn tut, indir.','glute bridge exercise'],
+   ['Yürüyüş','10–20 dk','Topallamadan, rahat tempoda yürü.','walking exercise'],
+   ['Hafif arka bacak esnetme','3 × 20 sn','Ağrın azaldıktan sonra: sırtüstü, bacağını havlu yardımıyla yavaşça kaldır, gerginlik başlayınca dur.','hamstring stretch towel']],
+  dr:'Kopma sesi ya da hissi, geniş morarma, yürüyememe ya da oturma kemiğinin hemen altında şiddetli ağrı varsa.'},
+ {id:'gogus',n:'Göğüs kası zorlanması',a:'Göğüs',s:'Göğüs ya da koltuk altı önü',
+  b:'Göğsün dış kısmında ya da koltuk altının önünde, itme hareketlerinde batma.',
+  ne:'Dambıl fly’da çok derine inmek, ağır bench press’te ağırlığı kontrolsüz indirmek.',
+  kc:'Fly, dips ve ağır press. Ağrın geçince hafif ağırlıkla ve kısa açıklıkla başla.',
+  ex:[['Avuç bastırma','5 × 10 sn','Avuçlarını göğsünün önünde birbirine bastır, ağrısız bir güçle tut.','isometric chest squeeze'],
+   ['Duvar şınavı','3 × 10','Ellerin duvarda, vücudun düz. Göğsünü duvara yaklaştır, it.','wall push up'],
+   ['Kürek kemiği sıkıştırma','2 × 10 · 5 sn tut','Omuzlarını geri ve aşağı çek.','kürek kemiği sıkıştırma egzersizi'],
+   ['Kapı kenarında hafif esneme','3 × 20 sn','Ağrın azaldıktan sonra: kolunu kapı kenarına daya, gövdeni hafifçe öne al.','doorway pec stretch']],
+  dr:'Koltuk altında ya da kolun üstünde morarma, kopma sesi ya da hissi, kolunu içe çevirirken belirgin güç kaybı varsa hemen doktora git.'}
+];
+const RSK=[
+ [/arka omuz|rear delt|ters fly|reverse fl/,'omuz','omuz arkası zorlanması','Ağırlığı savurma, kürek kemiklerini sıkarak kaldır.'],
+ [/fly|pec deck/,'gogus','göğüs kası zorlanması','Dambılları omuz hizasının altına indirme, dirseklerin hafif bükük kalsın.'],
+ [/dips/,'omuz','omuz önü zorlanması','Omuzların dirsek hizasının altına inmesin, gövden dik kalsın.'],
+ [/upright|dik kürek/,'omuz','omuz sıkışması','Dirseklerini omuz hizasının üstüne çıkarma.'],
+ [/omuz press|shoulder press|arnold|military|overhead press|omuz itiş|başüstü press/,'omuz','omuz sıkışması, bel çukurlaşması','Karnını sık, belini çukurlaştırma; ağırlığı başının hafif önünden kaldır.'],
+ [/yana açış|lateral|deltoid raise|ön açış|front raise|scaption/,'omuz','omuz sıkışması','Kollarını omuz hizasından yukarı kaldırma, ağırlığı savurma.'],
+ [/şınav|push.?up/,'bilek','bilek ve omuz zorlanması','Bileğin ağrırsa dambıl tutarak yap; dirseklerin gövdeden 45° açık kalsın.'],
+ [/bench|press/,'omuz','omuz sıkışması','Dirseklerini gövdeden yaklaşık 45° açık tut, kürek kemiklerini sıkıştır; omzunda batma olursa ağırlığı azalt.'],
+ [/pullover/,'omuz','omuz zorlanması','Ağırlığı başının arkasına çok indirme, dirseklerin hafif bükük kalsın.'],
+ [/deadlift|good morning|hyperextension|superman|back extension/,'bel','bel zorlanması','Sırtın düz kalsın, hareketi kalçadan yap; ağırlık bacaklarına yakın.'],
+ [/göğüs destekli|incline row|sehpada row/,'ic_dirsek','dirsek zorlanması','Dambılı çok sıkma, bileğin düz kalsın.'],
+ [/row|kürek/,'bel','bel zorlanması','Sırtını düz tut, belini yuvarlama; zorlanırsan göğüs destekli row yap.'],
+ [/ters.*curl|reverse curl|hammer|çekiç/,'dis_dirsek','dirseğin dış tarafı zorlanması','Bileğini düz tut, dambılı gereğinden fazla sıkma.'],
+ [/curl|pazı|biceps/,'ic_dirsek','dirseğin iç tarafı zorlanması','Dirseklerin gövdene yakın ve sabit kalsın, sallanmadan kaldır.'],
+ [/extension|kickback|skull|arka kol|triceps|tate/,'','dirsek arkası zorlanması','Dirseklerini sabit tut, ağırlığı kontrollü indir.'],
+ [/shrug|omuz silk/,'boyun','boyun ve trapez tutulması','Başını öne itme, omuzlarını düz yukarı kaldır, çevirme.'],
+ [/crunch|mekik|sit.?up/,'boyun','boyun zorlanması','Ellerinle başını çekme, ellerin göğsünde olsun.'],
+ [/leg raise|bacak kaldır|flutter|scissor|makas/,'bel','bel zorlanması','Belini yere bastır; bel boşluk yapıyorsa dizlerini bük.'],
+ [/plank|ab roller|rollout|russian|twist/,'bel','bel zorlanması','Karnını sık, kalçanı düşürme, belini çukurlaştırma.'],
+ [/squat|lunge|step|basamak/,'bel','diz ve bel zorlanması','Sırtın dik, dizlerin ayak parmaklarınla aynı yöne baksın.'],
+ [/calf|baldır/,'','aşil zorlanması','Topuklarını yavaşça indir, sekme.'],
+ [/wrist|bilek/,'bilek','bilek zorlanması','Hafif ağırlıkla ve yavaş yap.'],
+ [/köprü|bridge|hip thrust/,'hamstring','arka bacak krampı','Kalçanı sıkarak kaldır, belini aşırı yukarı itme.'],
+ [/donkey|kick/,'bel','bel zorlanması','Belini çukurlaştırma, bacağını kalça hizasında tut.']
+];
+const RKTW={gs:['omuz','omuz ve göğüs zorlanması','Kolların omuz hizasında kalsın; tutamakları hızlı bırakma, bileğin düz.'],ug:['omuz','omuz ve göğüs zorlanması','Kolların omuz hizasında kalsın; tutamakları hızlı bırakma, bileğin düz.'],ag:['omuz','omuz ve göğüs zorlanması','Kolların omuz hizasında kalsın; tutamakları hızlı bırakma, bileğin düz.'],
+ om:['omuz','omuz sıkışması','Karnını sık, belini çukurlaştırma; omzun ağrırsa göğüs hizasında yap.'],bk:['ic_dirsek','dirsek zorlanması','Bileğini bükmeden çek, dirseğini sabit tut.'],sr:['omuz','omuz önü zorlanması','Kısa ve kontrollü hareket et, omuzlarını öne düşürme.'],
+ ab:['bel','bel zorlanması','Belini çukurlaştırma; belin düz kalabildiği kadar öne git.'],yb:['','kalça zorlanması','Bacağını savurmadan, kontrollü kaldır.']};
+const injOn=id=>!!(D.inj||{})[id];
+function rskOf(name,k){if(k&&RKTW[k])return RKTW[k];const x=String(name||'').toLocaleLowerCase('tr-TR');for(const r of RSK)if(r[0].test(x))return [r[1],r[2],r[3]];return null}
+function rskHtml(name,k){const r=rskOf(name,k);if(!r)return '';const [id,t,p]=r,I=id?INJ.find(z=>z.id===id):null,act=!!(I&&injOn(id));
+ return `<details class="rsk${act?' act':''}"><summary><span><b>${act?esc(I.a)+' sakatlığın var':'Dikkat'}</b> · ${esc(t)}</span><i aria-hidden="true">›</i></summary><p>${esc(p)}${act?(k?' Bugün hafif yap; ağrı olursa bu hareketi atla.':' Bugün hafif yap; ağrı olursa bu hareketi atla ya da Değiştir ile başka bir hareket seç.'):''}${I?` <button class="lnk2" data-inj="${id}">${esc(I.n)} ›</button>`:''}</p></details>`}
+function renderInj(){const el=$('ptInj');if(!el)return;const A=INJ.filter(z=>injOn(z.id)),L=(D.injLog||{})[T0]||{};
+ el.innerHTML=A.map(I=>{const dn=Array.isArray(L[I.id])?L[I.id]:[],days=Math.max(1,Math.round((dkd(T0)-dkd(String(D.inj[I.id]||T0)))/864e5)+1);
+  return `<div class="card injc"><div class="ch"><h3>${esc(I.n)}</h3><span>${days}. gün · ${dn.length} / ${I.ex.length}</span></div>
+  ${I.ex.map((x,i)=>`<div class="injx${dn.includes(i)?' on':''}"><button class="ck" data-injck="${I.id}:${i}" aria-pressed="${dn.includes(i)}" aria-label="${esc(x[0])} tamam">${CK}</button><span><b>${esc(x[0])}</b><small>${esc(x[1])} · ${esc(x[2])}</small></span><a class="ptyt" href="${yt(x[3])}" target="_blank" rel="noopener">Video</a></div>`).join('')}
+  <p class="sm mut" style="margin:10px 0 0">Ağrı 10 üzerinden 3’ü geçmesin. ${esc(I.kc)}</p>
+  <div class="bts" style="margin-top:12px"><button class="btn g sm" data-inj="${I.id}" style="width:100%">Bilgi</button><button class="btn g sm" data-injoff="${I.id}" style="width:100%">İyileştim</button></div></div>`}).join('')
+ +`<div class="card"><div class="ch" style="margin:0 0 6px"><h3>Spor sakatlıkları</h3><span>${A.length?A.length+' takipte':''}</span></div>
+  <p class="sm mut" style="margin:0 0 6px">Antrenmanda bir yerin ağrırsa buradan bak: belirtiler, kaçınman gerekenler ve iyileşme egzersizleri. Takibe aldığın sakatlığın egzersizleri burada, ilgili hareketlerin altında da uyarı çıkar.</p>
+  <button class="set" data-injg style="width:100%;text-align:left"><span>Sakatlık rehberi<small>Kas ağrısı mı sakatlık mı, ilk 3 gün, ne zaman doktora</small></span><span class="mut" aria-hidden="true">›</span></button>
+  ${INJ.map(I=>`<button class="set" data-inj="${I.id}" style="width:100%;text-align:left"><span>${esc(I.n)}<small>${esc(I.s)}</small></span>${injOn(I.id)?'<em class="injon">takipte</em>':'<span class="mut" aria-hidden="true">›</span>'}</button>`).join('')}</div>`}
+function injToggle(id){const I=INJ.find(z=>z.id===id);if(!I)return;D.inj=D.inj||{};const was=D.inj[id];if(was)delete D.inj[id];else D.inj[id]=T0;save();renderInj();renderSalon();renderEv();
+ toast(was?`${I.n} takipten çıktı`:`${I.n} takibe alındı · egzersizler Fizik Tedavi’de`,()=>{if(was)D.inj[id]=was;else delete D.inj[id];save();renderInj();renderSalon();renderEv()})}
+function injSheet(id){const I=INJ.find(z=>z.id===id);if(!I)return;const on=injOn(id);
+ openSheet(`<div class="eyb">Spor sakatlığı</div><h2>${esc(I.n)}</h2><p class="sm mut" style="margin:0">${esc(I.s)}</p>
+  <div class="injs"><h4>Belirtiler</h4><p>${esc(I.b)}</p><h4>Neden olur</h4><p>${esc(I.ne)}</p><h4>İyileşirken kaçın</h4><p>${esc(I.kc)}</p>
+  <h4>İyileşme egzersizleri</h4><ol>${I.ex.map(x=>`<li><b>${esc(x[0])}</b> · ${esc(x[1])}<br><span>${esc(x[2])}</span></li>`).join('')}</ol>
+  <p class="sm mut">Ağrı 10 üzerinden 3’ü geçmeyecek şekilde yap; ertesi gün ağrı artarsa bir gün ara ver.</p>
+  <h4 class="red">Doktora git</h4><p>${esc(I.dr)}</p></div>
+  <button class="btn" data-injt="${id}">${on?'Takipten çıkar':'Takibe al'}</button>
+  <button class="add" data-injg2 style="justify-self:center">Sakatlık rehberi</button>
+  <p class="sm mut" style="margin:6px 0 0">Bu bilgiler genel rehberdir, muayene ve teşhis yerine geçmez.</p>`,ev=>{if(ev.target.closest('[data-injt]')){closeSheet();injToggle(id);return}if(ev.target.closest('[data-injg2]')){closeSheet();setTimeout(injGuide,60)}})}
+function injGuide(){openSheet(`<div class="eyb">Sakatlık rehberi</div><h2>Bir yerin ağrıyorsa</h2>
+ <div class="injs">
+ <h4>Kas ağrısı mı, sakatlık mı?</h4><p>Antrenmandan 1–2 gün sonra iki tarafta yaygın hissedilen ve hareket ettikçe azalan sızı genellikle normal kas ağrısıdır. Tek tarafta, keskin ya da batan, belirli bir noktada olan, hareketle artan ya da şişlik ve morarma yapan ağrı sakatlık belirtisi olabilir.</p>
+ <h4>İlk 3 gün</h4><ul><li><b>Koru:</b> ağrıyı artıran hareketlerden 1–3 gün uzak dur ama tamamen hareketsiz kalma.</li><li><b>Yükselt:</b> şişlik varsa bölgeyi kalp hizasının üstünde tut.</li><li><b>Sar:</b> şişlik varsa elastik bandaj kullan.</li><li><b>Buz:</b> ağrıyı kısa süre azaltabilir; 10–15 dk, ince bir bez içinde.</li><li><b>İlaç:</b> ağrı kesici ya da iltihap giderici kullanmadan önce doktoruna ya da eczacına danış; ilk günlerde iyileşmeyi yavaşlatabilecekleri belirtiliyor.</li></ul>
+ <h4>4. günden sonra</h4><ul><li><b>Yavaşça yüklen:</b> ağrıyı 10 üzerinden 3’ün üstüne çıkarmayan hareketlerle başla, her gün biraz artır.</li><li><b>Hareketli kal:</b> ağrısız kardiyo (yürüyüş, sabit bisiklet) iyileşmeye yardım eder.</li><li><b>Egzersiz yap:</b> aşağıdan sakatlığını seçip takibe al; egzersizleri Fizik Tedavi’de çıkar.</li><li><b>Sabırlı ol:</b> kas ve bağ sakatlıklarının çoğu 6–12 haftada iyileşir.</li></ul>
+ <h4 class="red">Hemen doktora git</h4><ul><li>Göğüs ağrısı, nefes darlığı ya da kola veya çeneye yayılan ağrı: <b>112’yi ara</b>.</li><li>Kemikte şekil bozukluğu, kopma sesi ve hemen başlayan şişlik.</li><li>O bölgeye hiç yük verememe ya da kolunu veya bacağını kullanamama.</li><li>Uyuşma, karıncalanma, güç kaybı ya da kola veya bacağa yayılan ağrı.</li><li>İdrar ya da dışkı kontrolünde değişiklik.</li><li>Ateş, gece terlemesi ya da açıklanamayan kilo kaybıyla birlikte ağrı.</li><li>2–3 haftada düzelmeyen ya da kötüleşen ağrı.</li></ul>
+ <h4>Önlemek için</h4><ul><li>Her antrenmandan önce 5 dk ısın.</li><li>Ağırlığı değil formu öncele; zorluk seviyesini adım adım yükselt.</li><li>Ağrıyan bölgeyi o gün çalıştırma, Değiştir ile başka bir hareket seç.</li><li>Uyku ve dinlenme günleri de antrenmanın parçası.</li></ul>
+ <h4>Sakatlıklar</h4></div>
+ <div>${INJ.map(I=>`<button class="set" data-inj="${I.id}" style="width:100%;text-align:left"><span>${esc(I.n)}<small>${esc(I.s)}</small></span>${injOn(I.id)?'<em class="injon">takipte</em>':'<span class="mut" aria-hidden="true">›</span>'}</button>`).join('')}</div>
+ <p class="sm mut" style="margin:6px 0 0">Bu bilgiler genel rehberdir, muayene ve teşhis yerine geçmez. Dizin için doktorunun ve fizyoterapistinin verdiği program önceliklidir.</p>`,ev=>{const b=ev.target.closest('[data-inj]');if(b){const id=b.dataset.inj;closeSheet();setTimeout(()=>injSheet(id),60)}})}
+document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
+ const g=e.target.closest('[data-injg]');if(g){injGuide();return}
+ const i=e.target.closest('[data-inj]');if(i){e.preventDefault();injSheet(i.dataset.inj);return}
+ const o=e.target.closest('[data-injoff]');if(o){injToggle(o.dataset.injoff);return}
+ const c=e.target.closest('[data-injck]');if(c){const [id,ix]=c.dataset.injck.split(':');D.injLog=D.injLog||{};const L=D.injLog[T0]||(D.injLog[T0]={});let a=Array.isArray(L[id])?L[id].slice():[];const n=+ix;a=a.includes(n)?a.filter(x=>x!==n):a.concat(n);L[id]=a;save();renderInj()}});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
@@ -2626,7 +2805,7 @@ const ptL=()=>{if(!isO(live.pt))live.pt={x:{},pb:null,pa:null};return live.pt};
 const ptDose=x=>x[4]==='dk'?`${x[3]} dk`:`${x[2]} × ${x[3]}${x[4]==='sn'?' sn':''}${x[5]?` · ${x[5]} sn tut`:''}`;
 const ptToday=()=>D.pts.filter(p=>p.d===T0);
 const kneeSide=()=>(D.pt&&D.pt.side)==='sol'?'Sol diz':'Sağ diz';
-function renderPt(){const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)return;
+function renderPt(){renderInj();const top=$('ptTop'),day=$('ptDay'),lg=$('ptLog');if(!top)return;
  if(!ptOn()){day.innerHTML=lg.innerHTML='';top.innerHTML=`<div class="tdy ptset"><div class="eyb">Fizik tedavi</div><h2>Dizin için program</h2>
    <p class="sm mut" style="margin:0">MR’ına göre hazırlanır: aşama aşama, ağrını takip ederek. Fizyoterapistin bir program verdiyse önce onu uygula.</p>
    <form id="ptF" class="kcf"><div class="segc" role="group" aria-label="Taraf"><button type="button" data-pts="sag" aria-pressed="true">Sağ diz</button><button type="button" data-pts="sol" aria-pressed="false">Sol diz</button></div><input type="hidden" name="side" value="sag">
@@ -2926,6 +3105,7 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' 
 Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
 Son 7 gün antrenmanla yakılan (tahmini): ${kcN(burnSum(7).kcal)} kcal
 Kaçırılan günler: ${gerCtx()}
+Takipteki spor sakatlıkları: ${INJ.filter(z=>injOn(z.id)).map(z=>z.n+' ('+D.inj[z.id]+'’den beri)').join(', ')||'yok'}
 Kalori hedefi: ${(()=>{const r=D.kc&&D.kc.age?kcCalc(Object.assign({kg:lastKg()},D.kc)):null;return r?`${kcN(r.tgt)} kcal/gün (harcama ${kcN(r.tdee)}, açık ${kcN(r.def)}, protein ${r.prot} g${r.lose?', hedef kilo '+fmtK(r.g):''})`:'hesaplanmadı'})()}
 Sakatlık: ${!kneeOn()&&retLeft()?`DİZ DÖNÜŞ DÖNEMİ (${retLeft()} gün kaldı): diz koruması yeni kapandı; bacak hareketlerini hafif ağırlıkla ve az setle öner, ağrı ya da şişlikte korumayı yeniden açmasını söyle. `:''}${kneeOn()?`DİZ KORUMASI AÇIK (${kneeSide()}): uygulama salon programındaki alt vücut hareketlerini (squat, lunge, deadlift, hip thrust, köprü, baldır) gizliyor ve Alt Vücut gününü kilitliyor; bacak çalışması Fizik Tedavi bölümünde. Salon ya da ev için bu hareketleri önerme; yere inip kalkma, sehpaya diz koyma ve öne eğilme gereken hareketlerde dizlik öner. ${ptCkTxt()} `:''}${ptOn()?`${kneeSide()}: ${D.pt.dx}${ptWeek()?', '+ptWeek()+'. hafta':''}, fizik tedavi ${PTPH[ptPh()].n} (${PTPH[ptPh()].t}); son ağrı ${(D.pts.filter(p=>p.pa!=null).pop()||{}).pa??'?'}/10. Dizi zorlayan hareketleri (derin squat, lunge, zıplama, dönme) bu aşamada önerme.`:(kneeOn()?'':'yok')}
 Hareket notları: ${Object.entries(D.exn||{}).filter(([,v])=>v).map(([k,v])=>exnName(k)+': '+v).join('; ').slice(0,600)||'yok'}
