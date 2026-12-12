@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212020354">
+<meta name="bbf-v" content="20261212144300">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -816,6 +816,23 @@ html[data-theme=light] .exh small .usp{color:var(--ink)}
 .zlg>span{font-size:14px;font-weight:600}
 .zlg b{font-size:12.5px;color:var(--mut);font-weight:600;text-align:center}
 .zlg input{text-align:center;font-size:16px}
+.zs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;margin-top:10px}
+.zc{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:42px;padding:0 4px;border-radius:12px;background:var(--s2);font-variant-numeric:tabular-nums}
+.zs.uni .zc{height:48px;padding-top:12px}
+.zc .zt{position:static;display:flex;align-items:center;gap:2px;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0;background:none;border:0}
+.zc .zt::before{content:'';position:absolute;inset:0;border-radius:inherit}
+.zc .zt small{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:600;color:var(--mut)}
+.zc .zx{color:var(--mut);font-size:13px;font-weight:600;margin:0 1px}
+.zc .zk{display:grid;place-items:center}
+.zc .zk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.zc .zi{position:relative;z-index:1;width:2.4ch;min-width:0;border:0;border-bottom:1px dashed var(--s3);border-radius:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0;text-align:center}
+.zc .zi:focus{outline:none;border-bottom-color:var(--ac)}
+.zc .zi::placeholder{color:var(--dim)}
+.zc .zu{position:relative;z-index:1;font-size:11px;color:var(--mut)}
+.zc.nx{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.zc.on{background:var(--ac)}
+.zc.on .zt,.zc.on .zi,.zc.on .zu,.zc.on .zt small{color:var(--on)}
+.zc.on .zi{border-bottom-color:transparent}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1598,7 +1615,7 @@ function zApply(){Object.keys(live.s||{}).forEach(d=>{const day=PROG()[+d],st=li
  Object.keys(live.e||{}).forEach(id=>{const p=EVPL().find(q=>q.id===id),st=live.e[id];if(!p||!st)return;p.x.forEach((x,j)=>{if(!Array.isArray(st[j]))return;st[j].forEach(y=>{if(!y.k)y.r=String(zLv().r)})})});saveLive()}
 function setRows(rows,opt){
  const nx=rows.findIndex(r=>!r.k),u=opt.u||'',f=opt.f||'R',L=i=>u?`${sideOf(i,f)} ${u}, set ${(i>>1)+1}`:`Set ${i+1}`;
- return `<div class="zs${u?' uni':''}">${rows.map((r,i)=>`<div class="zr${r.k?' on':''}${opt.cur&&i===nx?' nx':''}${u&&i%2&&i<rows.length-1?' pe':''}" data-i="${i}"><span class="zn">${u?`<small>${sideOf(i,f)}</small>${(i>>1)+1}`:i+1}</span><span class="zx">×</span><input class="zi" inputmode="numeric" data-f="r" value="${esc(r.r)}" placeholder="${opt.tg}" aria-label="${L(i)} ${opt.sec?'saniye':'tekrar'}"><span class="zu">${opt.sec?'sn':'tekrar'}</span><button class="ck" data-ck aria-pressed="${!!r.k}" aria-label="${L(i)} tamam">${CK}</button></div>`).join('')}</div>`}
+ return `<div class="zs${u?' uni':''}" style="--n:${Math.min(4,rows.length)||1}">${rows.map((r,i)=>`<div class="zc${r.k?' on':''}${opt.cur&&i===nx?' nx':''}" data-i="${i}"><button class="zt" data-ck aria-pressed="${!!r.k}" aria-label="${L(i)} tamam">${u?`<small>${sideOf(i,f)}</small>`:''}${r.k?`<b class="zk">${CK}</b>`:`<b>${u?(i>>1)+1:i+1}</b><span class="zx">×</span>`}</button><input class="zi" inputmode="numeric" data-f="r" value="${esc(r.r)}" placeholder="${opt.tg}" aria-label="${L(i)} ${opt.sec?'saniye':'tekrar'}">${opt.sec?'<span class="zu">sn</span>':''}</div>`).join('')}</div>`}
 function setRowsOld(rows,opt){
  const nx=rows.findIndex(r=>!r.k),u=opt.u||'',f=opt.f||'R',L=i=>u?`${sideOf(i,f)} ${u}, set ${(i>>1)+1}`:`Set ${i+1}`;
  return `<div class="sets${opt.ev?' evs':''}${u?' uni':''}"><div class="sr h"${opt.ev?' style="grid-template-columns:22px minmax(0,1fr) 46px"':''}><span>set</span>${opt.ev?'':`<span>${opt.kg?'kg':''}</span>`}<span>${opt.sec?'saniye':'tekrar'}</span><span></span></div>
