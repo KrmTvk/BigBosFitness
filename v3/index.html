@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261212165735">
+<meta name="bbf-v" content="20261212171527">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -488,7 +488,7 @@ html[data-theme=light] .sh{background:rgba(20,24,30,.35)}
 .ptsr button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
 .pth{margin:0;font-size:13.5px;line-height:1.45;color:var(--mut)}.ptyt{justify-self:start;font-size:13px;font-weight:600;color:var(--ac);text-decoration:none}
 .ptpain{display:grid;gap:6px;margin:6px 0 10px}.ptpain>span{font-size:13px;font-weight:600;color:var(--mut)}
-.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}.pain button{height:34px;border-radius:9px;background:var(--s2);color:var(--mut);font-weight:700;font-size:13px}
+.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}.pain button{height:40px;border-radius:9px;background:var(--s2);color:var(--mut);font-weight:700;font-size:13px}
 .pain button[aria-pressed=true]{background:var(--ac);color:var(--on)}.pain button.m[aria-pressed=true]{background:#ffb35c;color:#2a1600}.pain button.h[aria-pressed=true]{background:#ff6b5e;color:#2a0500}
 .ptrule ul{margin:8px 0 0;padding-left:18px;display:grid;gap:8px;color:var(--mut);font-size:14px;line-height:1.45}.ptrule li b{color:var(--ink)}
 .ptbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:90px;align-items:end}.ptbars div{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;justify-items:center;gap:3px}
@@ -661,7 +661,7 @@ html body[data-v] button.cbub.away{translate:120px 0}
 html body[data-v] button.cbub.away.L{translate:-120px 0}
 .ntsw{margin:0 0 12px}
 .ntsw .set:first-child{border-top:0;padding-top:0}
-#v-ayar > .card.fc > .ch{cursor:pointer;margin:0;align-items:center;min-height:30px;-webkit-tap-highlight-color:transparent}
+#v-ayar > .card.fc > .ch{cursor:pointer;margin:0;align-items:center;min-height:40px;-webkit-tap-highlight-color:transparent}
 #v-ayar > .card.fc > .ch h3{flex:1;margin:0}
 #v-ayar > .card.fc > .ch > span{color:var(--mut);font-size:13.5px;text-align:right}
 #v-ayar > .card.fc > .ch .fcv{font-style:normal;color:var(--mut);font-size:22px;line-height:1;transition:transform .2s;margin-left:2px}
@@ -868,6 +868,17 @@ html[data-theme=light] .injs h4.red{color:#c9362c}
 .injs li{margin:4px 0}
 .injs li b{color:var(--ink)}
 .injs ol span{color:var(--mut)}
+.lnk2,.ytl{position:relative}
+.lnk2::after,.ytl::after{content:'';position:absolute;left:-4px;right:-4px;top:-12px;bottom:-12px}
+#bPt>.card+.card{margin-top:14px}
+.tdy.dn{padding:14px 16px}
+.tdn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;min-height:48px}
+.tdk{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center}
+.tdk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tdt{flex:1;min-width:0}
+.tdt small{display:block;font-size:12.5px;color:var(--mut)}
+.tdt b{display:block;font-size:16px;line-height:1.3;margin:2px 0}
+.tdn>i{font-style:normal;color:var(--mut);font-size:20px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1429,15 +1440,15 @@ const RPE=[[1,'Çok kolay'],[2,'İyi'],[3,'Zor'],[4,'Çok zor']];
 const KTM=['gs','om','bk','ab'];
 const BG=[['b1','1','İlk antrenman',s=>s.n>=1],['b2','10','10 antrenman',s=>s.n>=10],['b3','25','25 antrenman',s=>s.n>=25],['b4','50','50 antrenman',s=>s.n>=50],['b5','100','100 antrenman',s=>s.n>=100],
  ['s1','3','3 gün seri',s=>s.best>=3],['s2','7','7 gün seri',s=>s.best>=7],['s3','14','14 gün seri',s=>s.best>=14],['s4','30','30 gün seri',s=>s.best>=30],['p1','1','İlk rekor',s=>s.pr>=1],
- ['p2','10','10 rekor',s=>s.pr>=10],['v1','10t','10 ton kaldırdın',s=>s.vol>=1e4],['v2','100t','100 ton kaldırdın',s=>s.vol>=1e5],['k1','1','İlk kardiyo',s=>s.kc>=1],['e1','K10','Kademe 10',s=>s.ml>=10],['e2','DZ','Daha zor seviye',s=>s.zx>=3]];
+ ['p2','10','10 rekor',s=>s.pr>=10],['v1','10t','10 ton kaldırdın',s=>s.vol>=1e4],['v2','100t','100 ton kaldırdın',s=>s.vol>=1e5],['k1','1','İlk kardiyo',s=>s.kc>=1],['e1','EZ','Evde zor seviye',s=>s.ml>=10],['e2','DZ','Daha zor seviye',s=>s.zx>=3]];
 const TWQ={sq:'vücut ağırlığı squat nasıl yapılır',rl:'ters lunge nasıl yapılır',ss:'split squat nasıl yapılır',kp:'kalça köprüsü glute bridge nasıl yapılır',bl:'baldır kaldırma calf raise nasıl yapılır',yb:'yan yatarak bacak kaldırma nasıl yapılır',sn:'doğru şınav nasıl yapılır',es:'eğik şınav nasıl yapılır',dp:'sandalye dips nasıl yapılır',mk:'mekik crunch doğru form',pl:'plank nasıl yapılır',yp:'yan plank nasıl yapılır',su:'superman egzersizi nasıl yapılır',gs:'hydraulic power twister chest press exercise',ug:'power twister incline upper chest exercise',ag:'power twister decline lower chest exercise',om:'power twister overhead shoulder exercise',bk:'power twister bicep curl exercise',sr:'power twister behind back triceps exercise',ab:'kneeling ab wheel rollout proper form'};
 const TWALL='hydraulic power twister full workout';
 const EVPL=()=>Array.isArray(D.evps)&&D.evps.length?D.evps:EVP;
 const evpCur=()=>EVPL().find(x=>x.id===D.evp)||EVPL().find(x=>!x.tab)||EVPL()[0];
 const EVP=[
  {id:'b',n:'Başlangıç',x:[['gs',2,2,12],['om',1,2,10],['bk',2,2,10],['ab',1,2,8],['es',0,2,10],['mk',0,2,12]]},
- {id:'o',n:'Orta',x:[['gs',6,3,12],['ug',5,3,12],['ag',5,3,12],['om',5,3,10],['bk',6,3,12],['ab',4,3,12],['sn',0,3,12],['pl',0,3,30]]},
- {id:'i',n:'İleri',x:[['gs',12,4,10],['ug',11,4,10],['ag',11,4,10],['om',10,4,10],['bk',12,4,10],['sr',10,4,12],['ab',10,4,15],['sn',0,4,12],['mk',0,4,15],['pl',0,4,30]]},
+ {id:'o',n:'Tam vücut',x:[['gs',6,3,12],['ug',5,3,12],['ag',5,3,12],['om',5,3,10],['bk',6,3,12],['ab',4,3,12],['sn',0,3,12],['pl',0,3,30]]},
+ {id:'i',n:'Uzun tam vücut',x:[['gs',12,4,10],['ug',11,4,10],['ag',11,4,10],['om',10,4,10],['bk',12,4,10],['sr',10,4,12],['ab',10,4,15],['sn',0,4,12],['mk',0,4,15],['pl',0,4,30]]},
  {id:'g',n:'Göğüs günü',x:[['gs',6,4,12],['ug',5,3,12],['ag',5,3,12]]},
  {id:'h',n:'10 dk ekspres',x:[['gs',5,2,15],['om',4,2,12],['ab',4,2,12]]},
  {id:'k',n:'2 dk kurtarıcı',x:[['gs',3,2,12]]},
@@ -1581,7 +1592,7 @@ function sane(d){
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
  if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.pt))d.pt={};if(d.pt.xa!=null&&!Array.isArray(d.pt.xa))d.pt.xa=[];if(d.pt.ck!=null&&!isO(d.pt.ck))d.pt.ck={};if(!isO(d.ptc))d.ptc={};if(!d.set.p3){if(Array.isArray(d.prog)&&d.prog.length)d.progBk=d.prog;else if(!Array.isArray(d.progBk))d.progBk=JSON.parse(JSON.stringify(SALON5));d.prog=null;d.set.kn=1;d.set.p3=1}if(d.progBk!=null&&!(Array.isArray(d.progBk)&&d.progBk.length))delete d.progBk;d.pts=Array.isArray(d.pts)?d.pts.filter(x=>isO(x)&&okD(x.d)):[];if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
-const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};if(!isO(d.injLog))d.injLog={};d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
+const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
 let live=LS('bbf-live');if(!isO(live)||!isO(live.s)||!isO(live.e))live=null;
 let histN=10;
@@ -2163,7 +2174,7 @@ function ruleNote(){const t=todayPlan(),f=feelT(),now=new Date(),h=now.getHours(
 function renderNote(){const n=D.note||{},txt=n.d===T0&&n.t?n.t:ruleNote();
  $('bNote').innerHTML=`<span class="av">${COACHI}</span><div style="flex:1"><div class="eyb" style="margin-bottom:6px">Koç notu</div><p id="bNoteT"></p>${aiOn()?`<small><button class="add" data-renote${noteBusy?' disabled':''}>${noteBusy?'Koç yazıyor…':'Yeni not yaz'}</button></small>`:''}</div>`;$('bNoteT').textContent=txt;
  if(aiOn()&&!aiSlow()&&n.d!==T0&&!noteBusy)genNote()}
-async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await ai([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, zorluk puanlarını, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
+async function genNote(){noteBusy=true;renderNote();let t='';try{const r=await ai([{role:'user',content:ctx()+'\n\n---\nBugün için kullanıcıya 2-3 cümlelik kısa, samimi ve somut bir koç notu yaz. Bugünkü planı, son antrenmanları, seçtiği zorluk seviyesini, hissini, su ve kardiyo durumunu dikkate al. Emoji ve başlık kullanma; sadece notu yaz.'}],{});t=String(r&&r.text||'').trim()}catch(e){}
  D.note={d:T0,t};if(t)save();noteBusy=false;if(!$('v-bugun').hidden)renderNote()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function nudgeHtml(){const now=Date.now(),dis=LS('bbf-nudge')||{},out=[],nS=D.ses.filter(s=>!s.imp).length;
@@ -2185,7 +2196,11 @@ function pickHtml(){const P=PROG(),sd=P[todayIdx()],ev=evpCur();
 function renderBugun(){const t=todayPlan(),now=new Date(),chg=(D.pick||{})[T0]&&!sesOn(T0).filter(s=>s.t!=='k').length?'<button class="pickc" data-pick="x">Değiştir</button>':'';
  $('bNudge').innerHTML=nudgeHtml();
  $('bPt').innerHTML=ptOn()?(()=>{const n=ptToday().length,P=PTPH[ptPh()];return `<button class="card ptb" data-gopt><span><small>Fizik tedavi · ${esc(kneeSide())} · ${P.n}${(D.ptc||{})[T0]?'':' · diz kontrolü bekliyor'}</small><b>${n?'Bugün '+n+' kez yapıldı ✓':P.t}</b></span><span class="ptgo">${n?'Tekrar':'Başla'}</span></button>`})():'';
- if(t.k==='x')$('bTd').innerHTML=pickHtml();
+ $('bPt').innerHTML+=injHome();
+ const W0=sesOn(T0).filter(x=>x.t==='s'||x.t==='e');$('bTd').classList.toggle('dn',!!W0.length);
+ if(W0.length){const S0=W0[W0.length-1],ns=W0.reduce((a,x)=>a+(x.ex||[]).reduce((b,y)=>b+(y.sets||[]).length,0),0),mn=W0.reduce((a,x)=>a+(+x.min||0),0),tl=W0.map(x=>String(x.title||'').replace(/^(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar) · /,'')).join(' + ');
+  $('bTd').innerHTML=`<button class="tdn" data-go="${S0.t==='s'?'salon':'ev'}" aria-label="Bugünkü antrenman tamam, ayrıntılar"><span class="tdk">${CK}</span><span class="tdt"><small>Bugün · antrenman tamam</small><b>${esc(tl)}</b><small>${ns} set${mn?' · '+mn+' dk':''}${S0.zr!=null&&ZN[S0.zr]?' · '+ZN[S0.zr]:''}</small></span><i aria-hidden="true">›</i></button>`}
+ else if(t.k==='x')$('bTd').innerHTML=pickHtml();
  else if(t.k==='r')$('bTd').innerHTML=`<div class="eyb">Bugün · Dinlenme günü</div><h2>Toparlanma zamanı</h2><div class="sub">Kasların dinlenirken güçlenir. Hafif bir yürüyüş ya da esneme iyi gelir.</div><div class="bts"><button class="btn g sm" data-play="cds" style="width:100%">Esneme · ${durS(COOL.s)}</button><button class="btn g sm" data-kadd style="width:100%">Kardiyo ekle</button></div>${chg}`;
  else{const ds=sesOn(T0,t.k),S=ds[ds.length-1],pct=S?100:t.tot?Math.round(t.dn/t.tot*100):0;
   const sub=S?`Tamamlandı · ${S.ex.reduce((a,x)=>a+x.sets.length,0)} set${S.min?' · '+S.min+' dk':''}`:t.tab?'8 tur · 4 dk':t.dn?`${t.dn} / ${t.tot} set tamamlandı`:`${t.tot} set · ${ZN[zr()]} · ~${estMin(t.tot,t.rest)} dk`;
@@ -2377,6 +2392,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-zled]'))zlSheet
  ['v','l'].forEach(id=>{const V=EVP.find(p=>p.id===id);if(V&&!D.evps.some(p=>p.id===id)){const t=D.evps.findIndex(p=>p.tab);const c=JSON.parse(JSON.stringify(V));if(t>=0)D.evps.splice(t,0,c);else D.evps.push(c)}});
  [['b',[['es',0,2,10],['mk',0,2,12]]],['o',[['sn',0,3,12],['pl',0,3,30]]],['i',[['sn',0,4,12],['mk',0,4,15],['pl',0,4,30]]]].forEach(([id,a])=>{const p=D.evps.find(q=>q.id===id);if(p&&!p.tab)add(p,a)})}
  D.set.bw1=1;try{save()}catch(e){}})();
+(function(){if(+D.set.evn1)return;if(Array.isArray(D.evps))D.evps.forEach(p=>{if(p&&p.id==='o'&&p.n==='Orta')p.n='Tam vücut';if(p&&p.id==='i'&&p.n==='İleri')p.n='Uzun tam vücut'});D.set.evn1=1;try{save()}catch(e){}})();
 /* ---------- gym injuries: catalog, per-move risks, follow-up, guide ---------- */
 const INJ=[
  {id:'omuz',n:'Omuz sıkışması',a:'Omuz',s:'Rotator manşet zorlanması',
@@ -2497,8 +2513,8 @@ function renderInj(){const el=$('ptInj');if(!el)return;const A=INJ.filter(z=>inj
   <p class="sm mut" style="margin:0 0 6px">Antrenmanda bir yerin ağrırsa buradan bak: belirtiler, kaçınman gerekenler ve iyileşme egzersizleri. Takibe aldığın sakatlığın egzersizleri burada, ilgili hareketlerin altında da uyarı çıkar.</p>
   <button class="set" data-injg style="width:100%;text-align:left"><span>Sakatlık rehberi<small>Kas ağrısı mı sakatlık mı, ilk 3 gün, ne zaman doktora</small></span><span class="mut" aria-hidden="true">›</span></button>
   ${INJ.map(I=>`<button class="set" data-inj="${I.id}" style="width:100%;text-align:left"><span>${esc(I.n)}<small>${esc(I.s)}</small></span>${injOn(I.id)?'<em class="injon">takipte</em>':'<span class="mut" aria-hidden="true">›</span>'}</button>`).join('')}</div>`}
-function injToggle(id){const I=INJ.find(z=>z.id===id);if(!I)return;D.inj=D.inj||{};const was=D.inj[id];if(was)delete D.inj[id];else D.inj[id]=T0;save();renderInj();renderSalon();renderEv();
- toast(was?`${I.n} takipten çıktı`:`${I.n} takibe alındı · egzersizler Fizik Tedavi’de`,()=>{if(was)D.inj[id]=was;else delete D.inj[id];save();renderInj();renderSalon();renderEv()})}
+function injToggle(id){const I=INJ.find(z=>z.id===id);if(!I)return;D.inj=D.inj||{};const was=D.inj[id];if(was)delete D.inj[id];else D.inj[id]=T0;save();renderAll();renderInj();
+ toast(was?`${I.n} takipten çıktı`:`${I.n} takibe alındı · egzersizler Fizik Tedavi’de`,()=>{if(was)D.inj[id]=was;else delete D.inj[id];save();renderAll();renderInj()})}
 function injSheet(id){const I=INJ.find(z=>z.id===id);if(!I)return;const on=injOn(id);
  openSheet(`<div class="eyb">Spor sakatlığı</div><h2>${esc(I.n)}</h2><p class="sm mut" style="margin:0">${esc(I.s)}</p>
   <div class="injs"><h4>Belirtiler</h4><p>${esc(I.b)}</p><h4>Neden olur</h4><p>${esc(I.ne)}</p><h4>İyileşirken kaçın</h4><p>${esc(I.kc)}</p>
@@ -2522,13 +2538,18 @@ document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
  const g=e.target.closest('[data-injg]');if(g){injGuide();return}
  const i=e.target.closest('[data-inj]');if(i){e.preventDefault();injSheet(i.dataset.inj);return}
  const o=e.target.closest('[data-injoff]');if(o){injToggle(o.dataset.injoff);return}
- const c=e.target.closest('[data-injck]');if(c){const [id,ix]=c.dataset.injck.split(':');D.injLog=D.injLog||{};const L=D.injLog[T0]||(D.injLog[T0]={});let a=Array.isArray(L[id])?L[id].slice():[];const n=+ix;a=a.includes(n)?a.filter(x=>x!==n):a.concat(n);L[id]=a;save();renderInj()}});
+ const c=e.target.closest('[data-injck]');if(c){const [id,ix]=c.dataset.injck.split(':');D.injLog=D.injLog||{};const L=D.injLog[T0]||(D.injLog[T0]={});let a=Array.isArray(L[id])?L[id].slice():[];const n=+ix;a=a.includes(n)?a.filter(x=>x!==n):a.concat(n);L[id]=a;save();renderInj();try{pushSync()}catch(err){}}});
+function injHome(){const A=INJ.filter(z=>injOn(z.id));if(!A.length)return '';const L=(D.injLog||{})[T0]||{};
+ const dn=A.reduce((a,I)=>a+(Array.isArray(L[I.id])?L[I.id].filter(i=>i<I.ex.length).length:0),0),tot=A.reduce((a,I)=>a+I.ex.length,0),ok=dn>=tot;
+ return `<button class="card ptb injb" data-goinj><span><small>Spor sakatlığı · ${esc(A.map(I=>I.n).join(', '))}</small><b>${ok?'Bugünkü egzersizler tamam ✓':`Bugün ${dn} / ${tot} egzersiz`}</b></span><span class="ptgo">${ok?'Bak':dn?'Devam':'Başla'}</span></button>`}
+function injLeft(){const L=(D.injLog||{})[T0]||{};return INJ.filter(I=>injOn(I.id)&&!(Array.isArray(L[I.id])&&L[I.id].filter(i=>i<I.ex.length).length>=I.ex.length))}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-goinj]'))return;show('fizik');try{history.replaceState(null,'','#fizik')}catch(x){}setTimeout(()=>{const el=$('ptInj');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},200)});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
  if(D.ses.length){const f=pd(D.ses.map(s=>s.d).sort()[0]),now=new Date();for(let d=new Date(f);d<=now;d.setDate(d.getDate()+1)){const k=iso(d);if(days.has(k)){cur++;best=Math.max(best,cur)}else if(pOf(d)!=='r'&&k!==today())cur=0}}
  let pr=0;const bw={};D.ses.slice().sort((a,b)=>(a.at||0)-(b.at||0)).forEach(s=>{if(s.t!=='s')return;let hit=0;s.ex.forEach(x=>{const m=Math.max(0,...x.sets.map(y=>num(y.w)));if(m>0&&bw[x.n]!=null&&m>bw[x.n])hit=1;if(m>(bw[x.n]||0))bw[x.n]=m});pr+=hit});
- return {n:W.length,best,pr,vol:W.reduce((a,s)=>a+(s.t==='s'?s.ex.reduce((b,x)=>b+x.sets.reduce((c,y)=>c+num(y.w)*num(y.r),0),0):0),0),kc:D.ses.filter(s=>s.t==='k').length,ml:Math.max(0,...D.ses.filter(s=>s.t==='e').flatMap(s=>s.ex.map(x=>+x.lvl||0))),zx:Math.max(-1,...D.ses.map(s=>s.zr==null?-1:+s.zr))}}
+ return {n:W.length,best,pr,vol:W.reduce((a,s)=>a+(s.t==='s'?s.ex.reduce((b,x)=>b+x.sets.reduce((c,y)=>c+num(y.w)*num(y.r),0),0):0),0),kc:D.ses.filter(s=>s.t==='k').length,ml:Math.max(0,...D.ses.filter(s=>s.t==='e').flatMap(s=>(s.ex||[]).map(x=>+x.lvl||0).concat(!s.tab&&s.zr>=2?[10]:[]))),zx:Math.max(-1,...D.ses.map(s=>s.zr==null?-1:+s.zr))}}
 function checkBadges(quiet){const st=bstats(),got=new Set(D.bg),nw=BG.filter(b=>!got.has(b[0])&&b[3](st));if(!nw.length)return '';D.bg.push(...nw.map(b=>b[0]));save();return quiet?'':nw[nw.length-1][2]}
 
 /* ---------- cardio ---------- */
@@ -2939,7 +2960,7 @@ function renderKoc(){
 }
 function renderAyar(){if($('ntB'))renderNt();
  if($('fsG')){const r=+D.set.rS||90;$('fsG').textContent=({d:'Koyu',l:'Açık',a:'Otomatik'}[D.set.th]||'Koyu')+' · '+(ACC[D.set.ac]||ACC.lime).n;$('fsW').textContent=wkGoal()+' gün';
-  $('fsS').textContent=kneeOn()?'diz koruması açık':retLeft()?'dönüş dönemi · '+retLeft()+' gün':'diz koruması kapalı';$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L';const pg=String(D.prof&&D.prof.goal||'').trim();$('fsP').textContent=pg?(pg.length>26?pg.slice(0,25)+'…':pg):'koç bunu kullanır'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
+  $('fsS').textContent=(kneeOn()?'diz koruması açık':retLeft()?'dönüş dönemi · '+retLeft()+' gün':'diz koruması kapalı')+(()=>{const n=Object.keys(D.inj||{}).length;return n?' · '+n+' takipte':''})();$('fsA').textContent='dinlenme '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('fsSu').textContent=(+D.set.wT||2).toLocaleString('tr-TR')+' L';const pg=String(D.prof&&D.prof.goal||'').trim();$('fsP').textContent=pg?(pg.length>26?pg.slice(0,25)+'…':pg):'koç bunu kullanır'}if($('ayPt'))$('ayPt').textContent=ptOn()?kneeSide()+' · '+PTPH[ptPh()].n+' · '+ptWeek()+'. hafta':'Başlamadın · dizin için program kur';
  if($('thSeg')){const t=['d','l','a'].includes(D.set.th)?D.set.th:'d';$('thSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));$('thN').textContent=t==='a'?'Telefonun ayarına göre değişir':''}
  $('acSw').innerHTML=Object.entries(ACC).map(([k,a0])=>{const a=isLight()?Object.assign({},a0,ACCL[k]):a0;return a}).map((a,i)=>[Object.keys(ACC)[i],a]).map(([k,a])=>`<button style="--c:${a.ac};--k:${a.on}" data-ac="${k}" aria-pressed="${D.set.ac===k}" aria-label="${a.n}">${CK}</button>`).join('');
  $('acN').textContent=(ACC[D.set.ac]||ACC.lime).n;
@@ -3057,8 +3078,9 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const noon=done?fin:pk==='r'?rest:pk==='e'?{title:'Bugün ev antrenmanı',body:'Akşam evde '+evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
  // weekend evening: home by default, the gym if that was picked
  const eve=done?fin:pk==='r'?rest:pk==='s'?{title:'Antrenman zamanı 💪',body:sal,v:'salon'}:{title:'Ev antrenmanı zamanı',body:evT,v:'ev'};
- const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+(eveHome?' Ardından ev antrenmanı: '+evT+'.':'')+(rp?' Antrenman sonrası: '+rp.short:''),v:'fizik'}
-  :eveHome?{title:'Ev antrenmanı zamanı',body:evT,v:'ev'}:rp?{title:'Toparlanma zamanı',body:rp.short,v:'bugun'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
+ const IR=injLeft(),injT=IR.length?' Sakatlık egzersizleri: '+IR.map(I=>I.n).join(', ')+'.':'';
+ const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+injT+(eveHome?' Ardından ev antrenmanı: '+evT+'.':'')+(rp?' Antrenman sonrası: '+rp.short:''),v:'fizik'}
+  :eveHome?{title:'Ev antrenmanı zamanı',body:evT+injT,v:'ev'}:IR.length?{title:'Sakatlık egzersizleri',body:IR.map(I=>I.n+' · '+I.ex.length+' hareket').join(', ')+'. Ağrı 10 üzerinden 3’ü geçmesin.',v:'fizik'}:rp?{title:'Toparlanma zamanı',body:rp.short,v:'bugun'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
  const sun=new Date().getDay()===0?' Bugün pazar: tartıl ve belini ölç.':'';
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.'+sun,v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal+'.'+sun,v:'bugun'},
   hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
