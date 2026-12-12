@@ -5,24 +5,25 @@ const webpush = require('web-push');
 
 // Istanbul times (UTC+3 all year). GitHub starts scheduled runs up to ~2 hours late, so each run starts early
 // and waits inside the job until the exact minute. days: '*' every day, '1-5' Mon–Fri, '0' Sunday, '0,6' weekend, 'last' last day of the month
+// No morning message. The home workout reminder repeats every hour from 20:00 to 23:00 (r = repeat number); the phone
+// keeps the repeats quiet once that day's workout is saved or a rest day is picked.
 const PLAN = [
-  { s: 'sabah', k: 'sabah', at: '09:00', days: '*' },
   { s: 'antrenman', k: 'antrenman', at: '12:00', days: '1-5' },
   { s: 'ogle', k: 'fizik', at: '15:00', days: '*' },
   { s: 'hafta', k: 'sabah', at: '18:00', days: '0' },
   { s: 'fizik', k: 'fizik', at: '20:00', days: '*' },
+  { s: 'aksam', k: 'aksam', at: '20:00', days: '*' },
+  { s: 'aksam2', k: 'aksam', at: '21:00', days: '*', r: 1 },
   { s: 'ay', k: 'sabah', at: '21:00', days: 'last' },
-  { s: 'aksam', k: 'aksam', at: '22:00', days: '0,6' },
+  { s: 'aksam3', k: 'aksam', at: '22:00', days: '*', r: 2 },
+  { s: 'aksam4', k: 'aksam', at: '23:00', days: '*', r: 3 },
 ];
 // which messages each early run looks after (cron lines are UTC)
 const WINDOWS = {
-  '30 3 * * *': ['sabah', 'antrenman'],   // starts 06:30 → 09:00 morning, 12:00 gym (weekdays)
-  '30 9 * * *': ['ogle', 'hafta'],        // starts 12:30 → 15:00 short physio, 18:00 Sunday summary
-  '15 14 * * *': ['fizik', 'ay', 'aksam'], // starts 17:15 → 20:00 physio, 21:00 month-end summary, 22:00 weekend home workout
-  // earlier start times, still understood if GitHub fires one after the change
-  '0 4 * * *': ['sabah', 'antrenman'],
-  '0 10 * * *': ['ogle', 'hafta'],
-  '30 14 * * *': ['fizik', 'ay', 'aksam'],
+  '30 6 * * *': ['antrenman'],                       // starts 09:30 → 12:00 gym (weekdays)
+  '30 9 * * *': ['ogle', 'hafta'],                   // starts 12:30 → 15:00 short physio, 18:00 Sunday summary
+  '15 14 * * *': ['fizik', 'aksam', 'aksam2', 'ay'], // starts 17:15 → 20:00 physio and home workout, 21:00 home workout and month-end summary
+  '30 16 * * *': ['aksam3', 'aksam4'],               // starts 19:30 → 22:00 and 23:00 home workout
 };
 const LATE_MS = 150 * 60e3; // a message more than 2.5 hours late is skipped
 
@@ -41,12 +42,12 @@ const TYPE = { ogle: 'fizik', hafta: 'sabah', ay: 'sabah' };
 
 // Shown when the phone has no fresh plan for today (the app was not opened today)
 const FALLBACK = {
-  sabah: { title: 'Günaydın', body: 'Diz kontrolünü doldur ve 5 dakikalık hareket turunu yap.', v: 'fizik' },
+  sabah: { title: 'Günaydın', body: 'Diz kontrolünü doldur ve 5 dakikalık hareket turunu yap.', v: 'fizik' }, // only for a manual test now
   antrenman: { title: 'Antrenman zamanı 💪', body: 'Bugün salon mu ev mi? Programın BigBos’ta.', v: 'bugun' },
   aksam: { title: 'Ev antrenmanı zamanı', body: 'Power Twister programın BigBos’ta hazır.', v: 'ev' },
   ogle: { title: 'Kısa fizik tedavi turu', body: '5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme.', v: 'fizik' },
   fizik: { title: 'Akşam fizik tedavisi', body: 'Bugünün bütün egzersizleri, sonra 15 dk buz.', v: 'fizik' },
-  hafta: { title: 'Haftan bitti', body: 'Haftalık özetin BigBos’ta: İlerleme’ye bak.', v: 'ilerleme' },
+  hafta: { title: 'Haftan bitti', body: 'Haftalık özetin BigBos’ta: İlerleme’ye bak. Bugün tartıl ve belini ölç.', v: 'ilerleme' },
   ay: { title: 'Ay bitti', body: 'Aylık özetin BigBos’ta: İlerleme’ye bak.', v: 'ilerleme' },
   test: { title: 'BigBos Fitness', body: 'Deneme bildirimi: bildirimler çalışıyor 👍', v: 'bugun' },
 };
@@ -101,7 +102,7 @@ async function main() {
       const wait = p.when - Date.now();
       if (wait < -LATE_MS) { console.log(`"${p.s}" çok gecikti (${hm(p.when)}), atlandı.`); continue; }
       if (wait > 0) { console.log(`"${p.s}" için ${hm(p.when)} bekleniyor…`); await sleep(wait); }
-      await send(c, p.k, p.s);
+      await send(c, p.k, p.s, p.r);
     }
     return;
   }
@@ -113,14 +114,15 @@ async function main() {
   await send(c, k, m);
 }
 
-async function send(c, k, m) {
+async function send(c, k, m, r) {
   if (k !== 'test' && Array.isArray(c.t) && !c.t.includes(k)) { console.log(`"${k}" bildirimi uygulamada kapalı.`); return; }
-  if (!FALLBACK[m]) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
+  const fb = FALLBACK[m] || FALLBACK[k];
+  if (!fb) { console.log('Bilinmeyen bildirim türü: ' + m); return; }
   if (!c.sub || !c.sub.endpoint || !c.pub || !c.priv) { console.log('Kod eksik; uygulamadan yeniden kur.'); return; }
   webpush.setVapidDetails('https://krmtvk.github.io/BigBosFitness/v3/', c.pub, c.priv);
   try {
-    const r = await webpush.sendNotification(c.sub, JSON.stringify({ k, s: m, fb: FALLBACK[m] }), { TTL: 3 * 3600, urgency: 'normal' });
-    console.log(`"${m}" gönderildi (${r.statusCode}).`);
+    const res = await webpush.sendNotification(c.sub, JSON.stringify(Object.assign({ k, s: m, fb }, r ? { r } : {})), { TTL: 3 * 3600, urgency: 'normal' });
+    console.log(`"${m}" gönderildi (${res.statusCode}).`);
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) {
       console.log('::warning::Telefonun aboneliği artık geçerli değil. Uygulamada Ayarlar → Bildirimler’den yeniden kur ve yeni kodu BBF_PUSH olarak kaydet.');

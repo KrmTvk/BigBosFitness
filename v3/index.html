@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261213002918">
+<meta name="bbf-v" content="20261213011827">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -3022,7 +3022,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
   h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})})})();
 /* ---------- notifications from the app: web push on the home-screen copy, sent on schedule by GitHub ---------- */
 const onGH=/\.github\.io$/.test(location.hostname);
-const NTS=[['sabah','Sabah ve pazar','her gün 09:00 · pazar tartı hatırlatması ve 18:00 haftalık özet · ay sonu 21:00 aylık özet'],['antrenman','Antrenman','hafta içi 12:00 salon · hafta sonu 22:00 ev'],['fizik','Fizik tedavi','15:00 kısa tur · 20:00 bütün egzersizler ve buz']];
+const NTS=[['sabah','Haftalık ve aylık özet','pazar 18:00 haftalık özet ve tartı hatırlatması · ay sonu 21:00 aylık özet'],['antrenman','Antrenman','hafta içi 12:00 salon · her akşam 20:00, 21:00, 22:00 ve 23:00 ev; antrenmanı kaydedince ya da dinlenme günü seçince susar'],['fizik','Fizik tedavi','15:00 kısa tur · 20:00 bütün egzersizler ve buz']];
 let NT=LS('bbf-push')||{},ntLost=false,psT=null,psLast='';
 const PKEY=location.origin+'/__bbf_push_today';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -3076,16 +3076,16 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const rest={title:'Bugün dinlenme günü',body:'Hafif bir yürüyüş ya da esneme iyi gelir.',v:'bugun'},rp=done?recPlan():null,fin={title:'Bugünkü antrenman tamam 👏',body:rp?'Toparlanma: '+rp.short:'Su içmeyi ve esnemeyi unutma.',v:'bugun'};
  // noon on weekdays: the gym; a home day is done in the evening, so only say so
  const noon=done?fin:pk==='r'?rest:pk==='e'?{title:'Bugün ev antrenmanı',body:'Akşam evde '+evT,v:'ev'}:{title:'Antrenman zamanı 💪',body:pk==='s'?sal:'Bugün salon mu ev mi? '+sal,v:pk==='s'?'salon':'bugun'};
- // weekend evening: home by default, the gym if that was picked
- const eve=done?fin:pk==='r'?rest:pk==='s'?{title:'Antrenman zamanı 💪',body:sal,v:'salon'}:{title:'Ev antrenmanı zamanı',body:evT,v:'ev'};
+ // every evening 20:00–23:00, once an hour: the home workout; q = the phone keeps it quiet (workout saved or rest day)
+ const eve=done?Object.assign({q:1},fin):pk==='r'?Object.assign({q:1},rest):{title:'Ev antrenmanı zamanı',body:(pk==='s'?'Salona gidemediysen evde yap: ':'')+evT,v:'ev'};
  const IR=injLeft(),injT=IR.length?' Sakatlık egzersizleri: '+IR.map(I=>I.n).join(', ')+'.':'';
- const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+injT+(eveHome?' Ardından ev antrenmanı: '+evT+'.':'')+(rp?' Antrenman sonrası: '+rp.short:''),v:'fizik'}
-  :eveHome?{title:'Ev antrenmanı zamanı',body:evT+injT,v:'ev'}:IR.length?{title:'Sakatlık egzersizleri',body:IR.map(I=>I.n+' · '+I.ex.length+' hareket').join(', ')+'. Ağrı 10 üzerinden 3’ü geçmesin.',v:'fizik'}:rp?{title:'Toparlanma zamanı',body:rp.short,v:'bugun'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
+ const ptE=pt?{title:'Akşam fizik tedavisi',body:(n?`Bugün ${n} kez yaptın; yatmadan önce 15 dk buz iyi gelir.`:`Bütün egzersizler (${ptList().length} hareket), sonra 15 dk buz.`)+(ck?' Diz kontrolünü de doldur.':'')+injT+(rp?' Antrenman sonrası: '+rp.short:''),v:'fizik'}
+  :IR.length?{title:'Sakatlık egzersizleri',body:IR.map(I=>I.n+' · '+I.ex.length+' hareket').join(', ')+'. Ağrı 10 üzerinden 3’ü geçmesin.',v:'fizik'}:rp?{title:'Toparlanma zamanı',body:rp.short,v:'bugun'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'};
  const sun=new Date().getDay()===0?' Bugün pazar: tartıl ve belini ölç.':'';
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.'+sun,v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal+'.'+sun,v:'bugun'},
   hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
    const body=[W.length?`${W.length} antrenman (${[ns?ns+' salon':'',ne?ne+' ev':''].filter(Boolean).join(', ')})`:'Bu hafta antrenman yok',pt&&P.length?`fizik tedavi ${P.length} kez`:'',pa.length?'ortalama ağrı '+(pa.reduce((a,b)=>a+b,0)/pa.length).toLocaleString('tr-TR',{maximumFractionDigits:1})+'/10':'',(n=>n?n+' gün kaçırıldı':'')(wkMarks(monday(new Date())).filter(x=>x==='x').length)].filter(Boolean).join(' · ');
-   return {title:'Haftan bitti · '+(W.length>=g?'hedef tamam 👏':W.length+' / '+g+' gün'),body:body+'. Ayrıntılar İlerleme’de.',v:'ilerleme'}})(),
+   return {title:'Haftan bitti · '+(W.length>=g?'hedef tamam 👏':W.length+' / '+g+' gün'),body:body+'. Bugün tartıl ve belini ölç. Ayrıntılar İlerleme’de.',v:'ilerleme'}})(),
   ay:(()=>{const d=new Date(),tm=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);if(tm.getDate()!==1)return undefined;const s=monthSum(d.getFullYear(),d.getMonth());return {title:s.n+' özeti',body:ayPush(s),v:'ilerleme'}})(),
   ogle:pt?{title:'Kısa fizik tedavi turu',body:'5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme. Uzun süre oturduysan dizini aç.',v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'},
   antrenman:noon,aksam:eve,fizik:ptE}}}

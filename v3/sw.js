@@ -16,6 +16,11 @@ const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 self.addEventListener('push',e=>{let p={};try{p=e.data?e.data.json():{}}catch(x){}
  e.waitUntil((async()=>{let t=null;try{const c=await caches.open('push-bbf'),r=await c.match(PKEY);if(r)t=await r.json()}catch(x){}
   const m=(t&&t.d===day()&&t.m&&(t.m[p.s]||t.m[p.k]))||p.fb||{title:'BigBos Fitness',body:'Bugünkü programın hazır.',v:'bugun'};
-  await self.registration.showNotification(m.title||'BigBos Fitness',{body:m.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:'bbf-'+(p.s||p.k||'x'),data:{v:m.v||'bugun'}})})())});
+  // the home workout reminder comes every hour (20:00–23:00) under one tag, so a new one replaces the last
+  const tag='bbf-'+(p.k==='aksam'?'aksam':(p.s||p.k||'x')),o={body:m.body||'',icon:'icon-192.png',badge:'icon-192.png',tag,data:{v:m.v||'bugun'}};
+  if(p.k==='aksam'&&m.q){ // today's workout is saved or it is a rest day: stay quiet (a push must still show something, so show and close it)
+   await self.registration.showNotification(m.title||'BigBos Fitness',Object.assign(o,{silent:true}));
+   try{(await self.registration.getNotifications({tag})).forEach(n=>n.close())}catch(x){}return}
+  await self.registration.showNotification((p.r===3?'Son hatırlatma · ':'')+(m.title||'BigBos Fitness'),Object.assign(o,p.r?{renotify:true}:{}))})())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const v=(e.notification.data&&e.notification.data.v)||'bugun',url=new URL('./#'+v,self.registration.scope).href;
  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{const c=L.find(x=>x.url.startsWith(self.registration.scope));if(c){c.postMessage({go:v});return c.focus()}return self.clients.openWindow(url)}))});

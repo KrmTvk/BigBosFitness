@@ -5,9 +5,10 @@ name: BigBos bildirimleri
 # and each one waits inside the job until the exact minute of its messages (see PLAN in gonder.js).
 on:
   schedule:
-    - cron: '30 3 * * *'      # 06:30 başlar → 09:00 sabah, 12:00 hafta içi salon
+    - cron: '30 6 * * *'      # 09:30 başlar → 12:00 hafta içi salon
     - cron: '30 9 * * *'      # 12:30 başlar → 15:00 kısa fizik tedavi, 18:00 pazar haftalık özet
-    - cron: '15 14 * * *'     # 17:15 başlar → 20:00 fizik tedavisi ve buz, 21:00 ay sonu özeti, 22:00 hafta sonu ev
+    - cron: '15 14 * * *'     # 17:15 başlar → 20:00 fizik tedavisi ve ev antrenmanı, 21:00 ev antrenmanı ve ay sonu özeti
+    - cron: '30 16 * * *'     # 19:30 başlar → 22:00 ve 23:00 ev antrenmanı
     - cron: '23 3 1 * *'      # her ayın 1'i: zamanlayıcı kapanmasın diye
   push:
     branches: [main]
