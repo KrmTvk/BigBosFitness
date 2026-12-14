@@ -20,10 +20,12 @@ const PLAN = [
 ];
 // which messages each early run looks after (cron lines are UTC)
 const WINDOWS = {
-  '30 6 * * *': ['antrenman'],                       // starts 09:30 → 12:00 gym (weekdays)
-  '30 9 * * *': ['ogle', 'hafta'],                   // starts 12:30 → 15:00 short physio, 18:00 Sunday summary
-  '15 14 * * *': ['fizik', 'aksam', 'aksam2', 'ay'], // starts 17:15 → 20:00 physio and home workout, 21:00 home workout and month-end summary
-  '30 16 * * *': ['aksam3', 'aksam4'],               // starts 19:30 → 22:00 and 23:00 home workout
+  // each run starts 3.5 hours before its first message: GitHub has started runs up to 2h35m late
+  '30 5 * * *': ['antrenman'],                       // starts 08:30 → 12:00 gym (weekdays)
+  '30 8 * * *': ['ogle'],                            // starts 11:30 → 15:00 short physio
+  '30 11 * * *': ['hafta'],                          // starts 14:30 → 18:00 Sunday summary
+  '30 13 * * *': ['fizik', 'aksam', 'aksam2', 'ay'], // starts 16:30 → 20:00 physio and home workout, 21:00 home workout and month-end summary
+  '30 15 * * *': ['aksam3', 'aksam4'],               // starts 18:30 → 22:00 and 23:00 home workout
 };
 const LATE_MS = 150 * 60e3; // a message more than 2.5 hours late is skipped
 
