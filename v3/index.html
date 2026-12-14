@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261213011827">
+<meta name="bbf-v" content="20261215001308">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -376,6 +376,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div id="bWk"></div>
   <div class="tiles" id="bTiles"></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
+  <div class="card stc" id="bStp"></div>
   <div class="card cn" id="bNote" role="button" tabindex="0" aria-label="Koç notunu aç ya da kapat"></div>
   <div id="bNudge"></div>
   <div class="card tmr" id="bTmr" hidden></div>
@@ -879,6 +880,29 @@ html[data-theme=light] .injs h4.red{color:#c9362c}
 .tdt small{display:block;font-size:12.5px;color:var(--mut)}
 .tdt b{display:block;font-size:16px;line-height:1.3;margin:2px 0}
 .tdn>i{font-style:normal;color:var(--mut);font-size:20px}
+.stw{display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer}
+.stw>svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linejoin:round}
+.stb{flex:1;min-width:60px;height:14px;border-radius:7px;background:var(--s3);overflow:hidden}
+.stb i{display:block;height:100%;border-radius:7px;background:var(--ac);transition:width .4s}
+.stn{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.stbars{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:120px;margin:16px 0 10px;padding-bottom:18px}
+.stbars span{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%}
+.stbars b{display:block;width:100%;max-width:18px;border-radius:4px 4px 2px 2px;background:var(--s3)}
+.stbars span.ok b{background:var(--ac)}
+.stbars span.td b{outline:2px solid var(--ac);outline-offset:1px}
+.stbars em{position:absolute;bottom:-18px;font-style:normal;font-size:10.5px;color:var(--mut)}
+.stgl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--mut);opacity:.6;pointer-events:none;margin-bottom:18px}
+.stin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.stin select{height:44px;border-radius:12px;background:var(--s2);color:var(--ink);border:1px solid var(--s3);padding:0 10px;font:inherit}
+.stin .t{height:44px;min-width:0}
+.stin .btn{width:auto;min-width:0;min-height:44px;height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.stg button{min-width:44px}
+.stps{margin:14px 0 0;padding-left:22px;display:grid;gap:12px}
+.stps li{font-size:13.5px;line-height:1.55;color:var(--mut)}
+.stps li b{color:var(--ink)}
+.stps ul{margin:6px 0 0;padding-left:16px;display:grid;gap:6px}
+.stps code{font-size:12.5px;background:var(--s2);padding:1px 5px;border-radius:5px;color:var(--ink)}
+.cpy{display:inline-block;margin:2px 0;padding:6px 10px;border-radius:999px;background:var(--s2);color:var(--ac);font-size:12.5px;font-weight:600;min-height:32px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1574,7 +1598,7 @@ function ring(done,tot,label,ctr){const n=60,on=tot?Math.round(done/tot*n):0;let
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g>${a}</g><g class="lit">${b}</g></svg><div class="c"><div class="n">${ctr!=null?ctr:done}</div><span>${ctr!=null?label:'/ '+tot+' '+(label||'set')}</span></div>`}
 
 /* ---------- state ---------- */
-const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},inj:{},injLog:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
+const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},inj:{},injLog:{},steps:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),okD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 function sane(d){
  d.plan=d.plan.map(x=>['s','e','r','x'].includes(x)?x:'x');if(!isO(d.pick))d.pick={};
@@ -1592,7 +1616,7 @@ function sane(d){
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
  if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.pt))d.pt={};if(d.pt.xa!=null&&!Array.isArray(d.pt.xa))d.pt.xa=[];if(d.pt.ck!=null&&!isO(d.pt.ck))d.pt.ck={};if(!isO(d.ptc))d.ptc={};if(!d.set.p3){if(Array.isArray(d.prog)&&d.prog.length)d.progBk=d.prog;else if(!Array.isArray(d.progBk))d.progBk=JSON.parse(JSON.stringify(SALON5));d.prog=null;d.set.kn=1;d.set.p3=1}if(d.progBk!=null&&!(Array.isArray(d.progBk)&&d.progBk.length))delete d.progBk;d.pts=Array.isArray(d.pts)?d.pts.filter(x=>isO(x)&&okD(x.d)):[];if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
-const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
+const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.steps))d.steps={};for(const k of Object.keys(d.steps)){const v=d.steps[k],n=Math.round(+(isO(v)?v.n:v));if(!/^\d{4}-\d\d-\d\d$/.test(k)||!(n>=0&&n<=200000))delete d.steps[k];else d.steps[k]={n,s:isO(v)&&v.s==='e'?'e':'k',t:isO(v)&&+v.t||0}}if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
 let live=LS('bbf-live');if(!isO(live)||!isO(live.s)||!isO(live.e))live=null;
 let histN=10;
@@ -1630,7 +1654,7 @@ function renderTop(){
 /* ---------- water ---------- */
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z"/></svg>';
 const lit=ml=>(ml/1000).toLocaleString('tr-TR',{maximumFractionDigits:2});
-function renderWater(){const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
+function renderWater(){try{renderSteps()}catch(e){}const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
  $('wat').innerHTML=`${DROP}<span class="wt"><b>${lit(n*g)}</b> / ${lit(T*1000)} L</span><div class="wsg" style="--n:${tg}" aria-hidden="true">${Array.from({length:tg},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="wb" data-wa="-1" aria-label="Bir bardak çıkar">−</button><button class="wb p" data-wa="1" aria-label="Bir bardak su ekle">+</button>`}
 function setWater(n){const g=+D.set.wG||250,tg=Math.round((+D.set.wT||2)*1000/g),was=D.water[T0]||0;n=Math.max(0,Math.min(30,n));D.water[T0]=n;Object.keys(D.water).sort().slice(0,-60).forEach(k=>delete D.water[k]);save();renderWater();if($('bRec'))$('bRec').innerHTML=recHtml();pushSoon();if(was<tg&&n>=tg)toast('Günlük su hedefin tamam')}
 $('wat').addEventListener('click',e=>{const a=e.target.closest('[data-wa]'),i=e.target.closest('[data-wi]'),n=D.water[T0]||0;if(a)setWater(n+(+a.dataset.wa));else if(i){const v=+i.dataset.wi+1;setWater(v===n?v-1:v)}});
@@ -2544,6 +2568,76 @@ function injHome(){const A=INJ.filter(z=>injOn(z.id));if(!A.length)return '';con
  return `<button class="card ptb injb" data-goinj><span><small>Spor sakatlığı · ${esc(A.map(I=>I.n).join(', '))}</small><b>${ok?'Bugünkü egzersizler tamam ✓':`Bugün ${dn} / ${tot} egzersiz`}</b></span><span class="ptgo">${ok?'Bak':dn?'Devam':'Başla'}</span></button>`}
 function injLeft(){const L=(D.injLog||{})[T0]||{};return INJ.filter(I=>injOn(I.id)&&!(Array.isArray(L[I.id])&&L[I.id].filter(i=>i<I.ex.length).length>=I.ex.length))}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-goinj]'))return;show('fizik');try{history.replaceState(null,'','#fizik')}catch(x){}setTimeout(()=>{const el=$('ptInj');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},200)});
+/* ---------- step counter ---------- */
+const STF='bbf-adim.txt',STN='BigBos Adım',FOOT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5c1.6 0 2.5 1.9 2.5 4.3s-.9 4.2-2.4 4.2S6 10.2 6 7.8s.9-4.3 2.5-4.3zM6.4 14.5h4.2v1.6a2.1 2.1 0 0 1-4.2 0zM15.5 7.5c1.6 0 2.5 1.9 2.5 4.3s-.9 4.2-2.4 4.2-2.6-1.8-2.6-4.2.9-4.3 2.5-4.3zM13.4 18.5h4.2v1.6a2.1 2.1 0 0 1-4.2 0z"/></svg>';
+let stpWait=0;
+const stGoal=()=>{const g=Math.round(+D.set.stpG);return g>=1000&&g<=50000?g:8000};
+const stN=d=>{const v=(D.steps||{})[d];return v?v.n:null};
+const stF=n=>Math.round(n).toLocaleString('tr-TR');
+function stAvg(k){const v=[];for(let i=1;i<=k;i++){const n=stN(iso(addD(new Date(),-i)));if(n!=null)v.push(n)}const t=stN(T0);if(t!=null&&!v.length)v.push(t);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}
+function addD(d,k){const x=new Date(d);x.setDate(x.getDate()+k);return x}
+function stKm(n){const h=+((D.kc||{}).h)||175;return n*h*.00415/1000}
+function stKc(n){const kg=lastKg()||+((D.kc||{}).kg)||75;return Math.round(n*.0005*kg)}
+// "2026-12-15T21:30:00+03:00 8.234", "15 Ara 2026 21:30 8234 adım", "15.12.2026 8,234" → {d, n}
+const TRM={oca:1,ocak:1,şub:2,şubat:2,mar:3,mart:3,nis:4,nisan:4,may:5,mayıs:5,haz:6,haziran:6,tem:7,temmuz:7,ağu:8,ağustos:8,eyl:9,eylül:9,eki:10,ekim:10,kas:11,kasım:11,ara:12,aralık:12,jan:1,feb:2,apr:4,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function stParse(c){c=String(c||'').trim();if(!c)return null;let d=null,m;const p2=x=>String(x).padStart(2,'0');
+ if(m=c.match(/(\d{4})-(\d{2})-(\d{2})(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?/)){d=m[1]+'-'+m[2]+'-'+m[3];c=c.replace(m[0],' ')}
+ else if(m=c.match(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/)){d=m[3]+'-'+p2(m[2])+'-'+p2(m[1]);c=c.replace(m[0],' ')}
+ else if(m=c.toLocaleLowerCase('tr-TR').match(/\b(\d{1,2})\s+([a-zçğıöşü]{3,8})\.?\s+(\d{4})\b/)){const mo=TRM[m[2]]||TRM[m[2].slice(0,3)];if(mo){d=m[3]+'-'+p2(mo)+'-'+p2(m[1]);c=c.toLocaleLowerCase('tr-TR').replace(m[0],' ')}}
+ c=c.replace(/\b\d{1,2}:\d{2}(:\d{2})?\s*(öö|ös|am|pm|ÖÖ|ÖS|AM|PM)?/g,' ');
+ m=c.match(/(\d{1,3}(?:[.,   ]\d{3})+|\d+)(?:[.,]\d+)?/);if(!m)return null;const n=+m[1].replace(/[^\d]/g,'');
+ if(!(n>=0&&n<=200000))return null;return {d:d||T0,n}}
+function stepIn(f){if(!f||typeof f.content!=='string')return;const c=f.content.trim();if(!c||c===SY.stpC)return;const r=stParse(c);SY.stpC=c;try{LS(SK,SY)}catch(e){}
+ if(!r||r.d>T0)return;const o=(D.steps||{})[r.d];if(o&&o.n===r.n&&o.s==='k')return;D.steps[r.d]={n:r.n,s:'k',t:Date.now()};D.set.stpA=1;save();try{renderSteps();if($('stpSh'))stpSheet()}catch(e){}
+ if(stpWait&&Date.now()-stpWait<600000){stpWait=0;toast('Adımlar alındı · '+stF(r.n))}}
+function stRun(){if(!SY.gid){stpSheet();return}stpWait=Date.now();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(STN)}
+function renderSteps(){const el=$('bStp');if(!el)return;const n=stN(T0),g=stGoal(),v=(D.steps||{})[T0],pc=n==null?0:Math.min(100,Math.round(n/g*100));
+ el.innerHTML=`<div class="ch"><h3>Adım</h3><span>${n==null?'':n>=g?'hedef tamam':stF(g-n)+' kaldı'}</span></div>
+ <div class="stw" data-stp role="button" tabindex="0" aria-label="Adım ayrıntıları">${FOOT}<span class="wt"><b>${n==null?'—':stF(n)}</b> / ${stF(g)}</span><div class="stb" aria-hidden="true"><i style="width:${pc}%"></i></div>
+ <button class="wb${D.set.stpA&&SY.gid?'':' p'}" data-stpr aria-label="${D.set.stpA&&SY.gid?'Adımları şimdi al':'Adım ekle'}">${D.set.stpA&&SY.gid?'↻':'+'}</button></div>
+ <p class="stn">${n==null?(D.set.stpA?'Bugün henüz adım gelmedi. ↻ ile hemen al.':'Saatinden ve telefonundan otomatik almak için dokun.'):`${stKm(n).toLocaleString('tr-TR',{maximumFractionDigits:1})} km · ${stKc(n)} kcal · ${v&&v.s==='e'?'elle girildi':'saatten ve telefondan'}${v&&v.t?' · '+new Date(v.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}`}</p>`}
+function stBars(k){const g=stGoal(),L=[];for(let i=k-1;i>=0;i--){const d=iso(addD(new Date(),-i));L.push([d,stN(d)])}const mx=Math.max(g,...L.map(x=>x[1]||0))*1.08;
+ return `<div class="stbars" role="img" aria-label="Son ${k} günün adımları"><i class="stgl" style="bottom:${g/mx*100}%"></i>${L.map(([d,n])=>`<span class="${n==null?'nd':n>=g?'ok':''}${d===T0?' td':''}"><b style="height:${n==null?0:Math.max(2,n/mx*100)}%"></b><em>${['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][new Date(d+'T12:00').getDay()]}</em></span>`).join('')}</div>`}
+function stpSheet(){const n=stN(T0),g=stGoal(),a7=stAvg(7),a30=stAvg(30),auto=!!SY.gid,on=!!D.set.stpA;let hit=0;for(let i=1;i<=7;i++){const x=stN(iso(addD(new Date(),-i)));if(x!=null&&x>=g)hit++}
+ const h=`<div id="stpSh"><div class="eyb">Adımsayar</div><h2>${n==null?'Bugün kayıt yok':stF(n)+' adım'}</h2>
+ <p class="sm mut" style="margin:0">Hedef ${stF(g)}${n!=null?` · %${Math.round(n/g*100)} · ${stKm(n).toLocaleString('tr-TR',{maximumFractionDigits:1})} km · ${stKc(n)} kcal`:''}</p>
+ ${stBars(14)}
+ <p class="sm mut" style="margin:0 0 12px">${a7?`Son 7 gün ortalaması <b>${stF(a7)}</b>${a30&&a30!==a7?` · 30 gün <b>${stF(a30)}</b>`:''} · hedefe ulaştığın gün ${hit} / 7`:'Geçmiş günlerin burada birikir.'}</p>
+ ${auto?`<button class="btn" data-stpr2 style="width:100%">${on?'Adımları şimdi al':'Otomatik aktarımı kur'}</button>${on?'<button class="add" data-stpset style="justify-self:center">Kestirme kurulumunu göster</button>':''}`
+  :`<p class="sm mut" style="margin:0 0 10px">Saatinden ve telefonundan otomatik almak için önce Ayarlar → Cihazlar arası eşitleme ile GitHub’a bağlan.</p><button class="btn g" data-stpgh style="width:100%">Eşitlemeyi aç</button>`}
+ <h4 style="margin:18px 0 6px;font-size:14px">Elle gir</h4>
+ <div class="stin"><select id="stpD" aria-label="Gün"><option value="${T0}">Bugün</option><option value="${iso(addD(new Date(),-1))}">Dün</option></select><input class="t" id="stpI" type="number" inputmode="numeric" min="0" max="200000" placeholder="Adım sayısı" aria-label="Adım sayısı" value="${n!=null&&(D.steps[T0]||{}).s==='e'?n:''}"><button class="btn" data-stpsv>Kaydet</button></div>
+ <h4 style="margin:18px 0 6px;font-size:14px">Günlük hedef</h4>
+ <div class="tabs2 stg">${[6000,8000,10000,12000].map(x=>`<button data-stpg="${x}" aria-pressed="${x===g}">${stF(x)}</button>`).join('')}</div>
+ <p class="sm mut" style="margin:12px 0 0">Yürüyüş dizin için de iyidir; dizin ağrırsa hedefi düşür ve tempoyu yavaşlat.</p></div>`;
+ const wasOpen=!!$('stpSh');if(wasOpen){$('shb').innerHTML=h;return}
+ openSheet(h,ev=>{const t=ev.target;
+  if(t.closest('[data-stpr2]')){if(on)stRun();else{closeSheet();setTimeout(stpSetup,60)}return}
+  if(t.closest('[data-stpset]')){closeSheet();setTimeout(stpSetup,60);return}
+  if(t.closest('[data-stpgh]')){closeSheet();show('ayar');setTimeout(()=>{const c=$('ghCard');if(c){c.classList.add('op');c.scrollIntoView({block:'start',behavior:'smooth'})}},250);return}
+  const gb=t.closest('[data-stpg]');if(gb){D.set.stpG=+gb.dataset.stpg;save();renderSteps();stpSheet();return}
+  if(t.closest('[data-stpsv]')){const v=Math.round(+$('stpI').value),d=$('stpD').value;if(!(v>=0&&v<=200000)||$('stpI').value===''){$('stpI').focus();return}
+   const old=D.steps[d];D.steps[d]={n:v,s:'e',t:Date.now()};save();renderSteps();stpSheet();toast('Adım kaydedildi · '+stF(v),()=>{if(old)D.steps[d]=old;else delete D.steps[d];save();renderSteps();if($('stpSh'))stpSheet()})}})}
+function stpSetup(){const url='https://api.github.com/gists/'+(SY.gid||''),au='Bearer '+(SY.tok||''),cp=(k,l)=>`<button class="cpy" data-cp="${k}">${l}</button>`;
+ openSheet(`<div class="eyb">Adımsayar · bir kerelik kurulum</div><h2>Saatinden ve telefondan otomatik al</h2>
+ <p class="sm mut" style="margin:0">Apple, web uygulamalarının Sağlık verisine doğrudan erişmesine izin vermiyor. iPhone’daki <b>Kestirmeler</b> uygulaması saatinin ve telefonunun adımlarını Sağlık’taki gibi birleştirip BigBos’a gönderir. Bir kere kurman yeterli, yaklaşık 3 dakika sürer.</p>
+ <ol class="stps">
+ <li><b>Kestirmeyi oluştur.</b> Kestirmeler’i aç → sağ üstte <b>+</b> → adını <b>${STN}</b> yap. ${cp('n','Adı kopyala')}</li>
+ <li><b>Adımları bul.</b> Eylem ekle: <b>Sağlık Örneklerini Bul</b> (Find Health Samples). Tür: <b>Adımlar</b> · Başlangıç Tarihi: <b>bugün</b> · Grupla: <b>Gün</b>. Böylece saat ve telefon iki kere sayılmaz.</li>
+ <li><b>BigBos’a gönder.</b> Eylem ekle: <b>URL’nin İçeriğini Al</b> (Get Contents of URL).
+  <ul><li>URL: ${cp('u','URL’yi kopyala')}</li>
+  <li>Yöntem: <b>PATCH</b></li>
+  <li>Başlıklar → yeni başlık: anahtar <code>Authorization</code> ${cp('h','Anahtarı kopyala')}, değer ${cp('a','Değeri kopyala')}</li>
+  <li>İstek Gövdesi: <b>JSON</b> → yeni alan <b>Sözlük</b> <code>files</code> ${cp('f','kopyala')} → içine <b>Sözlük</b> <code>${STF}</code> ${cp('t','kopyala')} → içine <b>Metin</b> <code>content</code> ${cp('c','kopyala')}. Değerine <b>Geçerli Tarih</b> ve <b>Sağlık Örnekleri</b> değişkenlerini aralarında boşlukla koy.</li></ul></li>
+ <li><b>Bir kere çalıştır.</b> Kestirmeyi çalıştır, Sağlık izin sorunca <b>Adımlar</b>’a izin ver, sonra BigBos’a dön. Adımların Bugün’de görünür. <button class="cpy" data-stck>Geldi mi? Kontrol et</button> <span class="sm" id="stckR"></span></li>
+ <li><b>Otomatik yap.</b> Kestirmeler → <b>Otomasyon</b> → <b>+</b> → <b>Günün Saati</b> → <b>23:55</b>, <b>Her Gün</b> → <b>Hemen Çalıştır</b> → ${STN}. İstersen 12:00 ve 18:00 için de ekle. Gün içinde Bugün’deki <b>↻</b> düğmesi de adımları hemen alır.</li></ol>
+ <p class="sm mut" style="margin:8px 0 0">Değeri kopyala düğmesi GitHub anahtarını kopyalar. Bu anahtar yalnızca kendi telefonundaki kestirmede durmalı, kimseyle paylaşma. Adımlar senin GitHub hesabındaki gizli eşitleme dosyasına yazılır.</p>`,
+ ev=>{const b=ev.target.closest('[data-cp]');if(b){const v={n:STN,u:url,h:'Authorization',a:au,f:'files',t:STF,c:'content'}[b.dataset.cp];try{navigator.clipboard.writeText(v).then(()=>toast('Kopyalandı'),()=>toast('Kopyalanamadı'))}catch(e){toast('Kopyalanamadı')}return}
+  if(ev.target.closest('[data-stck]')){const r=$('stckR');if(r)r.textContent='bakılıyor…';SY.stpC='';syncNow();setTimeout(()=>{const n=stN(T0),v=(D.steps||{})[T0];if(r)r.textContent=D.set.stpA&&v&&v.s==='k'?'✓ geldi: '+stF(n)+' adım':'henüz gelmedi; kestirmeyi bir kez çalıştırdın mı?'},5000)}})}
+document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
+ if(e.target.closest('[data-stpr]')){e.stopPropagation();if(D.set.stpA&&SY.gid)stRun();else stpSheet();return}
+ if(e.target.closest('[data-stp]'))stpSheet()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-stp]')){e.preventDefault();stpSheet()}});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
@@ -3084,7 +3178,7 @@ function pushTexts(){const nm=(D.set.name||'').trim(),hi='Günaydın'+(nm?' '+nm
  const sun=new Date().getDay()===0?' Bugün pazar: tartıl ve belini ölç.':'';
  return {d:T0,m:{sabah:pt?{title:hi,body:(ck?'Diz kontrolünü doldur, sonra ':'')+'5 dakikalık hareket turu: ön bacak kasma, topuk kaydırma, dizi düzleştirme.'+sun,v:'fizik'}:{title:hi,body:'Bugün salon mu ev mi? '+sal+'.'+sun,v:'bugun'},
   hafta:(()=>{const wk=iso(monday(new Date())),W=D.ses.filter(x=>x.d>=wk&&x.t!=='k'),P=D.pts.filter(x=>x.d>=wk),pa=P.filter(x=>x.pa!=null).map(x=>+x.pa),g=wkGoal(),ns=W.filter(x=>x.t==='s').length,ne=W.filter(x=>x.t==='e').length;
-   const body=[W.length?`${W.length} antrenman (${[ns?ns+' salon':'',ne?ne+' ev':''].filter(Boolean).join(', ')})`:'Bu hafta antrenman yok',pt&&P.length?`fizik tedavi ${P.length} kez`:'',pa.length?'ortalama ağrı '+(pa.reduce((a,b)=>a+b,0)/pa.length).toLocaleString('tr-TR',{maximumFractionDigits:1})+'/10':'',(n=>n?n+' gün kaçırıldı':'')(wkMarks(monday(new Date())).filter(x=>x==='x').length)].filter(Boolean).join(' · ');
+   const body=[W.length?`${W.length} antrenman (${[ns?ns+' salon':'',ne?ne+' ev':''].filter(Boolean).join(', ')})`:'Bu hafta antrenman yok',pt&&P.length?`fizik tedavi ${P.length} kez`:'',(a=>a?'günde ort. '+a.toLocaleString('tr-TR')+' adım':'')(stAvg(7)),pa.length?'ortalama ağrı '+(pa.reduce((a,b)=>a+b,0)/pa.length).toLocaleString('tr-TR',{maximumFractionDigits:1})+'/10':'',(n=>n?n+' gün kaçırıldı':'')(wkMarks(monday(new Date())).filter(x=>x==='x').length)].filter(Boolean).join(' · ');
    return {title:'Haftan bitti · '+(W.length>=g?'hedef tamam 👏':W.length+' / '+g+' gün'),body:body+'. Bugün tartıl ve belini ölç. Ayrıntılar İlerleme’de.',v:'ilerleme'}})(),
   ay:(()=>{const d=new Date(),tm=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);if(tm.getDate()!==1)return undefined;const s=monthSum(d.getFullYear(),d.getMonth());return {title:s.n+' özeti',body:ayPush(s),v:'ilerleme'}})(),
   ogle:pt?{title:'Kısa fizik tedavi turu',body:'5 dakika: ön bacak kasma, topuk kaydırma, dizi düzleştirme. Uzun süre oturduysan dizini aç.',v:'fizik'}:{title:'Su içtin mi?',body:`Bugün ${lit(w)} / ${lit(T*1000)} L`,v:'bugun'},
@@ -3127,6 +3221,7 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' 
 Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
 Son 7 gün antrenmanla yakılan (tahmini): ${kcN(burnSum(7).kcal)} kcal
 Kaçırılan günler: ${gerCtx()}
+Adım: bugün ${stN(T0)==null?'kayıt yok':stN(T0)}, son 7 gün ortalaması ${stAvg(7)||'kayıt yok'} (hedef ${stGoal()})
 Takipteki spor sakatlıkları: ${INJ.filter(z=>injOn(z.id)).map(z=>z.n+' ('+D.inj[z.id]+'’den beri)').join(', ')||'yok'}
 Kalori hedefi: ${(()=>{const r=D.kc&&D.kc.age?kcCalc(Object.assign({kg:lastKg()},D.kc)):null;return r?`${kcN(r.tgt)} kcal/gün (harcama ${kcN(r.tdee)}, açık ${kcN(r.def)}, protein ${r.prot} g${r.lose?', hedef kilo '+fmtK(r.g):''})`:'hesaplanmadı'})()}
 Sakatlık: ${!kneeOn()&&retLeft()?`DİZ DÖNÜŞ DÖNEMİ (${retLeft()} gün kaldı): diz koruması yeni kapandı; bacak hareketlerini hafif ağırlıkla ve az setle öner, ağrı ya da şişlikte korumayı yeniden açmasını söyle. `:''}${kneeOn()?`DİZ KORUMASI AÇIK (${kneeSide()}): uygulama salon programındaki alt vücut hareketlerini (squat, lunge, deadlift, hip thrust, köprü, baldır) gizliyor ve Alt Vücut gününü kilitliyor; bacak çalışması Fizik Tedavi bölümünde. Salon ya da ev için bu hareketleri önerme; yere inip kalkma, sehpaya diz koyma ve öne eğilme gereken hareketlerde dizlik öner. ${ptCkTxt()} `:''}${ptOn()?`${kneeSide()}: ${D.pt.dx}${ptWeek()?', '+ptWeek()+'. hafta':''}, fizik tedavi ${PTPH[ptPh()].n} (${PTPH[ptPh()].t}); son ağrı ${(D.pts.filter(p=>p.pa!=null).pop()||{}).pa??'?'}/10. Dizi zorlayan hareketleri (derin squat, lunge, zıplama, dönme) bu aşamada önerme.`:(kneeOn()?'':'yok')}
@@ -3405,7 +3500,7 @@ $('aiDel').onclick=()=>{const v=aiCfg.pv||aiCfg.p;aiCfg=Object.assign({},aiCfg,v
 /* ---------- sync through the user's own GitHub (secret gist) ---------- */
 function gh(p,o){o=o||{};return fetch(p.startsWith('http')?p:'https://api.github.com'+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok},o.body?{'Content-Type':'application/json'}:{})})).then(async r=>{if(!r.ok){const e=new Error('gh '+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()})}
 async function ghFind(){for(let p=1;p<=5;p++){const L=await gh('/gists?per_page=100&page='+p);const g=L.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(L.length<100)break}return null}
-async function ghRead(){const g=await gh('/gists/'+SY.gid),f=g.files&&g.files[GF];if(!f)return null;let c=f.content;if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url,{cache:'no-store'});c=await r.text()}try{return JSON.parse(c)}catch(e){return null}}
+async function ghRead(){const g=await gh('/gists/'+SY.gid),f=g.files&&g.files[GF];try{stepIn(g.files&&g.files[STF])}catch(e){}if(!f)return null;let c=f.content;if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url,{cache:'no-store'});c=await r.text()}try{return JSON.parse(c)}catch(e){return null}}
 async function ghWrite(){const ts=D.ts,body=JSON.stringify({files:{[GF]:{content:JSON.stringify(D)}}});await gh('/gists/'+SY.gid,{method:'PATCH',body,keepalive:body.length<60000});SY.last=ts;SY.at=Date.now();delete SY.force;LS(SK,SY)}
 function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'?a:((a.ts||0)>=(b.ts||0)?a:b),O=B===a?b:a,M=norm(JSON.parse(JSON.stringify(B)));
  const W=Math.max(a.wipe||0,b.wipe||0),fresh=X=>(X.wipe||0)>=W,del=new Set([...a.del,...b.del].map(String));M.del=[...del].slice(-3000);M.wipe=W;
@@ -3413,7 +3508,7 @@ function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'
  M.ses=[...seen.values()].sort((x,y)=>(x.at||x.id||0)-(y.at||y.id||0));
  const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{mk.set(x.d,Object.assign({},x,mk.get(x.d)||{}))}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
  M.pick=Object.assign({},O.pick,B.pick);M.ptc=Object.assign({},O.ptc,B.ptc);M.exn=Object.assign({},O.exn,B.exn);{const pm=new Map();[B,O].forEach(X=>(X.pts||[]).forEach(x=>{if(!pm.has(String(x.id)))pm.set(String(x.id),x)}));M.pts=[...pm.values()].sort((x,y)=>(x.at||0)-(y.at||0))}for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
- M.bg=[...new Set([...B.bg,...O.bg])];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
+ M.bg=[...new Set([...B.bg,...O.bg])];M.steps=Object.assign({},O.steps);for(const d in B.steps)if(!M.steps[d]||(B.steps[d].t||0)>=(M.steps[d].t||0))M.steps[d]=B.steps[d];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
 function ghUI(msg,bad){const c=$('ghCard');if(!c)return;const on=!!SY.gid;$('ghOff').hidden=on;$('ghOn').hidden=!on;$('ghSt').textContent=on?(bad?'sorun var':'açık'):'';
  if(on)$('ghInfo').textContent=msg||((SY.user?SY.user+' hesabına bağlı. ':'')+(SY.at?'Son eşitleme: '+new Date(SY.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz eşitlenmedi.'));
  if(!dbDoc)$('sync').textContent=on?'Kayıtların bu cihazda ve GitHub hesabında.':'Kayıtların bu cihazda.'}
@@ -3441,7 +3536,7 @@ $('ghNow').onclick=()=>{ghUI('Eşitleniyor…');syncNow()};
 $('ghOut').onclick=()=>{const b=$('ghOut');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Emin misin?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Bağlantıyı kes'},4000);return}
  SY={};LS(SK,SY);b.classList.remove('arm');b.textContent='Bağlantıyı kes';ghUI();toast('Eşitleme kapatıldı; kayıtların bu cihazda duruyor')};
 if(!(window.claude&&claude.use)){$('ghCard').hidden=false;ghUI();if(SY.gid)syncNow()}
-document.addEventListener('visibilitychange',()=>{if(!SY.gid)return;if(document.visibilityState==='visible'){if(Date.now()-(SY.at||0)>20000)syncNow()}else if((D.ts||0)>(SY.last||0)){clearTimeout(syT);syncNow()}});
+document.addEventListener('visibilitychange',()=>{if(!SY.gid)return;if(document.visibilityState==='visible'){if(Date.now()-(SY.at||0)>20000||Date.now()-stpWait<600000){syncNow();if(Date.now()-stpWait<600000)setTimeout(()=>{syncNow()},6000)}}else if((D.ts||0)>(SY.last||0)){clearTimeout(syT);syncNow()}});
 window.addEventListener('online',()=>{if(SY.gid)syncNow()});
 
 /* ---------- voice commands through the browser's own speech recognition ---------- */
