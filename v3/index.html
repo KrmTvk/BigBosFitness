@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261215151341">
+<meta name="bbf-v" content="20261215151936">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -1107,7 +1107,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <div class="set"><span>Titreşim<small>Destekleyen telefonlarda</small></span><button class="tgl" role="switch" data-k="vib" aria-label="Titreşim"></button></div>
    <div class="set"><span>Haftalık kardiyo hedefi</span><select id="kH" aria-label="Haftalık kardiyo hedefi"></select></div>
    <div class="set"><span>Zorluk seviyeleri<small id="zlS"></small></span><button class="btn g sm" data-zled>Düzenle</button></div>
-   <div class="set"><span>Sesli koç<small>Eller serbest modda tekrarları sayar, setleri söyler</small></span><button class="tgl" role="switch" data-k="voice" aria-label="Sesli koç"></button></div>
+   <div class="set"><span>Sesli koç<small>Antrenmanda seti, dinlenmeyi ve sıradaki hareketi söyler; kamerayla sayarken tekrarları sayar</small></span><button class="tgl" role="switch" data-k="voice" aria-label="Sesli koç"></button></div>
    <div class="set"><span>Ekran açık kalsın<small>Uygulama açıkken telefon kararmaz</small></span><button class="tgl" role="switch" data-k="awake" aria-label="Ekran açık kalsın"></button></div>
    <div class="set"><span>Tekrar temposu<small>Eller serbest modda iki tekrar arası</small></span><select id="tmp" aria-label="Tekrar temposu"></select></div>
    <div class="set"><span>Sonraki harekete kaydır<small>Bir hareketin setleri bitince</small></span><button class="tgl" role="switch" data-k="auto" aria-label="Sonraki harekete kaydır"></button></div>
@@ -1711,7 +1711,7 @@ $('wat').addEventListener('click',e=>{const a=e.target.closest('[data-wa]'),i=e.
 /* ---------- rest timer ---------- */
 let rEnd=0,rDur=1,rTick=null,actx=null;
 function beep(){try{if(+D.set.vib&&navigator.vibrate)navigator.vibrate([200,80,200])}catch(e){}if(!+D.set.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+t+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.2)})}catch(e){}}
-function startRest(sec,label){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rDur=sec;rEnd=Date.now()+sec*1000;$('rL').textContent=label||'Dinlen';svR();$('rest').classList.remove('end');$('rest').classList.add('on');document.body.classList.add('resting');clearInterval(rTick);rTick=setInterval(tick,250);tick()}
+function startRest(sec,label){try{coRest(sec)}catch(e){}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rDur=sec;rEnd=Date.now()+sec*1000;$('rL').textContent=label||'Dinlen';svR();$('rest').classList.remove('end');$('rest').classList.add('on');document.body.classList.add('resting');clearInterval(rTick);rTick=setInterval(tick,250);tick()}
 function svR(){LS('bbf-rest',rTick||rEnd>Date.now()?{e:rEnd,d:rDur,l:$('rL').textContent}:null)}
 function hideRest(){$('rest').classList.remove('on');document.body.classList.remove('resting')}
 function tick(){const l=(rEnd-Date.now())/1000;$('rT').textContent=mmss(l);$('rPb').style.transform=`scaleX(${Math.max(0,Math.min(1,l/rDur))})`;if(l<=0){clearInterval(rTick);rTick=null;LS('bbf-rest',null);$('rest').classList.add('end');$('rL').textContent='Hazırsın. Sıradaki set.';beep();setTimeout(()=>{if(!rTick)hideRest()},4000)}}
@@ -1979,7 +1979,7 @@ document.addEventListener('click',e=>{
   D.ses.push(Object.assign({id:Date.now(),t:'e',d:T0,at:Date.now(),min:st.start?Math.max(1,Math.round((Date.now()-st.start)/60000)):0,title:(p.x.every(x=>TW[x[0]]&&TW[x[0]].bw)?'Ev · ':'Power Twister · ')+p.n,ex,zr:zr(),note:(st.note||'').trim()},wPair(st)));
   save();delete live.e[p.id];saveLive();finished('Antrenman kaydedildi',D.ses[D.ses.length-1].id)}
 });
-function finished(m,id){const nb=checkBadges();$('rSkip').click();toast(m);renderAll();scrollTo({top:0,behavior:'smooth'});
+function finished(m,id){try{coFin(id)}catch(e){}const nb=checkBadges();$('rSkip').click();toast(m);renderAll();scrollTo({top:0,behavior:'smooth'});
  const S=D.ses.find(x=>x.id===id);
  if(S){rpeId=id;const n=S.ex.reduce((a,x)=>a+x.sets.length,0),vol=S.ex.reduce((a,x)=>a+x.sets.reduce((b,y)=>b+num(y.w)*num(y.r),0),0),lv=S.ex.filter(x=>x.bs||x.lvl).map(x=>+(x.bs||x.lvl)),third=S.t==='s'?[Math.round(vol).toLocaleString('tr-TR'),'kg toplam']:[lv.length?Math.round(lv.reduce((a,b)=>a+b,0)/lv.length):'—',S.ex.some(x=>x.bs)?'basınç':'ort. kademe'];
   openSheet(`<div class="eyb">Antrenman kaydedildi</div><h2>Harika iş${D.set.name?', '+esc(D.set.name):''}!</h2><div class="sum"><div><div class="n">${S.min||'—'}</div><span>dakika</span></div><div><div class="n">${n}</div><span>set</span></div><div><div class="n">${third[0]}</div><span>${third[1]}</span></div></div>${S.pr&&S.pr.length?`<div class="prl">Yeni rekor: ${esc(S.pr.join(', '))}</div>`:''}${cmpLine(S)}${burnHtml(S)}
@@ -2871,6 +2871,29 @@ document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
  if(e.target.closest('[data-fdkc]')){show('ilerleme');setTimeout(()=>{const c=$('kcCard');if(c){if(!c.classList.contains('op')){const h=c.querySelector('.ch');if(h)fTog(h)}c.scrollIntoView({block:'start',behavior:'smooth'})}},250);return}
  if(e.target.closest('[data-fd]'))fdSheet()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-fd]')){e.preventDefault();fdSheet()}});
+/* ---------- voice coach in normal workouts ---------- */
+let coCur='',coTm=null,coHalf='';
+const coOn=()=>+D.set.voice&&!HF;
+function coSel(){const sv=$('v-salon'),ev=$('v-ev');return sv&&!sv.hidden?'#sEx':ev&&!ev.hidden?'#eEx':''}
+function coNext(){const sel=coSel();if(!sel)return null;const c=document.querySelector(sel+' .ex.cur')||[...document.querySelectorAll(sel+' .ex')].find(a=>a.querySelector('.zc:not(.on)'));if(!c)return null;
+ const ch=c.querySelector('.zc.nx')||c.querySelector('.zc:not(.on)');if(!ch)return null;const inp=ch.querySelector('.zi'),w=c.querySelector('[data-zw]'),b=ch.querySelector('.zt b'),sd=ch.querySelector('.zt small');
+ return {name:((c.querySelector('h3')||{}).textContent||'').trim(),no:b?b.textContent.trim():String(+ch.dataset.i+1),side:sd?sd.textContent.trim().toLocaleLowerCase('tr-TR'):'',reps:(inp&&(inp.value||inp.placeholder))||'',sec:!!ch.querySelector('.zu'),kg:w?num(w.value):0}}
+function coPhrase(x){if(!x)return '';return `${x.name}, ${x.no}. set${x.side?' '+x.side:''}: ${x.reps?x.reps+(x.sec?' saniye':' tekrar'):''}${x.kg>0?', '+String(x.kg).replace('.',' virgül ')+' kilo':''}.`}
+function coProg(){const sel=coSel();if(!sel)return [0,0];return [document.querySelectorAll(sel+' .zc.on').length,document.querySelectorAll(sel+' .zc').length]}
+function coRest(sec){if(!coOn())return;say('Set tamam.',true);const prev=coCur;clearInterval(coTm);
+ setTimeout(()=>{if(!coOn())return;const nx=coNext(),[d,t]=coProg(),key=T0+coSel();let m='';
+  if(!nx)m='Bütün setler bitti. Antrenmanı bitirmeyi unutma.';
+  else{if(prev&&nx.name!==prev)m+=`${prev} bitti. Sıradaki hareket ${nx.name}. `;if(t&&d/t>=.5&&d/t<1&&coHalf!==key){coHalf=key;m+='Yarıyı geçtin, böyle devam. '}m+=`${sec} saniye dinlen.`}
+  coCur=nx?nx.name:'';say(m);if(!nx)return;
+  const said=new Set();coTm=setInterval(()=>{const l=Math.ceil((rEnd-Date.now())/1000),on=document.body.classList.contains('resting');
+   if(!on||l<=0){clearInterval(coTm);if(coOn()&&!said.has('go'))say('Hazır. '+coPhrase(coNext()),true);return}
+   if(l===10&&sec>15&&!said.has(10)){said.add(10);say('On saniye')}
+   if(l<=3&&l>=1&&!said.has(l)){said.add(l);say(String(l),true)}},250)},80)}
+function coFin(id){if(!+D.set.voice||HF)return;clearInterval(coTm);coCur='';const S=(D.ses||[]).find(x=>x.id===id);if(!S)return;
+ const n=(S.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0);say(`Antrenman bitti. ${n} set${S.min?', '+S.min+' dakika':''}. Eline sağlık.`,true)}
+// camera rep counter: the count, and a short cue when the form slipped
+const CAMS={valg:'dizleri dışa it',lean:'göğsün dik',deep:'fazla derin',elbow:'dirseğin sabit',high:'omuz hizasında kal',sag:'kalçanı kaldır',fast:'daha yavaş'};
+window.camSay=(n,iss,tg)=>{if(!+D.set.voice)return;say(String(n)+(iss&&iss.length?', '+iss.map(x=>CAMS[x]).filter(Boolean).join(', '):'')+(tg&&n===tg?'. Hedef tamam.':''),true)};
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
