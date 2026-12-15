@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261215150453">
+<meta name="bbf-v" content="20261215151341">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -377,6 +377,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
   <div class="tiles" id="bTiles"></div>
   <div class="card" id="bWat"><div class="ch"><h3>Su</h3><span id="watS"></span></div><div class="wat" id="wat"></div></div>
   <div class="card stc" id="bStp"></div>
+  <div class="card" id="bFood"></div>
   <div class="card cn" id="bNote" role="button" tabindex="0" aria-label="Koç notunu aç ya da kapat"></div>
   <div id="bNudge"></div>
   <div class="card tmr" id="bTmr" hidden></div>
@@ -922,6 +923,36 @@ body.camon{overflow:hidden}
 .camf.bad{background:rgba(201,54,44,.82)}
 .cambt{position:relative;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px)}
 .cambt .btn.g{background:rgba(255,255,255,.16);color:#fff}
+.fdw{display:grid;gap:10px;margin-top:10px;cursor:pointer}
+.fdb{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;gap:10px}
+.fdb .wt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdbt{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:12px}
+.fdbt .btn,.fdbt3 .btn{min-height:46px;font-size:15px}
+.fdbt .btn svg,.fdbt3 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fdbt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+#bFood .lnk2{margin-top:10px;display:inline-block}
+.fdl{display:grid;margin-top:12px}
+.fdi{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%;background:none;color:inherit;font:inherit}
+.fdi:first-child{border-top:0}
+.fdi>span{flex:1;min-width:0}
+.fdi b{display:block;font-size:14.5px;font-weight:600}
+.fdi small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.fdi>i{font-style:normal;color:var(--mut)}
+.camic.sm2{width:36px;height:36px;font-size:15px;background:var(--s2);color:var(--mut)}
+.fdr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fdr button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13.5px}
+.fdg{display:flex;align-items:center;gap:10px;margin-top:16px}
+.fdg .t{height:52px;font-size:22px;font-weight:700;max-width:150px}
+.fdcalc{font-size:16px;font-weight:600;margin:14px 0}
+.fdq,.fdsf{display:grid;gap:8px;margin:14px 0}
+.fdsf{grid-template-columns:minmax(0,1fr) auto}
+.fdsf .btn{width:auto;min-height:44px;padding:0 18px}
+.fdq .t,.fdsf .t{height:46px}
+.scan .scfr{position:absolute;left:10%;right:10%;top:calc(50% - 22.5vw);height:45vw;max-height:40vh;border:3px solid #9be15d;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scan .camf{margin-top:auto}
+.scm{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 14px)}
+.scm .t{height:46px;background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.scm .btn{width:auto;min-height:46px;padding:0 18px}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1617,7 +1648,7 @@ function ring(done,tot,label,ctr){const n=60,on=tot?Math.round(done/tot*n):0;let
  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g>${a}</g><g class="lit">${b}</g></svg><div class="c"><div class="n">${ctr!=null?ctr:done}</div><span>${ctr!=null?label:'/ '+tot+' '+(label||'set')}</span></div>`}
 
 /* ---------- state ---------- */
-const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},inj:{},injLog:{},steps:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
+const BASE={v:1,ts:0,plan:['s','s','s','s','s','e','e'],evp:'o',lvl:{},lvlT:0,feel:{},bg:[],water:{},prog:null,evps:null,note:{},tr:{},del:[],wipe:0,ses:[],meas:[],prof:{db:'',inj:'',goal:''},base:{},inj:{},injLog:{},steps:{},food:{},flib:{},set:{rS:90,rE:60,snd:1,vib:1,auto:1,ac:'lime',fs:'m',ph:'bw',name:'',kH:150,rpe:0,voice:1,awake:1,zr:1,zl:null,tmp:2500,anO:1,wT:2,wG:250}};
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),okD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 function sane(d){
  d.plan=d.plan.map(x=>['s','e','r','x'].includes(x)?x:'x');if(!isO(d.pick))d.pick={};
@@ -1635,7 +1666,7 @@ function sane(d){
    x.x=x.x.filter(e=>Array.isArray(e)&&TW[e[0]]).map(e=>{if(!(+e[1]>0))e[1]=1;if(!(+e[2]>0))e[2]=3;if(!(+e[3]>0))e[3]=12;return e});return x}).filter(x=>x.x.length):[];d.evps=p.length?p:null}
  if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.pt))d.pt={};if(d.pt.xa!=null&&!Array.isArray(d.pt.xa))d.pt.xa=[];if(d.pt.ck!=null&&!isO(d.pt.ck))d.pt.ck={};if(!isO(d.ptc))d.ptc={};if(!d.set.p3){if(Array.isArray(d.prog)&&d.prog.length)d.progBk=d.prog;else if(!Array.isArray(d.progBk))d.progBk=JSON.parse(JSON.stringify(SALON5));d.prog=null;d.set.kn=1;d.set.p3=1}if(d.progBk!=null&&!(Array.isArray(d.progBk)&&d.progBk.length))delete d.progBk;d.pts=Array.isArray(d.pts)?d.pts.filter(x=>isO(x)&&okD(x.d)):[];if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
-const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.steps))d.steps={};for(const k of Object.keys(d.steps)){const v=d.steps[k],n=Math.round(+(isO(v)?v.n:v));if(!/^\d{4}-\d\d-\d\d$/.test(k)||!(n>=0&&n<=200000))delete d.steps[k];else d.steps[k]={n,s:isO(v)&&v.s==='e'?'e':'k',t:isO(v)&&+v.t||0}}if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
+const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.steps))d.steps={};for(const k of Object.keys(d.steps)){const v=d.steps[k],n=Math.round(+(isO(v)?v.n:v));if(!/^\d{4}-\d\d-\d\d$/.test(k)||!(n>=0&&n<=200000))delete d.steps[k];else d.steps[k]={n,s:isO(v)&&v.s==='e'?'e':'k',t:isO(v)&&+v.t||0}}if(!isO(d.food))d.food={};for(const k of Object.keys(d.food)){const v=d.food[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!isO(v)||!Array.isArray(v.x)){delete d.food[k];continue}v.u=+v.u||0;v.x=v.x.filter(i=>isO(i)&&+i.k>=0&&+i.k<10000).map(i=>({n:String(i.n||'Yiyecek').slice(0,80),k:Math.round(+i.k),p:Math.round((+i.p||0)*10)/10,g:+i.g>0?Math.round(+i.g):0,t:+i.t||0,bc:i.bc?String(i.bc).slice(0,20):''}))}if(!isO(d.flib))d.flib={};if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
 let D=norm(LS('bbf'));
 let live=LS('bbf-live');if(!isO(live)||!isO(live.s)||!isO(live.e))live=null;
 let histN=10;
@@ -1673,7 +1704,7 @@ function renderTop(){
 /* ---------- water ---------- */
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z"/></svg>';
 const lit=ml=>(ml/1000).toLocaleString('tr-TR',{maximumFractionDigits:2});
-function renderWater(){try{renderSteps()}catch(e){}const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
+function renderWater(){try{renderSteps()}catch(e){}try{renderFood()}catch(e){}const g=+D.set.wG||250,T=+D.set.wT||2,n=D.water[T0]||0,tg=Math.max(1,Math.round(T*1000/g));if($('watS'))$('watS').textContent=n>=tg?'hedef tamam':(tg-n)+' bardak kaldı';
  $('wat').innerHTML=`${DROP}<span class="wt"><b>${lit(n*g)}</b> / ${lit(T*1000)} L</span><div class="wsg" style="--n:${tg}" aria-hidden="true">${Array.from({length:tg},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="wb" data-wa="-1" aria-label="Bir bardak çıkar">−</button><button class="wb p" data-wa="1" aria-label="Bir bardak su ekle">+</button>`}
 function setWater(n){const g=+D.set.wG||250,tg=Math.round((+D.set.wT||2)*1000/g),was=D.water[T0]||0;n=Math.max(0,Math.min(30,n));D.water[T0]=n;Object.keys(D.water).sort().slice(0,-60).forEach(k=>delete D.water[k]);save();renderWater();if($('bRec'))$('bRec').innerHTML=recHtml();pushSoon();if(was<tg&&n>=tg)toast('Günlük su hedefin tamam')}
 $('wat').addEventListener('click',e=>{const a=e.target.closest('[data-wa]'),i=e.target.closest('[data-wi]'),n=D.water[T0]||0;if(a)setWater(n+(+a.dataset.wa));else if(i){const v=+i.dataset.wi+1;setWater(v===n?v-1:v)}});
@@ -2762,6 +2793,84 @@ function camClick(e){const t=e.target;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;e.preventDefault();e.stopPropagation();camOpen(b)},true);
 document.addEventListener('keydown',e=>{if(CAM&&e.key==='Escape')camClose()});
 document.addEventListener('visibilitychange',()=>{if(CAM&&document.visibilityState==='hidden')camClose()});
+/* ---------- nutrition: barcode + Open Food Facts ---------- */
+const ZXV='3.1.9',ZXB='https://cdn.jsdelivr.net/npm/zxing-wasm@'+ZXV+'/dist/',OFF='https://world.openfoodfacts.org';
+const fdF=n=>Math.round(n).toLocaleString('tr-TR'),fdP=n=>(Math.round(n*10)/10).toLocaleString('tr-TR');
+function fdDay(d){return (D.food||{})[d]||{u:0,x:[]}}
+function fdTot(d){const x=fdDay(d).x;return {n:x.length,k:x.reduce((a,i)=>a+i.k,0),p:x.reduce((a,i)=>a+(i.p||0),0)}}
+function fdGoal(){try{const o=Object.assign({kg:lastKg()},D.kc||{}),r=D.kc&&D.kc.age?kcCalc(o):null;return r?{k:r.tgt,p:r.prot}:null}catch(e){return null}}
+function fdAdd(it){D.food=D.food||{};const d=D.food[T0]||(D.food[T0]={u:0,x:[]});it.t=Date.now();d.x.push(it);d.u=Date.now();save();renderFood();
+ toast(`${it.n} · ${fdF(it.k)} kcal eklendi`,()=>{const z=D.food[T0];if(z){z.x=z.x.filter(i=>i.t!==it.t);z.u=Date.now();save();renderFood();if($('fdSh'))fdSheet()}})}
+function fdBar(v,g,u){const pc=g?Math.min(100,Math.round(v/g*100)):0;return `<div class="fdb"><span class="wt"><b>${fdF(v)}</b>${g?' / '+fdF(g):''} ${u}</span><div class="stb" aria-hidden="true"><i style="width:${pc}%${g&&v>g*1.05&&u==='kcal'?';background:#e0a33a':''}"></i></div></div>`}
+function renderFood(){const el=$('bFood');if(!el)return;const t=fdTot(T0),G=fdGoal();
+ el.innerHTML=`<div class="ch"><h3>Beslenme</h3><span>${G?(t.k<=G.k?fdF(G.k-t.k)+' kcal kaldı':fdF(t.k-G.k)+' kcal fazla'):''}</span></div>
+ <div class="fdw" data-fd role="button" tabindex="0" aria-label="Beslenme ayrıntıları">${fdBar(t.k,G&&G.k,'kcal')}${fdBar(t.p,G&&G.p,'g protein')}</div>
+ ${G?'':'<button class="lnk2" data-fdkc>Kalori ve protein hedefini hesapla ›</button>'}
+ <div class="fdbt"><button class="btn" data-fdscan>${BCI}Barkod okut</button><button class="btn g" data-fdadd>+ Ekle</button></div>`}
+const BCI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M7 8v8M10 8v8M12.5 8v8M15 8v8M17.5 8v8"/></svg>';
+function fdSheet(){const T=fdDay(T0).x,t=fdTot(T0),G=fdGoal(),R=Object.entries(D.flib||{}).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,8);
+ const h=`<div id="fdSh"><div class="eyb">Beslenme</div><h2>${fdF(t.k)} kcal · ${fdF(t.p)} g protein</h2>
+ <p class="sm mut" style="margin:0">${G?`Hedef ${fdF(G.k)} kcal ve ${fdF(G.p)} g protein`:'Hedef için İlerleme → Kalori hesabını doldur.'}</p>
+ <div class="fdl">${T.length?T.map(i=>`<div class="fdi"><span><b>${esc(i.n)}</b><small>${i.g?i.g+' g · ':''}${fdF(i.k)} kcal · ${Math.round(i.p)} g protein</small></span><button class="camic sm2" data-fddel="${i.t}" aria-label="${esc(i.n)} sil">✕</button></div>`).join(''):'<p class="sm mut" style="margin:0">Bugün henüz bir şey eklemedin.</p>'}</div>
+ <div class="fdbt3"><button class="btn" data-fdscan2>${BCI}Barkod</button><button class="btn g" data-fdsr>Ara</button><button class="btn g" data-fdq>Hızlı ekle</button></div>
+ ${R.length?`<h4 style="margin:18px 0 6px;font-size:14px">Son eklediklerin</h4><div class="fdr">${R.map(([bc,p])=>`<button data-fdrc="${esc(bc)}">${esc(p.n)}</button>`).join('')}</div>`:''}
+ <p class="sm mut" style="margin:14px 0 0">Ürün bilgileri Open Food Facts’ten gelir; paketteki değerle farklıysa porsiyonu düzelt.</p></div>`;
+ if($('fdSh')){$('shb').innerHTML=h;return}
+ openSheet(h,ev=>{const t=ev.target,dl=t.closest('[data-fddel]');
+  if(dl){const id=+dl.dataset.fddel,z=D.food[T0];if(!z)return;const it=z.x.find(i=>i.t===id);z.x=z.x.filter(i=>i.t!==id);z.u=Date.now();save();renderFood();fdSheet();toast('Silindi',()=>{z.x.push(it);z.x.sort((a,b)=>a.t-b.t);z.u=Date.now();save();renderFood();if($('fdSh'))fdSheet()});return}
+  if(t.closest('[data-fdscan2]')){closeSheet();setTimeout(fdScan,80);return}
+  if(t.closest('[data-fdsr]')){closeSheet();setTimeout(fdSearch,80);return}
+  if(t.closest('[data-fdq]')){closeSheet();setTimeout(()=>fdQuick(),80);return}
+  const rc=t.closest('[data-fdrc]');if(rc){const bc=rc.dataset.fdrc;closeSheet();setTimeout(()=>fdPortion(Object.assign({bc},D.flib[bc])),80)}})}
+function fdPortion(P){const sv=+P.sv>0?Math.round(+P.sv):0,g0=sv||100;
+ openSheet(`<div class="eyb">${P.b?esc(P.b):'Porsiyon'}</div><h2>${esc(P.n)}</h2>
+ <p class="sm mut" style="margin:0">100 g: ${fdF(P.k1)} kcal · ${fdP(P.p1)} g protein</p>
+ <div class="fdg"><input class="t" id="fdG" type="number" inputmode="decimal" min="1" max="3000" value="${g0}" aria-label="Gram"><span>gram</span></div>
+ <div class="fdr">${[...new Set([sv,50,100,150,200].filter(Boolean))].map(g=>`<button data-fdgv="${g}">${g===sv?'1 porsiyon · ':''}${g} g</button>`).join('')}</div>
+ <p class="fdcalc" id="fdC"></p><button class="btn" data-fdok>Ekle</button>`,ev=>{const b=ev.target.closest('[data-fdgv]');if(b){$('fdG').value=b.dataset.fdgv;calc();return}
+  if(ev.target.closest('[data-fdok]')){const g=+$('fdG').value;if(!(g>0&&g<=3000)){$('fdG').focus();return}closeSheet();
+   if(P.bc){D.flib[P.bc]={n:P.n,b:P.b||'',k1:P.k1,p1:P.p1,sv:P.sv||0,t:Date.now()};const ks=Object.keys(D.flib);if(ks.length>60)ks.sort((a,b)=>(D.flib[a].t||0)-(D.flib[b].t||0)).slice(0,ks.length-60).forEach(k=>delete D.flib[k])}
+   fdAdd({n:P.n,k:Math.round(P.k1*g/100),p:Math.round(P.p1*g/10)/10,g:Math.round(g),bc:P.bc||''})}});
+ const calc=()=>{const g=+$('fdG').value||0;$('fdC').textContent=`${fdF(P.k1*g/100)} kcal · ${fdP(P.p1*g/100)} g protein`};$('fdG').addEventListener('input',calc);calc()}
+function fdQuick(bc){openSheet(`<div class="eyb">Hızlı ekle</div><h2>Ne yedin?</h2>${bc?`<p class="sm mut" style="margin:0">${esc(bc)} barkodlu ürün bulunamadı; değerleri paketten yaz.</p>`:''}
+ <div class="fdq"><input class="t" id="fqN" placeholder="Adı (isteğe bağlı)" maxlength="80" aria-label="Adı"><input class="t" id="fqK" type="number" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><input class="t" id="fqP" type="number" inputmode="decimal" placeholder="Protein (g)" aria-label="Protein"></div>
+ <button class="btn" data-fqok>Ekle</button>`,ev=>{if(!ev.target.closest('[data-fqok]'))return;const k=+$('fqK').value,p=+$('fqP').value||0;if(!(k>=0&&k<10000)||$('fqK').value===''){$('fqK').focus();return}
+  closeSheet();fdAdd({n:$('fqN').value.trim()||'Yiyecek',k:Math.round(k),p:Math.round(p*10)/10,g:0,bc:''})});setTimeout(()=>{try{$('fqN').focus()}catch(e){}},300)}
+function offProd(p,bc){const N=p.nutriments||{};let k=+N['energy-kcal_100g'];if(!(k>=0)&&+N.energy_100g>=0)k=+N.energy_100g/4.184;if(!(k>=0))return null;
+ return {bc:bc||p.code||'',n:(p.product_name_tr||p.product_name||'Ürün').trim().slice(0,80),b:String(p.brands||'').split(',')[0].trim().slice(0,40),k1:Math.round(k),p1:Math.round((+N.proteins_100g||0)*10)/10,sv:+p.serving_quantity>0?+p.serving_quantity:0}}
+async function fdLookup(bc){bc=String(bc).replace(/\D/g,'');if(bc.length<8){toast('Barkod okunamadı');return}
+ if(D.flib&&D.flib[bc]){fdPortion(Object.assign({bc},D.flib[bc]));return}
+ toast('Ürün aranıyor…');try{const r=await fetch(`${OFF}/api/v2/product/${bc}.json?fields=code,product_name,product_name_tr,brands,nutriments,serving_quantity`);const j=await r.json();
+  const P=j&&j.status===1&&j.product?offProd(j.product,bc):null;if(P)fdPortion(P);else fdQuick(bc)}catch(e){toast('Ürün bilgisine ulaşılamadı; değerleri elle yazabilirsin.');fdQuick(bc)}}
+function fdSearch(){openSheet(`<div class="eyb">Ürün ara</div><h2>Ne arıyorsun?</h2><form class="fdsf" id="fdSF"><input class="t" id="fdQ" placeholder="Örn. yoğurt, ton balığı, yulaf" aria-label="Ürün adı" enterkeyhint="search"><button class="btn" type="submit">Ara</button></form><div id="fdRes"></div>`,
+ ev=>{const b=ev.target.closest('[data-fdpick]');if(b){const P=JSON.parse(b.dataset.fdpick);closeSheet();setTimeout(()=>fdPortion(P),80)}});
+ $('fdSF').addEventListener('submit',async e=>{e.preventDefault();const q=$('fdQ').value.trim();if(q.length<2)return;const R=$('fdRes');R.innerHTML='<p class="sm mut">Aranıyor…</p>';
+  try{const r=await fetch(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=code,product_name,product_name_tr,brands,nutriments,serving_quantity`);const j=await r.json();
+   const L=(j.products||[]).map(p=>offProd(p)).filter(p=>p&&p.n);R.innerHTML=L.length?`<div class="fdl">${L.map(P=>`<button class="fdi fdp" data-fdpick="${esc(JSON.stringify(P))}"><span><b>${esc(P.n)}</b><small>${P.b?esc(P.b)+' · ':''}100 g: ${fdF(P.k1)} kcal · ${fdP(P.p1)} g protein</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`:'<p class="sm mut">Sonuç yok. Başka bir kelime dene ya da Hızlı ekle’yi kullan.</p>'}
+  catch(x){R.innerHTML='<p class="sm mut">Arama yapılamadı; internet bağlantını kontrol et.</p>'}});setTimeout(()=>{try{$('fdQ').focus()}catch(e){}},300)}
+let zxLoad=null;function zxReady(){if(window.ZXingWASM&&window.ZXingWASM.readBarcodes)return Promise.resolve(window.ZXingWASM);if(zxLoad)return zxLoad;
+ zxLoad=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=ZXB+'iife/reader/index.js';sc.crossOrigin='anonymous';sc.onload=()=>{const Z=window.ZXingWASM;if(!Z){no(new Error('x'));return}try{Z.prepareZXingModule({overrides:{locateFile:(f,pre)=>f.endsWith('.wasm')?ZXB+'reader/'+f:pre+f},fireImmediately:true})}catch(e){}ok(Z)};sc.onerror=()=>no(new Error('x'));document.head.appendChild(sc)});zxLoad.catch(()=>{zxLoad=null});return zxLoad}
+let SCN=null;
+async function fdScan(){const el=document.createElement('div');el.id='scan';el.className='cam scan';el.setAttribute('role','dialog');el.setAttribute('aria-label','Barkod okut');
+ el.innerHTML=`<video playsinline muted autoplay></video><div class="camtop"><span><b>Barkod okut</b><small>Barkodu çerçevenin içine getir</small></span><button class="camic" data-scx aria-label="Kapat">✕</button></div>
+ <div class="scfr" aria-hidden="true"></div><p class="camf" id="scF">Kamera açılıyor…</p>
+ <form class="scm" id="scM"><input class="t" id="scI" inputmode="numeric" placeholder="ya da barkodu yaz" aria-label="Barkod numarası"><button class="btn" type="submit">Bul</button></form>`;
+ document.body.appendChild(el);document.body.classList.add('camon');SCN={el,stream:null,tm:0,cv:document.createElement('canvas')};
+ const close=()=>{if(!SCN)return;clearTimeout(SCN.tm);if(SCN.stream)SCN.stream.getTracks().forEach(t=>t.stop());SCN.el.remove();document.body.classList.remove('camon');SCN=null},msg=t=>{const f=$('scF');if(f)f.textContent=t};
+ el.addEventListener('click',e=>{if(e.target.closest('[data-scx]'))close()});
+ $('scM').addEventListener('submit',e=>{e.preventDefault();const v=$('scI').value;close();fdLookup(v)});
+ try{SCN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});const v=el.querySelector('video');v.srcObject=SCN.stream;await v.play().catch(()=>{})}
+ catch(e){msg('Kamera açılamadı. Barkodu aşağıya yazabilirsin.');return}
+ msg('Okuyucu yükleniyor…');let Z;try{Z=await zxReady()}catch(e){msg('Okuyucu yüklenemedi. Barkodu aşağıya yazabilirsin.');return}
+ if(!SCN)return;msg('Barkodu çerçevenin içine getir, sabit tut.');
+ const v=el.querySelector('video'),tick=async()=>{if(!SCN)return;try{if(v.readyState>=2){const W=v.videoWidth,H=v.videoHeight,cw=Math.round(W*.8),ch=Math.round(H*.45),c=SCN.cv;c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,(W-cw)/2,(H-ch)/2,cw,ch,0,0,cw,ch);
+   const R=await Z.readBarcodes(g.getImageData(0,0,cw,ch),{formats:['EAN13','EAN8','UPCA','UPCE'],tryHarder:true,maxNumberOfSymbols:1});
+   if(R&&R[0]&&R[0].text&&SCN){const t=R[0].text;close();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}fdLookup(t);return}}}catch(e){}if(SCN)SCN.tm=setTimeout(tick,220)};tick()}
+document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
+ if(e.target.closest('[data-fdscan]')){fdScan();return}if(e.target.closest('[data-fdadd]')){fdSheet();return}
+ if(e.target.closest('[data-fdkc]')){show('ilerleme');setTimeout(()=>{const c=$('kcCard');if(c){if(!c.classList.contains('op')){const h=c.querySelector('.ch');if(h)fTog(h)}c.scrollIntoView({block:'start',behavior:'smooth'})}},250);return}
+ if(e.target.closest('[data-fd]'))fdSheet()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-fd]')){e.preventDefault();fdSheet()}});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
@@ -3345,6 +3454,7 @@ Son ölçüm: ${JSON.stringify(D.meas[D.meas.length-1]||{})}${D.meas.length>1?' 
 Bu hafta: ${D.ses.filter(s=>s.d>=iso(monday(new Date()))&&s.t!=='k').length} antrenman; kas başına set (hedef 10-20): ${Object.entries(weekMV()).filter(([q])=>MN[q]).map(([q,v])=>MN[q]+' '+Math.round(v)).join(', ')||'henüz yok'}
 Son 7 gün antrenmanla yakılan (tahmini): ${kcN(burnSum(7).kcal)} kcal
 Kaçırılan günler: ${gerCtx()}
+Beslenme bugün: ${(()=>{const f=fdTot(T0),G=fdGoal();return f.n?Math.round(f.k)+' kcal, '+Math.round(f.p)+' g protein'+(G?' (hedef '+G.k+' kcal, '+G.p+' g protein)':''):'kayıt yok'})()}
 Adım: bugün ${stN(T0)==null?'kayıt yok':stN(T0)}, son 7 gün ortalaması ${stAvg(7)||'kayıt yok'} (hedef ${stGoal()})
 Takipteki spor sakatlıkları: ${INJ.filter(z=>injOn(z.id)).map(z=>z.n+' ('+D.inj[z.id]+'’den beri)').join(', ')||'yok'}
 Kalori hedefi: ${(()=>{const r=D.kc&&D.kc.age?kcCalc(Object.assign({kg:lastKg()},D.kc)):null;return r?`${kcN(r.tgt)} kcal/gün (harcama ${kcN(r.tdee)}, açık ${kcN(r.def)}, protein ${r.prot} g${r.lose?', hedef kilo '+fmtK(r.g):''})`:'hesaplanmadı'})()}
@@ -3632,7 +3742,7 @@ function mergeData(a,b,pref){a=norm(a);b=norm(b);const B=pref==='b'?b:pref==='a'
  M.ses=[...seen.values()].sort((x,y)=>(x.at||x.id||0)-(y.at||y.id||0));
  const mk=new Map();[B,O].filter(fresh).forEach(X=>X.meas.forEach(x=>{mk.set(x.d,Object.assign({},x,mk.get(x.d)||{}))}));M.meas=[...mk.values()].sort((x,y)=>String(x.d).localeCompare(String(y.d)));
  M.pick=Object.assign({},O.pick,B.pick);M.ptc=Object.assign({},O.ptc,B.ptc);M.exn=Object.assign({},O.exn,B.exn);{const pm=new Map();[B,O].forEach(X=>(X.pts||[]).forEach(x=>{if(!pm.has(String(x.id)))pm.set(String(x.id),x)}));M.pts=[...pm.values()].sort((x,y)=>(x.at||0)-(y.at||0))}for(const d in O.water)M.water[d]=Math.max(M.water[d]||0,O.water[d]||0);for(const d in O.feel)if(!(d in M.feel))M.feel[d]=O.feel[d];
- M.bg=[...new Set([...B.bg,...O.bg])];M.steps=Object.assign({},O.steps);for(const d in B.steps)if(!M.steps[d]||(B.steps[d].t||0)>=(M.steps[d].t||0))M.steps[d]=B.steps[d];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
+ M.bg=[...new Set([...B.bg,...O.bg])];M.food=Object.assign({},O.food);for(const d in B.food)if(!M.food[d]||(B.food[d].u||0)>=(M.food[d].u||0))M.food[d]=B.food[d];M.flib=Object.assign({},O.flib,B.flib);M.steps=Object.assign({},O.steps);for(const d in B.steps)if(!M.steps[d]||(B.steps[d].t||0)>=(M.steps[d].t||0))M.steps[d]=B.steps[d];M.tr=Object.assign({},O.tr,B.tr);if(!fresh(B))M.lvl=O.lvl;M.ts=Math.max(a.ts||0,b.ts||0);return M}
 function ghUI(msg,bad){const c=$('ghCard');if(!c)return;const on=!!SY.gid;$('ghOff').hidden=on;$('ghOn').hidden=!on;$('ghSt').textContent=on?(bad?'sorun var':'açık'):'';
  if(on)$('ghInfo').textContent=msg||((SY.user?SY.user+' hesabına bağlı. ':'')+(SY.at?'Son eşitleme: '+new Date(SY.at).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz eşitlenmedi.'));
  if(!dbDoc)$('sync').textContent=on?'Kayıtların bu cihazda ve GitHub hesabında.':'Kayıtların bu cihazda.'}
