@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261215001308">
+<meta name="bbf-v" content="20261215150453">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -903,6 +903,25 @@ html[data-theme=light] .injs h4.red{color:#c9362c}
 .stps ul{margin:6px 0 0;padding-left:16px;display:grid;gap:6px}
 .stps code{font-size:12.5px;background:var(--s2);padding:1px 5px;border-radius:5px;color:var(--ink)}
 .cpy{display:inline-block;margin:2px 0;padding:6px 10px;border-radius:999px;background:var(--s2);color:var(--ac);font-size:12.5px;font-weight:600;min-height:32px}
+.camb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border-radius:999px;border:1.5px solid var(--s3);color:var(--ink);font-size:14px;font-weight:600;background:none}
+.camb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.foot{gap:8px;flex-wrap:wrap}
+body.camon{overflow:hidden}
+.cam{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam.mir video,.cam.mir canvas{transform:scaleX(-1)}
+.camtop{position:relative;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:linear-gradient(rgba(0,0,0,.65),transparent)}
+.camtop>span{flex:1;min-width:0}
+.camtop b{display:block;font-size:17px}
+.camtop small{display:block;font-size:13px;opacity:.8}
+.camic{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.camn{position:relative;margin:auto 0 0;padding:0 18px;display:flex;align-items:baseline;gap:8px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.camn b{font-size:96px;line-height:1;font-weight:800;color:#9be15d}
+.camn span{font-size:28px;opacity:.85}
+.camf{position:relative;margin:8px 14px 0;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.55);font-size:15px;line-height:1.45}
+.camf.bad{background:rgba(201,54,44,.82)}
+.cambt{position:relative;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px)}
+.cambt .btn.g{background:rgba(255,255,255,.16);color:#fff}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1810,7 +1829,7 @@ function renderSalon(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(e[0])} hareketini büyüt">${gifOf(e)?`<img src="g/${gifOf(e)}.webp" alt="" loading="lazy" decoding="async">`:svg(IC[e[3]]||IC.press)}</button><div><h3>${esc(e[0])}</h3><small>${zHead(e,u,ub)}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}${kneeTxt}${tiredTxt}</span>${exnAdd('s:'+e[0])}</div>${exnNote('s:'+e[0])}
    ${setRows(rows,{sec:e[5].startsWith('sn'),tg:zRep(e),cur,u,f:ub.f})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button>${rows.some(r=>r.k)?'':'<button class="add" data-swap>Değiştir</button>'}<a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}${rskHtml(e[0])}${e.ret?retHtml():''}</article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button>${rows.some(r=>r.k)?'':'<button class="add" data-swap>Değiştir</button>'}${camBtn(e[0])}<a class="ytb" href="${yt(sQ(e))}" target="_blank" rel="noopener" aria-label="${esc(e[0])} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(e[0]))}${rskHtml(e[0])}${e.ret?retHtml():''}</article>`}).join('');
  if(zb)save();
  $('sEx').innerHTML=day.ex.length?zSel()+gapTop()+knTop(day)+cards:`<div class="card"><p class="sm mut" style="margin:0">Bu gün programında salon antrenmanı yok (dinlenme ya da ev günü). Üstten başka bir gün seç ya da “Düzenle” ile hareket ekle.</p></div>`;
  {const sv=!dn?sesOn(T0,'s').filter(x=>x.title===day.n+' · '+day.t).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('sRing').innerHTML=ring(rd,tot);$('sRing').classList.toggle('full',tot>0&&rd>=tot)}
@@ -1853,7 +1872,7 @@ function renderEv(){
    <div class="exh"><button class="th" data-lb aria-label="${esc(m.n)} hareketini büyüt">${twSvg(x[0])}</button><div><h3>${esc(m.n)}</h3><small>${m.c} · ${ZN[zr()]} · ${m.bw?'vücut ağırlığı':'basınç&nbsp;'+lv} · ${u?ns*2:ns}&nbsp;×&nbsp;${rp}${m.sec?'&nbsp;sn':''}${u?`<br><span class="usp">${uniSpec(ns,u,ub.f)}${ub.w?` · ${ub.w} ${u} %${ub.p} geride, önce ${ub.w}`:''}</span>`:''}</small></div>${all?`<span class="badge">${CK}</span>`:''}</div>
    <div class="last"><span>${last}</span>${exnAdd('e:'+x[0])}</div>${exnNote('e:'+x[0])}
    ${setRows(rows,{ev:1,tg:rp,sec:!!m.sec,cur,u,f:ub.f})}
-   <div class="foot"><button class="add" data-add>+ Set ekle</button><a class="ytb" href="${yt(TWQ[x[0]])}" target="_blank" rel="noopener" aria-label="${esc(m.n)} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(x[0],1))}${rskHtml(TW[x[0]].n,x[0])}</article>`}).join('');
+   <div class="foot"><button class="add" data-add>+ Set ekle</button>${camBtn(TW[x[0]].n,x[0])}<a class="ytb" href="${yt(TWQ[x[0]])}" target="_blank" rel="noopener" aria-label="${esc(m.n)} videosunu YouTube'da aç">${YTI}YouTube</a></div>${knHtml(knInfo(x[0],1))}${rskHtml(TW[x[0]].n,x[0])}</article>`}).join('');
  {const sv=!dn?sesOn(T0,'e').filter(x=>!x.tab&&x.title==='Power Twister · '+p.n).pop():null,rd=sv?Math.min(tot,sv.ex.reduce((a,x)=>a+x.sets.length,0)):dn;$('eRing').innerHTML=ring(rd,tot);$('eRing').classList.toggle('full',tot>0&&rd>=tot)}
  $('eMeta').innerHTML=`<span>${p.x.length} hareket</span>${clkSpan(st,dn)||`<span>~${estMin(tot,+D.set.rE)} dk</span>`}<span><a class="ytl" href="${yt(TWALL)}" target="_blank" rel="noopener">Videolar</a></span>`;
  $('eFin').innerHTML=`${wRow('e',st)}<textarea id="eNote" rows="2" placeholder="Nasıl geçti? (isteğe bağlı)" aria-label="Not">${esc(st.note||'')}</textarea><button class="btn" id="eDone"${dn?'':' disabled'}>${dn===tot&&tot?'Antrenmanı kaydet':'Bitir ve kaydet'}</button>`;
@@ -2638,6 +2657,111 @@ document.addEventListener('click',e=>{if(e.target.closest('#sh'))return;
  if(e.target.closest('[data-stpr]')){e.stopPropagation();if(D.set.stpA&&SY.gid)stRun();else stpSheet();return}
  if(e.target.closest('[data-stp]'))stpSheet()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-stp]')){e.preventDefault();stpSheet()}});
+/* ---------- camera rep counter (MediaPipe Pose, on the phone) ---------- */
+const MPV='0.5.1675469404',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/pose@'+MPV+'/';
+// s = start zone, w = work zone (degrees); a rep counts when the angle comes back to the start zone after the work zone
+const CAMK={
+ squat:{n:'Squat',j:['hip','knee','ankle'],s:[150,181],w:[0,108],tip:'Yandan dur; tüm vücudun kadrajda olsun.'},
+ lunge:{n:'Lunge',j:['hip','knee','ankle'],s:[145,181],w:[0,112],tip:'Yandan dur; öndeki bacağın kameraya yakın olsun.'},
+ curl:{n:'Curl',j:['shoulder','elbow','wrist'],s:[135,181],w:[0,70],tip:'Yandan ya da önden dur; kolun kadrajda olsun.'},
+ press:{n:'Press',j:['shoulder','elbow','wrist'],s:[0,100],w:[150,181],tip:'Önden dur; dirsekler ve eller kadrajda olsun.'},
+ raise:{n:'Yana açış',j:['hip','shoulder','elbow'],s:[0,30],w:[68,181],tip:'Önden dur; kolların kadrajda olsun.'},
+ push:{n:'Şınav',j:['shoulder','elbow','wrist'],s:[148,181],w:[0,105],tip:'Telefonu yana koy; tüm vücudun yandan görünsün.'},
+ dip:{n:'Dips',j:['shoulder','elbow','wrist'],s:[145,181],w:[0,105],tip:'Yandan dur.'},
+ row:{n:'Row',j:['shoulder','elbow','wrist'],s:[140,181],w:[0,100],tip:'Yandan dur.'},
+ bridge:{n:'Köprü',j:['shoulder','hip','knee'],s:[0,145],w:[160,181],tip:'Telefonu yana koy; yandan görünsün.'},
+ situp:{n:'Mekik',j:['shoulder','hip','knee'],s:[118,181],w:[0,85],tip:'Telefonu yana koy; yandan görünsün.'}};
+const CAMRX=[[/lunge|split|bulgar|step/,'lunge'],[/squat|çömel/,'squat'],[/şınav|push.?up/,'push'],[/dips/,'dip'],[/curl|pazı|biceps|çekiç|hammer/,'curl'],
+ [/press|itiş|arnold|military/,'press'],[/yana açış|lateral|ön açış|front raise/,'raise'],[/row|kürek/,'row'],[/köprü|bridge|hip thrust/,'bridge'],[/mekik|crunch|sit.?up/,'situp']];
+const CAMTW={sn:'push',es:'push',dp:'dip',mk:'situp',sq:'squat',rl:'lunge',ss:'lunge',kp:'bridge',om:'press',bk:'curl'};
+function camKind(name,k){if(k)return CAMTW[k]||'';const x=String(name||'').toLocaleLowerCase('tr-TR');if(/bench|incline|decline|fly|plank|extension|kickback|triceps|calf|baldır/.test(x)&&!/push.?up|şınav/.test(x))return '';for(const r of CAMRX)if(r[0].test(x))return r[1];return ''}
+const CAMI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></svg>';
+function camBtn(name,k){return camKind(name,k)?`<button class="camb" data-cam${k?` data-k="${k}"`:''} aria-label="Kamerayla tekrar say">${CAMI}<span>Say</span></button>`:''}
+const LMI={shoulder:[11,12],elbow:[13,14],wrist:[15,16],hip:[23,24],knee:[25,26],ankle:[27,28]};
+function angOf(a,b,c,ar){const v1=[(a.x-b.x)*ar,a.y-b.y],v2=[(c.x-b.x)*ar,c.y-b.y],d=Math.hypot(...v1)*Math.hypot(...v2);if(!d)return null;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
+// angle of the chosen joint on the better-visible side, plus what the form checks need
+function camMeasure(kind,L,ar){const K=CAMK[kind];if(!K||!L)return null;const v=p=>p&&p.visibility!=null?p.visibility:1;let best=null;
+ for(const sd of [0,1]){const P=K.j.map(n=>L[LMI[n][sd]]),vis=Math.min(...P.map(v));if(!best||vis>best.vis)best={sd,vis,P}}
+ if(best.vis<.5)return {vis:best.vis};const sd=best.sd,g=n=>L[LMI[n][sd]],m={vis:best.vis,ang:angOf(...best.P,ar),sd};
+ const sh=g('shoulder'),hp=g('hip'),kn=g('knee'),an=g('ankle'),el=g('elbow');
+ if(sh&&hp&&v(sh)>.5&&v(hp)>.5)m.torso=Math.abs(Math.atan2((sh.x-hp.x)*ar,hp.y-sh.y)*180/Math.PI);
+ if(sh&&el&&v(el)>.5)m.arm=Math.abs(Math.atan2((el.x-sh.x)*ar,el.y-sh.y)*180/Math.PI);
+ if(sh&&hp&&an&&v(an)>.5&&v(hp)>.5)m.line=angOf(sh,hp,an,ar);
+ const lk=L[25],rk=L[26],la=L[27],ra=L[28];if(lk&&rk&&la&&ra&&Math.min(v(lk),v(rk),v(la),v(ra))>.6){const kw=Math.abs(lk.x-rk.x),aw=Math.abs(la.x-ra.x),hw=Math.abs(L[23].x-L[24].x);if(aw>hw*.8)m.valg=kw/aw}
+ if(L[11]&&L[12]&&L[13]&&L[14])m.elUp=Math.min(L[13].y,L[14].y)<Math.min(L[11].y,L[12].y)-.03;
+ return m}
+function camNew(kind){return {kind,n:0,ph:'?',iss:new Set(),last:[],t0:0,lastT:0,ema:null,hold:0,minA:999,maxA:0}}
+// one frame: m from camMeasure, t in ms; returns an event: 'rep' or null
+function camUpdate(S,m,t){const K=CAMK[S.kind];if(!m||m.ang==null)return null;S.ema=S.ema==null?m.ang:S.ema*.55+m.ang*.45;const a=S.ema,inS=a>=K.s[0]&&a<=K.s[1],inW=a>=K.w[0]&&a<=K.w[1];
+ S.minA=Math.min(S.minA,a);S.maxA=Math.max(S.maxA,a);
+ if(S.ph==='w'||S.ph==='m'){camForm(S,m,a)}
+ if(inS){if(S.ph==='w'){S.n++;const dt=t-(S.t0||t);if(S.lastT&&dt<1100)S.iss.add('fast');S.last=[...S.iss];S.iss.clear();S.ph='s';S.t0=t;S.lastT=t;S.minA=999;S.maxA=0;return 'rep'}if(S.ph!=='s'){S.ph='s';S.t0=t}}
+ else if(inW){if(S.ph!=='w')S.ph='w'}
+ else if(S.ph==='s'){S.ph='m'}
+ return null}
+function camForm(S,m,a){const k=S.kind;
+ if((k==='squat'||k==='lunge')){if(m.valg!=null&&m.valg<.72)S.iss.add('valg');if(m.torso!=null&&m.torso>50)S.iss.add('lean');if(kneeOn()&&a<80)S.iss.add('deep')}
+ if(k==='curl'&&m.arm!=null&&m.arm>32)S.iss.add('elbow');
+ if(k==='raise'&&m.ang>105)S.iss.add('high');
+ if(k==='push'&&m.line!=null&&m.line<150)S.iss.add('sag');
+ if(k==='row'&&m.torso!=null&&m.torso<20&&false)S.iss.add('row')}
+const CAMF={valg:'Dizlerin içe kaçtı: dizlerini ayak parmaklarınla aynı yöne it.',lean:'Gövden çok öne eğildi: göğsünü dik tut.',deep:'Diz koruması açık: 90°’den derine inme.',
+ elbow:'Dirseğin öne kaydı: gövdene yakın ve sabit tut.',high:'Kolunu omuz hizasından yukarı kaldırma.',sag:'Kalçan düştü: vücudun baştan topuğa düz kalsın.',fast:'Çok hızlı: daha yavaş ve kontrollü yap.'};
+let CAM=null,mpPose=null,mpLoad=null;
+function mpReady(){if(mpPose)return Promise.resolve(mpPose);if(mpLoad)return mpLoad;
+ mpLoad=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=MPB+'pose.js';sc.crossOrigin='anonymous';sc.onload=()=>{try{const P=new window.Pose({locateFile:f=>MPB+f});P.setOptions({modelComplexity:0,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});P.onResults(r=>{try{camOnRes(r)}catch(e){}});P.initialize().then(()=>{mpPose=P;ok(P)},no)}catch(e){no(e)}};sc.onerror=()=>no(new Error('yüklenemedi'));document.head.appendChild(sc)});
+ mpLoad.catch(()=>{mpLoad=null});return mpLoad}
+function camTarget(card){const c=card&&card.querySelector('.zc:not(.on)');if(!c)return null;const i=c.querySelector('.zi');return {c,i,tg:+(i&&(i.value||i.placeholder))||0}}
+async function camOpen(btn){const card=btn.closest('.ex');if(!card)return;const inEv=!!card.closest('#eEx');
+ const name=(card.querySelector('h3')||{}).textContent||'',k=btn.dataset.k||'',kind=camKind(name,k);if(!kind)return;
+ const K=CAMK[kind],T=camTarget(card);
+ const el=document.createElement('div');el.id='cam';el.className='cam';el.setAttribute('role','dialog');el.setAttribute('aria-label','Kamerayla tekrar sayma');
+ el.innerHTML=`<video playsinline muted autoplay></video><canvas></canvas>
+ <div class="camtop"><span><b>${esc(name)}</b><small>${T?'hedef '+T.tg+' tekrar':'bütün setler tamam'}</small></span><button class="camic" data-camflip aria-label="Kamerayı çevir">↺</button><button class="camic" data-camx aria-label="Kapat">✕</button></div>
+ <div class="camn" aria-live="polite"><b id="camN">0</b>${T&&T.tg?`<span>/ ${T.tg}</span>`:''}</div>
+ <p class="camf" id="camF">Kamera açılıyor…</p>
+ <div class="cambt"><button class="btn g" data-camr>Sıfırla</button><button class="btn" data-camok${T?'':' disabled'}>Seti kaydet</button></div>`;
+ document.body.appendChild(el);document.body.classList.add('camon');
+ CAM={el,card,inEv,kind,K,T,S:camNew(kind),face:'user',stream:null,busy:false,raf:0,lastSeen:0,say:'',t0:performance.now()};
+ el.addEventListener('click',camClick);
+ try{await camStart()}catch(e){camMsg('Kamera açılamadı. Ayarlar → Safari → Kamera’dan izin ver ya da uygulamayı ana ekrandan aç.');return}
+ camMsg('Hareket modeli yükleniyor… İlk seferde birkaç saniye sürer.');
+ try{await mpReady()}catch(e){camMsg('Hareket modeli yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');return}
+ if(!CAM)return;camMsg(K.tip+' Görüntü telefonundan çıkmaz.');camLoop()}
+async function camStart(){const v=CAM.el.querySelector('video');if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());
+ CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.face,width:{ideal:640},height:{ideal:480}},audio:false});v.srcObject=CAM.stream;CAM.el.classList.toggle('mir',CAM.face==='user');await v.play().catch(()=>{})}
+function camLoop(){if(!CAM)return;const v=CAM.el.querySelector('video');
+ const step=async()=>{if(!CAM)return;if(!CAM.busy&&v.readyState>=2&&mpPose){CAM.busy=true;try{await mpPose.send({image:v})}catch(e){}if(CAM)CAM.busy=false}if(CAM)CAM.raf=requestAnimationFrame(step)};CAM.raf=requestAnimationFrame(step)}
+function camOnRes(r){if(!CAM)return;const v=CAM.el.querySelector('video'),cv=CAM.el.querySelector('canvas'),W=v.videoWidth||640,H=v.videoHeight||480,now=performance.now();
+ if(cv.width!==W){cv.width=W;cv.height=H}const g=cv.getContext('2d');g.clearRect(0,0,W,H);const L=r&&r.poseLandmarks;
+ if(!L){if(now-CAM.lastSeen>1500)camMsg('Seni göremiyorum: telefonu 2–3 m uzağa koy, tüm vücudun görünsün.');return}
+ CAM.lastSeen=now;camDraw(g,L,W,H);const m=camMeasure(CAM.kind,L,W/H);
+ if(!m||m.ang==null){camMsg('Hareket eden eklemin kadrajda olsun. '+CAM.K.tip);return}
+ const ev=camUpdate(CAM.S,m,now);
+ if(ev==='rep'){const n=CAM.S.n;$('camN').textContent=n;camBeep(CAM.S.last.length?330:880);
+  camMsg(CAM.S.last.length?CAM.S.last.map(x=>CAMF[x]).join(' '):(CAM.T&&CAM.T.tg&&n>=CAM.T.tg?'Hedef tamam! Seti kaydet.':'Güzel, böyle devam.'),!!CAM.S.last.length);
+  try{if(window.camSay)window.camSay(n,CAM.S.last,CAM.T&&CAM.T.tg)}catch(e){}
+  CAM.el.querySelector('[data-camok]').textContent='Seti kaydet · '+n}
+ else if(CAM.S.ph==='?'&&now-CAM.t0>2500)camMsg('Başlangıç pozisyonuna geç. '+CAM.K.tip)}
+const CAMC=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+function camDraw(g,L,W,H){const S=CAM.S,K=CAM.K,sd=(camMeasure(S.kind,L,W/H)||{}).sd,hot=sd==null?[]:K.j.map(n=>LMI[n][sd]);g.lineWidth=Math.max(3,W/160);g.lineCap='round';
+ for(const [a,b] of CAMC){const p=L[a],q=L[b];if(!p||!q||(p.visibility||0)<.5||(q.visibility||0)<.5)continue;g.strokeStyle=hot.includes(a)&&hot.includes(b)?'#9be15d':'rgba(255,255,255,.75)';g.beginPath();g.moveTo(p.x*W,p.y*H);g.lineTo(q.x*W,q.y*H);g.stroke()}
+ for(const i of hot){const p=L[i];if(!p)continue;g.fillStyle='#9be15d';g.beginPath();g.arc(p.x*W,p.y*H,W/90,0,7);g.fill()}}
+function camMsg(t,bad){if(!CAM)return;const f=$('camF');if(f&&f.textContent!==t){f.textContent=t;f.classList.toggle('bad',!!bad)}}
+let camAC=null;function camBeep(hz){try{camAC=camAC||new (window.AudioContext||window.webkitAudioContext)();const o=camAC.createOscillator(),g=camAC.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.15,camAC.currentTime);g.gain.exponentialRampToValueAtTime(.001,camAC.currentTime+.18);o.connect(g);g.connect(camAC.destination);o.start();o.stop(camAC.currentTime+.2)}catch(e){}}
+function camClose(){if(!CAM)return;cancelAnimationFrame(CAM.raf);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.el.remove();document.body.classList.remove('camon');const b=CAM.card&&CAM.card.querySelector('[data-cam]');CAM=null;if(b)try{b.focus()}catch(e){}}
+function camSave(){if(!CAM||!CAM.T)return;const n=CAM.S.n,{card,inEv}=CAM;if(!n){camMsg('Henüz tekrar saymadım.',true);return}
+ const j=card.dataset.j;camClose();const C=document.querySelector((inEv?'#eEx':'#sEx')+' .ex[data-j="'+j+'"]'),T=camTarget(C);if(!T)return;
+ T.i.value=String(n);T.i.dispatchEvent(new Event('input',{bubbles:true}));T.i.dispatchEvent(new Event('change',{bubbles:true}));
+ const C2=document.querySelector((inEv?'#eEx':'#sEx')+' .ex[data-j="'+j+'"]'),T2=camTarget(C2);if(T2){if(T2.i.value!==String(n)){T2.i.value=String(n);T2.i.dispatchEvent(new Event('input',{bubbles:true}))}T2.c.querySelector('[data-ck]').click()}toast(n+' tekrar kaydedildi')}
+function camClick(e){const t=e.target;
+ if(t.closest('[data-camx]')){camClose();return}
+ if(t.closest('[data-camr]')){CAM.S=camNew(CAM.kind);$('camN').textContent='0';CAM.el.querySelector('[data-camok]').textContent='Seti kaydet';camMsg('Sıfırlandı. '+CAM.K.tip);return}
+ if(t.closest('[data-camok]')){camSave();return}
+ if(t.closest('[data-camflip]')){CAM.face=CAM.face==='user'?'environment':'user';camStart().catch(()=>camMsg('Kamera değiştirilemedi.',true))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;e.preventDefault();e.stopPropagation();camOpen(b)},true);
+document.addEventListener('keydown',e=>{if(CAM&&e.key==='Escape')camClose()});
+document.addEventListener('visibilitychange',()=>{if(CAM&&document.visibilityState==='hidden')camClose()});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
