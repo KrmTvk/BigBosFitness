@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bbf-v" content="20261215151936">
+<meta name="bbf-v" content="20261215153225">
 <meta name="theme-color" content="#0a0c10">
 <title>BigBos Fitness</title>
 <link rel="manifest" href="manifest.json">
@@ -953,6 +953,8 @@ body.camon{overflow:hidden}
 .scm{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 14px)}
 .scm .t{height:46px;background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
 .scm .btn{width:auto;min-height:46px;padding:0 18px}
+.snr{width:auto;min-height:38px;padding:0 14px;font-size:13.5px}
+.snr.arm{background:#c9362c;color:#fff}
 </style>
  <section class="view" id="v-fizik" hidden>
   <div id="ptTop"></div>
@@ -1137,6 +1139,7 @@ body.cpOpen .cbub{opacity:0;pointer-events:none;transform:scale(.6)}
    <button class="btn g" id="aiDel" hidden>Anahtarı kaldır</button></div>
   <div class="card stack"><div class="ch" style="margin:0"><h3>Yedek ve aktarma</h3></div>
    <p class="sm mut" style="margin:0" id="sync">Kayıtların bu cihazda.</p>
+   <button class="set" id="snapB" style="width:100%;text-align:left"><span>Otomatik yedekler<small id="snapS">Son 14 günün yedeği telefonunda</small></span><span class="mut" aria-hidden="true">›</span></button>
    <div class="bts"><button class="btn g" id="exp">Yedeği indir</button><button class="btn g" id="cpy">Kopyala</button></div>
    <label class="f">Yedek yükle: bu uygulama, eski BigBos ya da Power Twister<textarea id="impT" rows="3" placeholder="Yedek metnini yapıştır"></textarea></label>
    <div class="bts"><button class="btn w sm" id="imp" style="width:100%">Yükle</button><label class="btn g sm" style="cursor:pointer;width:100%">Dosyadan<input type="file" id="impF" accept=".json,application/json,text/plain" hidden></label></div></div>
@@ -1216,7 +1219,7 @@ window.addEventListener('error',function(ev){if(window.__bbfOK||document.getElem
   document.body.appendChild(d);
   document.getElementById('bbfE1').onclick=function(){try{localStorage.removeItem('bbf-live');localStorage.removeItem('bbf-rest')}catch(e){}location.reload()};
   document.getElementById('bbfE2').onclick=function(){var t=document.getElementById('bbfE4');try{t.value=JSON.stringify({app:'BBF2',t:Date.now(),d:JSON.parse(localStorage.getItem('bbf')||'{}')})}catch(e){t.value=localStorage.getItem('bbf')||''}t.hidden=false;t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};
-  document.getElementById('bbfE3').onclick=function(){try{var r=localStorage.getItem('bbf');if(r)localStorage.setItem('bbf-kurtarma-'+Date.now(),r);localStorage.removeItem('bbf');localStorage.removeItem('bbf-live')}catch(e){}location.reload()};
+  document.getElementById('bbfE3').onclick=function(){try{var r=localStorage.getItem('bbf');if(r)localStorage.setItem('bbf-kurtarma-'+Date.now(),r);localStorage.setItem('bbf-noidb','1');localStorage.removeItem('bbf');localStorage.removeItem('bbf-live')}catch(e){}location.reload()};
  },60)});
 </script>
 <script>
@@ -1667,7 +1670,7 @@ function sane(d){
  if(typeof d.evp!=='string')d.evp='o';if(!isO(d.kc))d.kc={};if(!isO(d.exn))d.exn={};if(!isO(d.pt))d.pt={};if(d.pt.xa!=null&&!Array.isArray(d.pt.xa))d.pt.xa=[];if(d.pt.ck!=null&&!isO(d.pt.ck))d.pt.ck={};if(!isO(d.ptc))d.ptc={};if(!d.set.p3){if(Array.isArray(d.prog)&&d.prog.length)d.progBk=d.prog;else if(!Array.isArray(d.progBk))d.progBk=JSON.parse(JSON.stringify(SALON5));d.prog=null;d.set.kn=1;d.set.p3=1}if(d.progBk!=null&&!(Array.isArray(d.progBk)&&d.progBk.length))delete d.progBk;d.pts=Array.isArray(d.pts)?d.pts.filter(x=>isO(x)&&okD(x.d)):[];if(!isO(d.water))d.water={};if(!Array.isArray(d.bg))d.bg=[];
  return d}
 const norm=o=>{const d=Object.assign(JSON.parse(JSON.stringify(BASE)),o||{});d.prof=Object.assign({},BASE.prof,d.prof);if(!isO(d.base))d.base={};if(!isO(d.inj))d.inj={};for(const k of Object.keys(d.inj))if(!/^[a-z_]{2,16}$/.test(k)||!/^\d{4}-\d\d-\d\d$/.test(String(d.inj[k])))delete d.inj[k];if(!isO(d.steps))d.steps={};for(const k of Object.keys(d.steps)){const v=d.steps[k],n=Math.round(+(isO(v)?v.n:v));if(!/^\d{4}-\d\d-\d\d$/.test(k)||!(n>=0&&n<=200000))delete d.steps[k];else d.steps[k]={n,s:isO(v)&&v.s==='e'?'e':'k',t:isO(v)&&+v.t||0}}if(!isO(d.food))d.food={};for(const k of Object.keys(d.food)){const v=d.food[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!isO(v)||!Array.isArray(v.x)){delete d.food[k];continue}v.u=+v.u||0;v.x=v.x.filter(i=>isO(i)&&+i.k>=0&&+i.k<10000).map(i=>({n:String(i.n||'Yiyecek').slice(0,80),k:Math.round(+i.k),p:Math.round((+i.p||0)*10)/10,g:+i.g>0?Math.round(+i.g):0,t:+i.t||0,bc:i.bc?String(i.bc).slice(0,20):''}))}if(!isO(d.flib))d.flib={};if(!isO(d.injLog))d.injLog={};{const ks=Object.keys(d.injLog).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d.injLog[k])).sort();for(const k of Object.keys(d.injLog))if(!ks.includes(k))delete d.injLog[k];ks.slice(0,-90).forEach(k=>delete d.injLog[k]);Object.values(d.injLog).forEach(o=>{for(const j of Object.keys(o)){if(!Array.isArray(o[j]))delete o[j];else o[j]=o[j].filter(n=>Number.isInteger(n)&&n>=0&&n<20)}})}d.set=Object.assign({},BASE.set,d.set);if(!Array.isArray(d.plan)||d.plan.length!==7)d.plan=BASE.plan.slice();['ses','meas','del'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});if(!d.lvl||typeof d.lvl!=='object')d.lvl={};if(!d.feel||typeof d.feel!=='object')d.feel={};if(!Array.isArray(d.bg))d.bg=[];if(!d.water||typeof d.water!=='object')d.water={};if(!d.tr||typeof d.tr!=='object')d.tr={};if(!d.note||typeof d.note!=='object')d.note={};return sane(d)};
-let D=norm(LS('bbf'));
+let D=norm(LS('bbf'));var bootTs=+(D.ts||0),idbReady=false;
 let live=LS('bbf-live');if(!isO(live)||!isO(live.s)||!isO(live.e))live=null;
 let histN=10;
 const T0=today();
@@ -1677,7 +1680,7 @@ const saveLive=()=>LS('bbf-live',live);
 let dbDoc=null,saving=false,pend=false;
 const SK='bbf-sync',GF='bigbos-fitness.json';let SY=LS(SK)||{},syBusy=false,syT=null,syAgain=false;
 let aiCfg=LS('bbf-ai')||{};if(aiCfg.k&&!aiCfg.p)aiCfg.p='cl';
-async function save(){D.ts=Date.now();LS('bbf',D);ghSoon();pushSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
+async function save(){D.ts=Date.now();try{localStorage.setItem('bbf',JSON.stringify(D));lsBad=0}catch(e){lsBad=1}idbSoon();ghSoon();pushSoon();if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(D)))}catch(e){}saving=false;if(pend){pend=false;save()}}
 
 /* ---------- toast ---------- */
 let tt,undoFn=null;
@@ -2894,6 +2897,33 @@ function coFin(id){if(!+D.set.voice||HF)return;clearInterval(coTm);coCur='';cons
 // camera rep counter: the count, and a short cue when the form slipped
 const CAMS={valg:'dizleri dışa it',lean:'göğsün dik',deep:'fazla derin',elbow:'dirseğin sabit',high:'omuz hizasında kal',sag:'kalçanı kaldır',fast:'daha yavaş'};
 window.camSay=(n,iss,tg)=>{if(!+D.set.voice)return;say(String(n)+(iss&&iss.length?', '+iss.map(x=>CAMS[x]).filter(Boolean).join(', '):'')+(tg&&n===tg?'. Hedef tamam.':''),true)};
+/* ---------- IndexedDB: second copy of the data + daily snapshots ---------- */
+var lsBad=0,idbP=null,idbTm=null,lsWarned=0;
+function idb(){if(idbP)return idbP;idbP=new Promise((ok,no)=>{try{const r=indexedDB.open('bbf-db',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'))}catch(e){no(e)}});idbP.catch(()=>{idbP=null});return idbP}
+function idbReq(mode,fn){return idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('kv',mode),st=t.objectStore('kv'),q=fn(st);let v;if(q)q.onsuccess=()=>{v=q.result};t.oncomplete=()=>ok(v);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}))}
+const idbGet=k=>idbReq('readonly',st=>st.get(k)),idbPut=(k,v)=>idbReq('readwrite',st=>st.put(v,k)),idbDel=k=>idbReq('readwrite',st=>st.delete(k)),idbKeys=()=>idbReq('readonly',st=>st.getAllKeys());
+function idbSoon(){clearTimeout(idbTm);idbTm=setTimeout(idbSave,400)}
+async function idbSave(){if(!idbReady){idbSoon();return}try{const j=JSON.stringify(D);await idbPut('bbf',j);await idbPut('snap-'+T0,j);const ks=((await idbKeys())||[]).filter(k=>/^snap-\d{4}-\d\d-\d\d$/.test(k)).sort();for(const k of ks.slice(0,-14))await idbDel(k)}catch(e){}
+ if(lsBad&&!lsWarned){lsWarned=1;toast('Tarayıcı belleği doldu; kayıtların telefonun veritabanında güvende.')}}
+// start-up: the copy in IndexedDB wins when it is newer than what localStorage held (writes wait until this is decided)
+(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+ try{if(localStorage.getItem('bbf-noidb')){localStorage.removeItem('bbf-noidb');idbReady=true;idbSave();return}}catch(e){}
+ try{const j=await idbGet('bbf');const I=j?JSON.parse(j):null;
+  if(I&&Array.isArray(I.ses)&&(+I.ts||0)>bootTs+1000){D=norm(I);try{localStorage.setItem('bbf',JSON.stringify(D))}catch(e){lsBad=1}idbReady=true;renderAll();toast('Son kayıtların telefonun veritabanından geri yüklendi');return}}catch(e){}
+ idbReady=true;idbSave()})();
+const snapSum=X=>{const n=(X.ses||[]).length,m=(X.meas||[]).length;return `${n} antrenman · ${m} ölçüm`};
+async function snapSheet(){let ks=[];try{ks=((await idbKeys())||[]).filter(k=>/^snap-\d{4}-\d\d-\d\d$/.test(k)).sort().reverse()}catch(e){}
+ let used='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e&&e.usage!=null)used=(e.usage/1048576).toLocaleString('tr-TR',{maximumFractionDigits:1})+' MB'}}catch(e){}
+ let ls='';try{ls=((localStorage.getItem('bbf')||'').length/1048576).toLocaleString('tr-TR',{maximumFractionDigits:2})+' MB'}catch(e){}
+ const L=[];for(const k of ks){try{const X=JSON.parse(await idbGet(k));L.push([k.slice(5),snapSum(X)])}catch(e){}}
+ openSheet(`<div class="eyb">Otomatik yedekler</div><h2>Son ${L.length||0} günün yedeği</h2>
+ <p class="sm mut" style="margin:0">Uygulama her kayıtta verini telefonun veritabanına da yazar ve her günün son hâlini 14 gün saklar. Bir şey yanlışlıkla silinirse buradan o güne dönebilirsin.${used?` Kullanılan alan ${used}${ls?' (kayıtlar '+ls+')':''}.`:''}</p>
+ <div class="fdl">${L.length?L.map(([d,t])=>`<div class="fdi"><span><b>${d===T0?'Bugün':new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</b><small>${t}</small></span><button class="btn g sm snr" data-snap="${d}">Geri yükle</button></div>`).join(''):'<p class="sm mut">Henüz yedek yok; ilk kayıttan sonra oluşur.</p>'}</div>
+ <p class="sm mut" style="margin:12px 0 0">Telefon değiştirirken bu yedekler taşınmaz; onun için “Yedeği indir” ya da Cihazlar arası eşitlemeyi kullan.</p>`,async ev=>{const b=ev.target.closest('[data-snap]');if(!b)return;
+  if(!b.classList.contains('arm')){document.querySelectorAll('#sh [data-snap].arm').forEach(x=>{x.classList.remove('arm');x.textContent='Geri yükle'});b.classList.add('arm');b.textContent='Emin misin?';return}
+  try{const X=JSON.parse(await idbGet('snap-'+b.dataset.snap));if(!X)return;const old=JSON.parse(JSON.stringify(D));D=norm(X);save();renderAll();closeSheet();
+   toast(`${b.dataset.snap} yedeğine dönüldü`,()=>{D=norm(old);save();renderAll()})}catch(e){toast('Yedek açılamadı')}})}
+document.addEventListener('click',e=>{if(e.target.closest('#snapB'))snapSheet()});
 /* ---------- streak + badges ---------- */
 function dayStreak(){const now=new Date();let st=0;for(let i=0;i<500;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);if(D.ses.some(s=>s.d===k)){st++;continue}if(i===0||pOf(d)==='r')continue;break}return st}
 function bstats(){const W=D.ses.filter(s=>s.t!=='k');let best=0,cur=0;const days=new Set(D.ses.map(s=>s.d));
